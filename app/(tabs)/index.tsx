@@ -29,6 +29,7 @@ import { Button, Card, ErrorState, Loading } from "@/src/components/ui";
 import { useBranding, useHome, useHomeAds, useInbox, usePolls } from "@/src/hooks/queries";
 import { colors, font, spacing } from "@/src/theme";
 import { usePullToRefresh } from "@/src/hooks/usePullToRefresh";
+import { nightsByNextSkate } from "@/src/nightStatus";
 
 const WORDMARK = require("@/assets/brand/wordmark.png");
 const HERO = require("@/assets/brand/hero.jpg");
@@ -188,11 +189,7 @@ export default function HomeScreen() {
             />
           </Tap>
           {nightsOpen ? (
-            <Card>
-              {nights.map((night, i) => (
-                <NightRow key={night.id} night={night} last={i === nights.length - 1} />
-              ))}
-            </Card>
+            <NightStatusCard nights={nights} />
           ) : null}
         </View>
 
@@ -273,6 +270,42 @@ function PollsCard() {
           <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
         </Tap>
       ))}
+    </Card>
+  );
+}
+
+/** Next up first, like the website's Home table (1.8.3): soonest skate at the
+ *  top; nights with nothing scheduled folded away below, in day order. */
+function NightStatusCard({ nights }: { nights: HomeNight[] }) {
+  const { dated, undated } = nightsByNextSkate(nights);
+  const [undatedOpen, setUndatedOpen] = useState(false);
+  return (
+    <Card>
+      {dated.map((night, i) => (
+        <NightRow key={night.id} night={night} last={i === dated.length - 1 && undated.length === 0} />
+      ))}
+      {undated.length > 0 ? (
+        <>
+          <Tap
+            feedback="row"
+            onPress={() => setUndatedOpen((o) => !o)}
+            style={[styles.collapseHeader, styles.undatedHeader]}
+            hitSlop={8}
+          >
+            <Text style={[styles.muted, styles.undatedLabel]}>Nights with no date set ({undated.length})</Text>
+            <Ionicons
+              name={undatedOpen ? "chevron-down" : "chevron-forward"}
+              size={14}
+              color={colors.textMuted}
+            />
+          </Tap>
+          {undatedOpen
+            ? undated.map((night, i) => (
+                <NightRow key={night.id} night={night} last={i === undated.length - 1} />
+              ))
+            : null}
+        </>
+      ) : null}
     </Card>
   );
 }
@@ -376,5 +409,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   noMargin: { marginTop: 0 },
+  undatedHeader: { paddingVertical: spacing.sm },
+  undatedLabel: { fontSize: font.sm },
   signOut: { marginTop: spacing.lg },
 });
