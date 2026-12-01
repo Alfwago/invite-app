@@ -11,6 +11,18 @@ export type Team = "Gold" | "Black";
 export const CONFLICT_TEXT = "Teams changed on another device — reloaded.";
 export const OFFLINE_TEXT = "Couldn't reach the server — nothing was changed.";
 
+/** Why a Team Generator change failed, in words that match what happened
+ *  (owner 2026-12-01: every failure used to say "Couldn't reach the server").
+ *  ``status`` is the HTTP status, or null when no answer came back at all. */
+export function actionFailureText(status: number | null, detail = ""): string {
+  if (status == null) return `${OFFLINE_TEXT} Check your connection and try again.`;
+  if (status === 502 || status === 503 || status === 504)
+    return "The server is restarting or busy — nothing was changed. Try again in a moment.";
+  if (status >= 500) return `The server had a problem (error ${status}) — nothing was changed. Try again.`;
+  const why = detail && !detail.trimStart().startsWith("<") ? detail : `error ${status}`;
+  return `Nothing was changed: ${why}`;
+}
+
 /** {playerId: team} for everyone on a team (goalie slots aren't "on" one). */
 export function assignmentOf(lineup: TeamLineup | null | undefined): Record<string, Team> {
   const out: Record<string, Team> = {};

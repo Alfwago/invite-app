@@ -38,7 +38,7 @@ import {
 } from "@/src/hooks/queries";
 import {
   CONFLICT_TEXT,
-  OFFLINE_TEXT,
+  actionFailureText,
   conflictLineup,
   hasEdge,
   lineupMoves,
@@ -175,7 +175,11 @@ export default function TeamGeneratorScreen() {
       } else {
         setLineup(before);
         if (e instanceof ApiError && e.status === 400) Alert.alert("Not changed", e.detail);
-        else Alert.alert("Teams not changed", `${OFFLINE_TEXT} Check your connection and try again.`);
+        else
+          Alert.alert(
+            "Teams not changed",
+            e instanceof ApiError ? actionFailureText(e.status, e.detail) : actionFailureText(null),
+          );
       }
     } finally {
       pending.current -= 1;
@@ -251,7 +255,7 @@ export default function TeamGeneratorScreen() {
           setLineup(current);
           Alert.alert(CONFLICT_TEXT, "Nothing was saved — check the teams and save again.");
         } else {
-          Alert.alert("Couldn't save", e instanceof ApiError ? e.detail : `${OFFLINE_TEXT} Try again.`);
+          Alert.alert("Couldn't save", e instanceof ApiError ? actionFailureText(e.status, e.detail) : actionFailureText(null));
         }
       }
     });
@@ -282,7 +286,7 @@ export default function TeamGeneratorScreen() {
                   setLineup(current);
                   Alert.alert(CONFLICT_TEXT, "Nothing was pushed — check the teams and push again.");
                 } else {
-                  Alert.alert("Couldn't push", e instanceof ApiError ? e.detail : `${OFFLINE_TEXT} Try again.`);
+                  Alert.alert("Couldn't push", e instanceof ApiError ? actionFailureText(e.status, e.detail) : actionFailureText(null));
                 }
               }
             }),

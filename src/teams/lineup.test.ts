@@ -85,3 +85,13 @@ test("edge helpers ignore direction", () => {
   assert.ok(hasEdge(edges, "2", "1"));
   assert.ok(!hasEdge(edges, "2", "3"));
 });
+
+import { actionFailureText } from "./lineup.ts";
+
+test("failure text says what actually happened", () => {
+  assert.match(actionFailureText(null), /Couldn't reach the server/);
+  assert.match(actionFailureText(502, "<html>"), /restarting or busy/);
+  assert.match(actionFailureText(500, "boom"), /server had a problem \(error 500\)/);
+  assert.equal(actionFailureText(403, "Only directors can change teams."), "Nothing was changed: Only directors can change teams.");
+  assert.equal(actionFailureText(404, "<!doctype html>"), "Nothing was changed: error 404");
+});
