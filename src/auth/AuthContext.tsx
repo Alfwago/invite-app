@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Alert } from "react-native";
+import { Alert, AppState } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -95,6 +95,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     return () => setAccountPendingHandler(null);
   }, [loadMe]);
+
+  // Back in the foreground: reload /me/ so a Beta switch flipped in admin
+  // (1.8.3) shows without restarting the app. Signed-in only.
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active" && token) void loadMe().catch(() => {});
+    });
+    return () => sub.remove();
+  }, [loadMe, token]);
 
   // Cold start: restore a saved token and confirm it still works.
   useEffect(() => {
