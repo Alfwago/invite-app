@@ -26,7 +26,7 @@ import type {
 } from "@/src/api/types";
 import { Dropdown } from "@/src/components/Dropdown";
 import { useToast } from "@/src/components/Toast";
-import { Button, Card, ErrorState, Loading, Tap } from "@/src/components/ui";
+import { Badge, Button, Card, ErrorState, Loading, Tap } from "@/src/components/ui";
 import { tapHaptic } from "@/src/haptics";
 import { useBusy } from "@/src/hooks/useBusy";
 import {
@@ -61,6 +61,8 @@ import {
   teamSkillPoints,
 } from "@/src/teams/ratingBar";
 import { useRatingBarsPref } from "@/src/teams/ratingBarsPref";
+import { useAuth } from "@/src/auth/AuthContext";
+import { TEAM_BREAKDOWN, hasBeta } from "@/src/beta";
 import { colors, font, radius, spacing } from "@/src/theme";
 
 // The Team Generator shows the event's ONE lineup, which lives on the server
@@ -84,7 +86,17 @@ type Opts = {
 export default function TeamGeneratorScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ event?: string }>();
-  const [ratingBars, setRatingBars] = useRatingBarsPref();
+  const [ratingBarsPref, setRatingBars] = useRatingBarsPref();
+  // "Team breakdown" is a Beta feature (1.8.3): no switch, no summary without it.
+  const { me, refreshMe } = useAuth();
+  // Pick up a Beta switch flipped in admin without restarting the app.
+  useFocusEffect(
+    useCallback(() => {
+      void refreshMe().catch(() => {});
+    }, [refreshMe]),
+  );
+  const breakdownBeta = hasBeta(me, TEAM_BREAKDOWN);
+  const ratingBars = breakdownBeta && ratingBarsPref;
   const qc = useQueryClient();
   const events = useTeamEvents();
   const [eventId, setEventId] = useState<number | null>(
@@ -559,10 +571,11 @@ export default function TeamGeneratorScreen() {
                   ))}
                 </Card>
 
-                {lineup.players.some((p) => p.skills) ? (
+                {breakdownBeta && lineup.players.some((p) => p.skills) ? (
                   <View style={styles.legendBlock}>
                     <View style={styles.legendToggleRow}>
                       <Text style={styles.legendToggle}>Team breakdown</Text>
+                      <Badge text="BETA" tone="info" />
                       <Switch
                         value={ratingBars}
                         onValueChange={setRatingBars}

@@ -76,6 +76,9 @@ export interface Me {
   primary_night_choices?: { id: number; name: string }[];
   /** Names are locked — this is the caller's own pending request (any
    * director), or null. See POST/DELETE /api/me/name-change/. */
+  /** Server 0.42.0+: Beta switches on for this user, e.g. "team_breakdown".
+   *  Absent on older servers = none. */
+  beta_features?: string[];
   pending_name_change: PendingNameChange | null;
   pending_username_change: PendingUsernameChange | null;
   /** Only present on GET /api/me/, not on the PATCH response. */
