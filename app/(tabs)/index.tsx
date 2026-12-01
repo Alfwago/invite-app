@@ -19,17 +19,18 @@ import { AppFooter } from "@/src/components/AppFooter";
 import { BrandImage } from "@/src/components/BrandImage";
 import { HomeAdBanner } from "@/src/components/HomeAdBanner";
 import { DirectorToolsCard } from "@/src/components/DirectorToolsCard";
-import { EventCard } from "@/src/components/EventCard";
+import { EventCard, canOpenEvent, myStatusBadge } from "@/src/components/EventCard";
 import { Tap } from "@/src/components/Tap";
 import { TeamAssignmentCard } from "@/src/components/TeamAssignmentCard";
 import { PromotionCard } from "@/src/components/PromotionCard";
 import { UpdatePill } from "@/src/components/UpdatePill";
 import { VerifyBanner } from "@/src/components/VerifyBanner";
-import { Button, Card, ErrorState, Loading } from "@/src/components/ui";
+import { Badge, Button, Card, ErrorState, Loading } from "@/src/components/ui";
 import { useBranding, useHome, useHomeAds, useInbox, usePolls } from "@/src/hooks/queries";
 import { colors, font, spacing } from "@/src/theme";
 import { usePullToRefresh } from "@/src/hooks/usePullToRefresh";
-import { nightsByNextSkate } from "@/src/nightStatus";
+import { formatEventDate, formatTime } from "@/src/format";
+import { nightSpotsText, nightsByNextSkate } from "@/src/nightStatus";
 
 const WORDMARK = require("@/assets/brand/wordmark.png");
 const HERO = require("@/assets/brand/hero.jpg");
@@ -275,12 +276,14 @@ function PollsCard() {
 }
 
 /** Next up first, like the website's Home table (1.8.3): soonest skate at the
- *  top; nights with nothing scheduled folded away below, in day order. */
+ *  top; nights with nothing scheduled folded away below, in day order. One
+ *  compact row per night — name, date, spots open, your own status (owner
+ *  2026-12-01: "not too busy"; Art + Amy). */
 function NightStatusCard({ nights }: { nights: HomeNight[] }) {
   const { dated, undated } = nightsByNextSkate(nights);
   const [undatedOpen, setUndatedOpen] = useState(false);
   return (
-    <Card>
+    <Card style={styles.nightCard}>
       {dated.map((night, i) => (
         <NightRow key={night.id} night={night} last={i === dated.length - 1 && undated.length === 0} />
       ))}
@@ -291,6 +294,8 @@ function NightStatusCard({ nights }: { nights: HomeNight[] }) {
             onPress={() => setUndatedOpen((o) => !o)}
             style={[styles.collapseHeader, styles.undatedHeader]}
             hitSlop={8}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: undatedOpen }}
           >
             <Text style={[styles.muted, styles.undatedLabel]}>Nights with no date set ({undated.length})</Text>
             <Ionicons
@@ -301,7 +306,14 @@ function NightStatusCard({ nights }: { nights: HomeNight[] }) {
           </Tap>
           {undatedOpen
             ? undated.map((night, i) => (
-                <NightRow key={night.id} night={night} last={i === undated.length - 1} />
+                <View
+                  key={night.id}
+                  style={[styles.undatedRow, i < undated.length - 1 && styles.nightRowBorder]}
+                  accessible
+                  accessibilityLabel={`${night.name}, no date set`}
+                >
+                  <Text style={styles.undatedName}>{night.name}</Text>
+                </View>
               ))
             : null}
         </>
@@ -311,19 +323,66 @@ function NightStatusCard({ nights }: { nights: HomeNight[] }) {
 }
 
 function NightRow({ night, last }: { night: HomeNight; last?: boolean }) {
-  if (night.next_event) {
+  const { me } = useAuth();
+  const event = night.next_event!;
+  const canOpen = canOpenEvent(event, !!me?.is_director);
+  const goalieOnly = !!me?.is_goalie && !me?.is_goalie_skater;
+  const spots = nightSpotsText(event, goalieOnly);
+  const mine = myStatusBadge(event);
+  const when = `${formatEventDate(event.date)}${event.start_time ? ` · ${formatTime(event.start_time)}` : ""}`;
+  const a11y = [
+    night.name,
+    when.replace(" · ", " at "),
+    spots.text,
+    spots.goalieNeed,
+    canOpen ? (mine ? `you: ${mine.text.toLowerCase()}` : null) : "you're not invited",
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  const body = (
+    <>
+      <View style={styles.nightMain}>
+        <Text style={styles.nightTitle} numberOfLines={1}>
+          {night.name}
+        </Text>
+        <Text style={styles.nightMeta}>
+          {when}
+          {spots.text ? (
+            <Text style={canOpen && spots.text.includes("open") ? styles.spotsOpen : undefined}>
+              {` · ${spots.text.replace(/ /g, "\u00a0")}`}
+            </Text>
+          ) : null}
+        </Text>
+        {spots.goalieNeed ? (
+          <Text style={[styles.nightMeta, canOpen && styles.goalieNeed]}>{spots.goalieNeed}</Text>
+        ) : null}
+      </View>
+      {canOpen ? (
+        mine ? (
+          <Badge text={mine.text} tone={mine.tone} />
+        ) : null
+      ) : (
+        <Text style={styles.notInvited}>Not invited</Text>
+      )}
+      {canOpen ? <Ionicons name="chevron-forward" size={16} color={colors.textMuted} /> : null}
+    </>
+  );
+
+  // One flat object: Link asChild spreads the child's style, so an array
+  // would lose its entries.
+  const rowStyle = StyleSheet.flatten([styles.nightRow, !last && styles.nightRowBorder]);
+  if (!canOpen) {
     return (
-      <View style={[styles.nightBlock, !last && styles.nightRowBorder]}>
-        <Text style={styles.nightName}>{night.name}</Text>
-        <EventCard event={night.next_event} compact />
+      <View style={rowStyle} accessible accessibilityLabel={a11y}>
+        {body}
       </View>
     );
   }
   return (
-    <Link href="/events" asChild>
-      <Tap feedback="row" style={[styles.nightBlock, !last && styles.nightRowBorder]}>
-        <Text style={styles.nightName}>{night.name}</Text>
-        <Text style={styles.muted}>No event scheduled</Text>
+    <Link href={`/event/${event.id}`} asChild>
+      <Tap feedback="row" style={rowStyle} accessibilityRole="button" accessibilityLabel={a11y}>
+        {body}
       </Tap>
     </Link>
   );
@@ -399,9 +458,23 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     marginTop: spacing.sm,
   },
-  nightBlock: { gap: spacing.xs, paddingVertical: spacing.sm },
+  nightCard: { gap: 0, paddingVertical: spacing.xs },
+  nightRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    paddingVertical: spacing.md,
+    minHeight: 44,
+  },
+  nightMain: { flex: 1, minWidth: 0, gap: 2 },
+  nightTitle: { color: colors.text, fontSize: font.base, fontWeight: "700" },
+  nightMeta: { color: colors.textMuted, fontSize: font.sm, fontVariant: ["tabular-nums"] },
+  spotsOpen: { color: colors.amber, fontWeight: "600" },
+  goalieNeed: { color: colors.red, fontWeight: "700" },
+  notInvited: { color: colors.textMuted, fontSize: font.sm },
+  undatedRow: { paddingVertical: spacing.sm },
+  undatedName: { color: colors.textMuted, fontSize: font.sm, fontWeight: "600" },
   nightRowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
-  nightName: { color: colors.textMuted, fontSize: font.sm, fontWeight: "600" },
   muted: { color: colors.textMuted },
   collapseHeader: {
     flexDirection: "row",
@@ -409,7 +482,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   noMargin: { marginTop: 0 },
-  undatedHeader: { paddingVertical: spacing.sm },
+  undatedHeader: { paddingVertical: spacing.md },
   undatedLabel: { fontSize: font.sm },
   signOut: { marginTop: spacing.lg },
 });

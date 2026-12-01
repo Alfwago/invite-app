@@ -27,31 +27,38 @@ const STATUS_LABEL: Record<RsvpStatus, string> = {
   NO_RESPONSE: "NO RESPONSE",
 };
 
-export function EventCard({ event, compact = false }: { event: EventSummary; compact?: boolean }) {
-  const { me } = useAuth();
+/** The viewer's own badge on an event — GOING / RESPOND / MAYBE / … — or
+ *  null when they have no invitation. Shared with the Home night rows. */
+export function myStatusBadge(event: EventSummary): { text: string; tone: BadgeTone } | null {
   const status = event.my_rsvp?.status ?? null;
   // Unanswered invites carry the server's seeded NO: ask for an answer
   // instead of showing NOT GOING (owner 2026-11-16).
-  const unanswered = isUnanswered(event.my_rsvp);
+  if (isUnanswered(event.my_rsvp)) {
+    return eventStarted(event) ? { text: "NO RESPONSE", tone: "neutral" } : { text: "RESPOND", tone: "gold" };
+  }
+  return status ? { text: STATUS_LABEL[status], tone: STATUS_TONE[status] } : null;
+}
+
+/** Night Status shows skates the player isn't invited to (1.8.1): the skate
+ *  page is invite-only, so those don't open. */
+export function canOpenEvent(event: EventSummary, isDirector: boolean): boolean {
+  return event.my_rsvp != null || event.can_manage || isDirector;
+}
+
+export function EventCard({ event, compact = false }: { event: EventSummary; compact?: boolean }) {
+  const { me } = useAuth();
+  const mine = myStatusBadge(event);
   const r = event.roster;
   const pct = fillPct(r);
   const skating = isSkating(r);
-  // Night Status shows skates the player isn't invited to (1.8.1): their
-  // date and fill only — the skate page is invite-only, so it doesn't open.
-  const canOpen = status != null || event.can_manage || !!me?.is_director;
+  const canOpen = canOpenEvent(event, !!me?.is_director);
 
   const body = (
     <>
         <View style={styles.topRow}>
           <Text style={styles.title}>{event.display_name}</Text>
-          {unanswered ? (
-            eventStarted(event) ? (
-              <Badge text="NO RESPONSE" tone="neutral" />
-            ) : (
-              <Badge text="RESPOND" tone="gold" />
-            )
-          ) : status ? (
-            <Badge text={STATUS_LABEL[status]} tone={STATUS_TONE[status]} />
+          {mine ? (
+            <Badge text={mine.text} tone={mine.tone} />
           ) : event.can_manage ? (
             <Badge text="MANAGE" tone="neutral" />
           ) : !canOpen ? (
