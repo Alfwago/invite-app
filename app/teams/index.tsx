@@ -62,7 +62,8 @@ import {
 } from "@/src/teams/ratingBar";
 import { useRatingBarsPref } from "@/src/teams/ratingBarsPref";
 import { useAuth } from "@/src/auth/AuthContext";
-import { TEAM_BREAKDOWN, hasBeta } from "@/src/beta";
+import { EFFORT, TEAM_BREAKDOWN, hasBeta } from "@/src/beta";
+import { EFFORT_BAR_COLOR, effortEdge, effortPct, effortText, teamEffort } from "@/src/teams/effort";
 import { colors, font, radius, spacing } from "@/src/theme";
 
 // The Team Generator shows the event's ONE lineup, which lives on the server
@@ -96,6 +97,7 @@ export default function TeamGeneratorScreen() {
     }, [refreshMe]),
   );
   const breakdownBeta = hasBeta(me, TEAM_BREAKDOWN);
+  const effortBeta = hasBeta(me, EFFORT);
   const ratingBars = breakdownBeta && ratingBarsPref;
   const qc = useQueryClient();
   const events = useTeamEvents();
@@ -625,6 +627,7 @@ export default function TeamGeneratorScreen() {
                       onLock={onToggleLock}
                       onPick={onPickPlayer}
                       showBars={ratingBars}
+                      showEffort={effortBeta}
                     />
                   ))}
                 </View>
@@ -804,6 +807,32 @@ function TeamSkills({
   );
 }
 
+/** Effort bar behind a name (Beta "effort"): effort out of 5, no bar when
+ *  not rated. */
+function EffortBar({ effort }: { effort?: number | null }) {
+  const pct = effortPct(effort);
+  if (pct == null) return null;
+  return (
+    <View style={styles.barBack} pointerEvents="none">
+      <View style={{ width: `${pct}%`, backgroundColor: EFFORT_BAR_COLOR }} />
+    </View>
+  );
+}
+
+/** A team's Effort total and average, ▲/▼ against the other team (Beta). */
+function EffortLine({ players, otherPlayers }: { players: TeamLineupPlayer[]; otherPlayers: TeamLineupPlayer[] }) {
+  const mine = teamEffort(players);
+  const edge = effortEdge(mine, teamEffort(otherPlayers));
+  return (
+    <Text style={styles.colTotal}>
+      {effortText(mine)}
+      {edge === "up" ? <Text style={styles.effortUp} accessibilityLabel=", more than the other team"> ▲</Text> : null}
+      {edge === "down" ? <Text style={styles.effortDown} accessibilityLabel=", less than the other team"> ▼</Text> : null}
+      <Text style={styles.effortBeta}>  BETA</Text>
+    </Text>
+  );
+}
+
 function TeamCol({
   name,
   players,
@@ -817,6 +846,7 @@ function TeamCol({
   onLock,
   onPick,
   showBars = true,
+  showEffort = false,
   otherCount,
   otherPlayers,
   otherTotal,
@@ -829,6 +859,8 @@ function TeamCol({
   otherTotal: number;
   /** The "Team breakdown" switch (this phone). */
   showBars?: boolean;
+  /** Effort bars + team Effort line (Beta "effort", 1.8.3). */
+  showEffort?: boolean;
   /** Roster order, skating goalies first (lineup.teamRows). */
   players: TeamLineupPlayer[];
   goalie: TeamLineupGoalie | null;
@@ -856,6 +888,7 @@ function TeamCol({
           </Text>
         ) : null}
       </Text>
+      {showEffort ? <EffortLine players={players} otherPlayers={otherPlayers} /> : null}
       <TeamSkills
         players={players}
         showBar={showBars}
@@ -867,7 +900,8 @@ function TeamCol({
       {goalie ? (
         <View style={styles.pRow}>
           <View style={styles.pTapArea}>
-            <Text style={styles.pName} numberOfLines={1}>
+            {showEffort ? <EffortBar effort={goalie.effort} /> : null}
+            <Text style={[styles.pName, styles.overBar]} numberOfLines={1}>
               {goalie.name} <Text style={styles.gBadge}>G</Text>
               {goalie.pending ? <Text style={styles.pendingTag}> ?</Text> : null}
             </Text>
@@ -890,8 +924,10 @@ function TeamCol({
               feedback="row"
               style={styles.pTapArea}
               onPress={() => (pick ? onPick(k) : onMove(k))}
+              accessibilityHint={showEffort && p.effort != null ? `Effort ${p.effort.toFixed(2)} of 5` : undefined}
             >
-              <Text style={styles.pName} numberOfLines={1}>
+              {showEffort ? <EffortBar effort={p.effort} /> : null}
+              <Text style={[styles.pName, styles.overBar]} numberOfLines={1}>
                 {p.name}
                 {p.is_goalie ? <Text style={styles.gBadge}> G</Text> : null}
                 {paired ? " 🔗" : ""}
@@ -1107,6 +1143,9 @@ const styles = StyleSheet.create({
   },
   // A thin dark line between the four parts.
   barGap: { borderRightWidth: 2, borderRightColor: "rgba(0,0,0,0.85)" },
+  effortUp: { color: colors.green, fontWeight: "700" },
+  effortDown: { color: colors.amber, fontWeight: "700" },
+  effortBeta: { color: colors.blue, fontSize: 9, fontWeight: "700" },
   overBar: { textShadowColor: "rgba(0,0,0,0.9)", textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } },
   // "Team breakdown" switch on its own line, the colour key just under it.
   legendBlock: { marginBottom: spacing.sm, gap: 2 },

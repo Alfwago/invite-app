@@ -904,6 +904,9 @@ export interface SkillRatings {
   defense: number;
   offense: number;
   goalie: number;
+  /** Effort 0-5, 0 = not rated. Its own value, not part of the PPV (server
+   *  0.42.0+, Beta "effort"; missing before). */
+  effort?: number;
   ppv: number;
   /** false = Not Rated (no rating for this night, or a 0.00 PPV). */
   rated: boolean;
@@ -992,6 +995,8 @@ export interface RatingPatch {
   defense?: number;
   offense?: number;
   goalie?: number;
+  /** Server 0.42.0+ (Beta "effort"). */
+  effort?: number;
 }
 
 // ---- Team Generator (director) --------------------------------------
@@ -1059,6 +1064,9 @@ export interface TeamLineupPlayer {
   /** Promoted off the waitlist, not confirmed yet — shown with a "?"
    *  (server 0.36.0+; missing before). */
   pending?: boolean;
+  /** Effort 0-5, null = not rated (server 0.42.0+, Beta "effort"). Never
+   *  part of the balancing — the bar behind the name and the team total. */
+  effort?: number | null;
 }
 
 export interface TeamLineupGoalie {
@@ -1066,6 +1074,8 @@ export interface TeamLineupGoalie {
   name: string;
   rating: number;
   pending?: boolean;
+  /** Effort 0-5, null = not rated (server 0.42.0+, Beta "effort"). */
+  effort?: number | null;
 }
 
 /** The event's one lineup, shared by the website and the app (server 0.34+).

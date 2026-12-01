@@ -18,10 +18,15 @@ import { Badge, Button, Card, ErrorState, Loading } from "@/src/components/ui";
 import { usePlayer, useSaveMemberTitle, useSavePrimaryNight, useSaveRatings } from "@/src/hooks/queries";
 import { PrimaryNightMetrics } from "@/src/components/PrimaryNightMetrics";
 import { formatScore, obhGrade } from "@/src/ratings";
+import { useAuth } from "@/src/auth/AuthContext";
+import { EFFORT, hasBeta } from "@/src/beta";
 import { colors, font, radius, spacing } from "@/src/theme";
 
-type RatingKey = "hockey_sense" | "skating" | "defense" | "offense" | "goalie";
-const KEYS: { key: RatingKey; label: string; max: number }[] = [
+type RatingKey = "hockey_sense" | "skating" | "defense" | "offense" | "goalie" | "effort";
+// Effort (1.8.3, Beta "effort"): its own value, not part of the PPV — shown
+// after the others only when the Beta is on for this director.
+const EFFORT_ROW: { key: RatingKey; label: string; max: number } = { key: "effort", label: "Effort", max: 5 };
+const BASE_KEYS: { key: RatingKey; label: string; max: number }[] = [
   { key: "hockey_sense", label: "Hockey sense", max: 5 },
   { key: "skating", label: "Skating", max: 5 },
   { key: "defense", label: "Defense", max: 5 },
@@ -34,6 +39,9 @@ export default function PlayerDetailScreen() {
   const playerId = Number(id);
   const query = usePlayer(playerId);
   const save = useSaveRatings(playerId);
+  const { me } = useAuth();
+  const showEffort = hasBeta(me, EFFORT);
+  const KEYS = showEffort ? [...BASE_KEYS, EFFORT_ROW] : BASE_KEYS;
   const savePrimaryNight = useSavePrimaryNight(playerId);
 
   const player = query.data;
@@ -50,6 +58,7 @@ export default function PlayerDetailScreen() {
     defense: 0,
     offense: 0,
     goalie: 0,
+    effort: 0,
   });
   const [texts, setTexts] = useState<Record<RatingKey, string>>({
     hockey_sense: "0",
@@ -57,6 +66,7 @@ export default function PlayerDetailScreen() {
     defense: "0",
     offense: "0",
     goalie: "0",
+    effort: "0",
   });
   const [editing, setEditing] = useState(false);
 
@@ -68,6 +78,7 @@ export default function PlayerDetailScreen() {
         defense: baseRatings.defense,
         offense: baseRatings.offense,
         goalie: baseRatings.goalie,
+        effort: baseRatings.effort ?? 0,
       };
       setDraft(next);
       setTexts({
@@ -76,6 +87,7 @@ export default function PlayerDetailScreen() {
         defense: next.defense.toFixed(2),
         offense: next.offense.toFixed(2),
         goalie: next.goalie.toFixed(2),
+        effort: next.effort.toFixed(2),
       });
       setEditing(false);
     }
@@ -117,7 +129,8 @@ export default function PlayerDetailScreen() {
   async function onSave() {
     if (!selectedNight) return;
     try {
-      await save.mutateAsync({ night_id: selectedNight.id, ...draft });
+      const { effort, ...skills } = draft;
+      await save.mutateAsync({ night_id: selectedNight.id, ...skills, ...(showEffort ? { effort } : {}) });
       setEditing(false);
       Alert.alert("Ratings saved", `${selectedNight.name} ratings updated.`);
     } catch (e) {
@@ -199,9 +212,12 @@ export default function PlayerDetailScreen() {
 
           {KEYS.map(({ key, label, max }) =>
             editing ? (
-              <View key={key} style={styles.editRow}>
+              <View key={key} style={[styles.editRow, key === "effort" && styles.effortRow]}>
                 <View style={styles.editHead}>
-                  <Text style={styles.ratingLabel}>{label}</Text>
+                  <Text style={styles.ratingLabel}>
+                    {label}
+                    {key === "effort" ? <Text style={styles.effortNote}>  Beta · not in PPV</Text> : null}
+                  </Text>
                   <TextInput
                     style={styles.valueInput}
                     value={texts[key]}
@@ -225,7 +241,7 @@ export default function PlayerDetailScreen() {
                 />
               </View>
             ) : (
-              <View key={key} style={styles.ratingRow}>
+              <View key={key} style={[styles.ratingRow, key === "effort" && styles.effortRow]}>
                 <Text style={styles.ratingLabel}>{label}</Text>
                 <View style={styles.barWrap}>
                   <View style={[styles.bar, { width: `${(draft[key] / max) * 100}%` }]} />
@@ -256,6 +272,7 @@ export default function PlayerDetailScreen() {
                         defense: baseRatings.defense,
                         offense: baseRatings.offense,
                         goalie: baseRatings.goalie,
+                        effort: baseRatings.effort ?? 0,
                       });
                     }
                   }}
@@ -440,6 +457,8 @@ const styles = StyleSheet.create({
   ppvLine: { color: colors.textMuted, fontSize: font.sm, textAlign: "center" },
   ppvValue: { color: colors.gold, fontWeight: "800" },
   ratingRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  effortRow: { marginTop: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
+  effortNote: { color: colors.blue, fontSize: font.xs, fontWeight: "600" },
   ratingLabel: { color: colors.text, fontSize: font.sm, width: 96 },
   barWrap: {
     flex: 1,

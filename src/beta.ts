@@ -4,6 +4,7 @@
 // list comes from /api/me/.
 
 export const TEAM_BREAKDOWN = "team_breakdown";
+export const EFFORT = "effort";
 
 export function hasBeta(me: { beta_features?: string[] } | null | undefined, key: string): boolean {
   return !!me?.beta_features?.includes(key);
