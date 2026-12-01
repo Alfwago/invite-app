@@ -4,6 +4,41 @@ Dates are when the work was done, not released. iOS ships through the App
 Store (1.8.2 live 2026-11-18); Android ships as a direct-download APK from the
 site's Get the App page.
 
+## 2026-12-01 — 1.8.3 (iOS build 42)
+
+Pairs with invite-server 0.42.0 (not deployed yet). On an older server it
+still works: Beta features stay hidden (no `beta_features`), effort fields
+are absent, and Night status still sorts by date.
+
+- **Night status in date order, one compact row per night** (owner
+  2026-12-01, Art + Amy): name; date, time and spots open ("6 spots open",
+  "Full · 3 on waitlist", "Invites not out yet", "RSVPs closed"); "Need 1
+  goalie" in red only when goalies are short; goalies see goalie spots;
+  your own GOING / RESPOND / … on the right; "Not invited" rows are muted
+  and don't open. Nights with no date fold into "Nights with no date set".
+- **Beta switches** (server 0.42.0): features tagged Beta show only when an
+  admin turns them on for you, with a BETA tag; on for everyone = released,
+  no tag. The app reloads them when it opens or comes back to the
+  foreground. Three Beta features:
+  - **Team breakdown** in Team Generator: team health bar, matchup (Even /
+    Stronger / Weaker by N), rating points per skill, plus its switch.
+  - **Effort rating**: an Effort row on the player screen (not in the PPV);
+    in Team Generator a blue bar behind each name and "Effort total · avg"
+    per team with ▲/▼.
+  - **Guests by email** on a party's Manage › Comms. The Guests count stays
+    on the overview while guests are going, even with the Beta off.
+- **Team Generator says why a change failed**: a restart, a server error
+  (with its number) or the server's reason; "Couldn't reach the server"
+  only when there was no answer.
+- **Team Generator** (everyone): skater count under each Team Rating, with
+  +N on the bigger team.
+- **Mute any board** you can see in notification settings, Main and
+  Directors included; mentions and DMs still arrive.
+- **NEED GOALIE** for one open goalie spot, **NEED GOALIES** for two or more.
+- **+1s**: players' extra people are +1s everywhere; Who's Going header
+  reads "2 going · 1 +1". Parties: no Beer Guy / Whiskey Guy, Penalty Box,
+  PPV or goalie on walk-ons; Guests counted apart from Walk-ons.
+
 ## 2026-11-17 — 1.8.2 (iOS build 41, Android versionCode 4)
 
 Works against the live server (0.40.11). The Director board appears once
