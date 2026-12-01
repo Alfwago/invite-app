@@ -62,7 +62,7 @@ import {
 } from "@/src/teams/ratingBar";
 import { useRatingBarsPref } from "@/src/teams/ratingBarsPref";
 import { useAuth } from "@/src/auth/AuthContext";
-import { EFFORT, TEAM_BREAKDOWN, hasBeta } from "@/src/beta";
+import { EFFORT, TEAM_BREAKDOWN, hasBeta, isBetaTagged } from "@/src/beta";
 import { EFFORT_BAR_COLOR, effortEdge, effortPct, effortText, teamEffort } from "@/src/teams/effort";
 import { colors, font, radius, spacing } from "@/src/theme";
 
@@ -581,7 +581,7 @@ export default function TeamGeneratorScreen() {
                   <View style={styles.legendBlock}>
                     <View style={styles.legendToggleRow}>
                       <Text style={styles.legendToggle}>Team breakdown</Text>
-                      <Badge text="BETA" tone="info" />
+                      {isBetaTagged(me, TEAM_BREAKDOWN) ? <Badge text="BETA" tone="info" /> : null}
                       <Switch
                         value={ratingBars}
                         onValueChange={setRatingBars}
@@ -628,6 +628,7 @@ export default function TeamGeneratorScreen() {
                       onPick={onPickPlayer}
                       showBars={ratingBars}
                       showEffort={effortBeta}
+                      effortTagged={isBetaTagged(me, EFFORT)}
                     />
                   ))}
                 </View>
@@ -820,7 +821,15 @@ function EffortBar({ effort }: { effort?: number | null }) {
 }
 
 /** A team's Effort total and average, ▲/▼ against the other team (Beta). */
-function EffortLine({ players, otherPlayers }: { players: TeamLineupPlayer[]; otherPlayers: TeamLineupPlayer[] }) {
+function EffortLine({
+  players,
+  otherPlayers,
+  tagged,
+}: {
+  players: TeamLineupPlayer[];
+  otherPlayers: TeamLineupPlayer[];
+  tagged: boolean;
+}) {
   const mine = teamEffort(players);
   const edge = effortEdge(mine, teamEffort(otherPlayers));
   return (
@@ -828,7 +837,7 @@ function EffortLine({ players, otherPlayers }: { players: TeamLineupPlayer[]; ot
       {effortText(mine)}
       {edge === "up" ? <Text style={styles.effortUp} accessibilityLabel=", more than the other team"> ▲</Text> : null}
       {edge === "down" ? <Text style={styles.effortDown} accessibilityLabel=", less than the other team"> ▼</Text> : null}
-      <Text style={styles.effortBeta}>  BETA</Text>
+      {tagged ? <Text style={styles.effortBeta}>  BETA</Text> : null}
     </Text>
   );
 }
@@ -847,6 +856,7 @@ function TeamCol({
   onPick,
   showBars = true,
   showEffort = false,
+  effortTagged = false,
   otherCount,
   otherPlayers,
   otherTotal,
@@ -861,6 +871,8 @@ function TeamCol({
   showBars?: boolean;
   /** Effort bars + team Effort line (Beta "effort", 1.8.3). */
   showEffort?: boolean;
+  /** Effort still in Beta for this user: show the BETA tag. */
+  effortTagged?: boolean;
   /** Roster order, skating goalies first (lineup.teamRows). */
   players: TeamLineupPlayer[];
   goalie: TeamLineupGoalie | null;
@@ -888,7 +900,7 @@ function TeamCol({
           </Text>
         ) : null}
       </Text>
-      {showEffort ? <EffortLine players={players} otherPlayers={otherPlayers} /> : null}
+      {showEffort ? <EffortLine players={players} otherPlayers={otherPlayers} tagged={effortTagged} /> : null}
       <TeamSkills
         players={players}
         showBar={showBars}

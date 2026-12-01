@@ -19,7 +19,7 @@ import { usePlayer, useSaveMemberTitle, useSavePrimaryNight, useSaveRatings } fr
 import { PrimaryNightMetrics } from "@/src/components/PrimaryNightMetrics";
 import { formatScore, obhGrade } from "@/src/ratings";
 import { useAuth } from "@/src/auth/AuthContext";
-import { EFFORT, hasBeta } from "@/src/beta";
+import { EFFORT, hasBeta, isBetaTagged } from "@/src/beta";
 import { colors, font, radius, spacing } from "@/src/theme";
 
 type RatingKey = "hockey_sense" | "skating" | "defense" | "offense" | "goalie" | "effort";
@@ -41,6 +41,7 @@ export default function PlayerDetailScreen() {
   const save = useSaveRatings(playerId);
   const { me } = useAuth();
   const showEffort = hasBeta(me, EFFORT);
+  const effortTagged = isBetaTagged(me, EFFORT);
   const KEYS = showEffort ? [...BASE_KEYS, EFFORT_ROW] : BASE_KEYS;
   const savePrimaryNight = useSavePrimaryNight(playerId);
 
@@ -216,7 +217,7 @@ export default function PlayerDetailScreen() {
                 <View style={styles.editHead}>
                   <Text style={styles.ratingLabel}>
                     {label}
-                    {key === "effort" ? <Text style={styles.effortNote}>  Beta · not in PPV</Text> : null}
+                    {key === "effort" ? <Text style={styles.effortNote}>{effortTagged ? "  Beta · not in PPV" : "  not in PPV"}</Text> : null}
                   </Text>
                   <TextInput
                     style={styles.valueInput}

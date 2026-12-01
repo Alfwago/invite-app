@@ -79,6 +79,9 @@ export interface Me {
   /** Server 0.42.0+: Beta switches on for this user, e.g. "team_breakdown".
    *  Absent on older servers = none. */
   beta_features?: string[];
+  /** Server 0.42.0+: the ones still in Beta (on for chosen people) — show a
+   *  BETA tag. On for everyone = released, no tag. */
+  beta_tagged?: string[];
   pending_name_change: PendingNameChange | null;
   pending_username_change: PendingUsernameChange | null;
   /** Only present on GET /api/me/, not on the PATCH response. */
