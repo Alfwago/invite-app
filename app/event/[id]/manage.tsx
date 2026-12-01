@@ -38,6 +38,8 @@ import { makePermanentCopy, weekdayOf } from "@/src/borrow";
 import { fineBadge, fineSettingsPatch, lateDropLine, lateDropRows } from "@/src/lateDrop";
 import { LATE_SCRATCHES_TITLE, lateScratchControl, postConfirmCopy } from "@/src/lateScratch";
 import { JerseyIcon } from "@/src/components/TeamAssignmentCard";
+import { EMAIL_GUESTS, isBetaTagged } from "@/src/beta";
+import { useAuth } from "@/src/auth/AuthContext";
 import { useToast } from "@/src/components/Toast";
 import { Badge, Button, Card, ErrorState, FillBar, Loading, Segmented, Tap } from "@/src/components/ui";
 import { formatDateTime, formatEventDate, formatTime } from "@/src/format";
@@ -229,7 +231,10 @@ function OverviewPanel({ event, manage }: { event: EventDetail; manage: EventMan
           <CountCell label="+1s" value={r.guest_yes} />
           {/* Email guests who said Yes are walk-on rows too (server 0.42.0);
               a party lists them as Guests, not Walk-ons. */}
-          {!skating && event.can_invite_guests ? <CountCell label="Guests" value={emailGuestsGoing} /> : null}
+          {/* Shown while guests are going even with the Beta off (1.8.3). */}
+          {!skating && (event.can_invite_guests || emailGuestsGoing > 0) ? (
+            <CountCell label="Guests" value={emailGuestsGoing} />
+          ) : null}
           <CountCell label={skating ? "Day players" : "Walk-ons"} value={r.day_players - emailGuestsGoing} />
         </View>
       </Card>
@@ -686,6 +691,7 @@ function CommunicationsPanel({ event, manage }: { event: EventDetail; manage: Ev
  *  Their email links to a page where they answer without signing in; a
  *  Yes shows on Who's Going as a guest and counts toward the limit. */
 function EmailGuestsCard({ event }: { event: EventDetail }) {
+  const { me } = useAuth();
   const guests = useEmailGuests(event.id, true);
   const toast = useToast();
   const [name, setName] = useState("");
@@ -723,6 +729,7 @@ function EmailGuestsCard({ event }: { event: EventDetail }) {
     <Card accent="director">
       <Text style={styles.heading}>
         Guests by email{rows.length ? <Text style={styles.stepCount}> ({rows.length})</Text> : null}
+        {isBetaTagged(me, EMAIL_GUESTS) ? <Text style={styles.betaTag}>  BETA</Text> : null}
       </Text>
       <Text style={styles.hint}>
         For people without an OBH account: spouses, sponsors, alumni. They get an email with a link to answer Yes
@@ -3073,6 +3080,7 @@ const styles = StyleSheet.create({
   },
   stepText: { color: colors.gold, fontSize: font.xs, fontWeight: "800" },
   stepCount: { color: colors.textMuted, fontSize: font.sm, fontWeight: "600" },
+  betaTag: { color: colors.blue, fontSize: font.xs, fontWeight: "700" },
   sendCard: { borderColor: colors.gold },
   pending: { color: colors.amber },
   foldRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
