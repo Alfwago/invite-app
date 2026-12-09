@@ -1085,6 +1085,15 @@ export function useSetJerseyCaptain() {
   });
 }
 
+/** Staff delete any order (the owner deletes theirs from useJerseyActions). */
+export function useDeleteJersey() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => api.deleteJersey(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.jerseys }),
+  });
+}
+
 export function useSetJerseysOrdered(status: JerseyStatus) {
   const qc = useQueryClient();
   return useMutation({

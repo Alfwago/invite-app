@@ -15,7 +15,7 @@ error (they need 0.43.0); everything else is app-side.
   the skate groups); your requests can be changed or deleted until ordered.
   The Equipment Manager, President, Site Director and admins also get
   **Jersey requests**: open / ordered / all, tap C or A to assign captain
-  letters, **Download Excel** (the vendor's order sheet, through the share sheet) and mark
+  letters, delete any order, **Download Excel** (the vendor's order sheet, through the share sheet) and mark
   ticked requests ordered.
 - **Shame Box** (Beta `shame_box`, Off to start): a Home card under Polls
   lists who's in the box. Directors send a player in with a reason (140

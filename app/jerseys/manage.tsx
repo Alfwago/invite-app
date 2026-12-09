@@ -7,7 +7,7 @@ import type { JerseyStatus } from "@/src/api/types";
 import { useAuth } from "@/src/auth/AuthContext";
 import { Tap } from "@/src/components/Tap";
 import { Badge, Button, Card, ErrorState, Loading } from "@/src/components/ui";
-import { useJerseyManage, useSetJerseyCaptain, useSetJerseysOrdered } from "@/src/hooks/queries";
+import { useDeleteJersey, useJerseyManage, useSetJerseyCaptain, useSetJerseysOrdered } from "@/src/hooks/queries";
 import { shareJerseySheet } from "@/src/jerseyExport";
 import { jerseyExtras, jerseyTitle } from "@/src/jerseys";
 import { colors, font, radius, spacing } from "@/src/theme";
@@ -31,6 +31,7 @@ export default function JerseyManageScreen() {
   const q = useJerseyManage(status, allowed);
   const mark = useSetJerseysOrdered(status);
   const captain = useSetJerseyCaptain();
+  const remove = useDeleteJersey();
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [sharing, setSharing] = useState(false);
 
@@ -43,6 +44,17 @@ export default function JerseyManageScreen() {
   if (q.isError || !q.data) return <ErrorState message="Couldn't load jersey requests." onRetry={() => q.refetch()} />;
   const { counts } = q.data;
   const letters = ["", "C", "A"];
+
+  function confirmDelete(id: number, who: string, number: string) {
+    Alert.alert(`Delete ${who}'s order #${number}?`, "This can't be undone.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () => remove.mutate(id, { onError: (err) => Alert.alert("Couldn't delete", errText(err)) }),
+      },
+    ]);
+  }
 
   function assign(id: number, letter: string) {
     captain.mutate({ id, letter }, { onError: (err) => Alert.alert("Couldn't save the letter", errText(err)) });
@@ -150,6 +162,10 @@ export default function JerseyManageScreen() {
                           </Tap>
                         );
                       })}
+                      <View style={styles.flex} />
+                      <Tap onPress={() => confirmDelete(r.id, r.name, r.number)} accessibilityRole="button" accessibilityLabel={`Delete ${r.name}'s order`}>
+                        <Text style={styles.delete}>Delete</Text>
+                      </Tap>
                     </View>
                   </View>
                   {status === "all" ? <Badge text={r.is_ordered ? "ORDERED" : "OPEN"} tone={r.is_ordered ? "good" : "neutral"} /> : null}
@@ -193,6 +209,8 @@ const styles = StyleSheet.create({
   name: { color: colors.text, fontSize: font.sm, fontWeight: "700" },
   title: { color: colors.text, fontSize: font.sm },
   actions: { gap: spacing.sm },
+  flex: { flex: 1 },
+  delete: { color: colors.textMuted, fontSize: font.sm, paddingHorizontal: spacing.xs },
   captainRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs, marginTop: spacing.xs },
   letter: {
     borderWidth: 1,
