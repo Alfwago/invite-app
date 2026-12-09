@@ -320,6 +320,9 @@ export interface RosterEntry {
   is_acting_director?: boolean;
   /** Approved in the last 14 days: the "New" tag (server 0.40.4+). */
   is_new?: boolean;
+  /** Career Bender badge colour (the circled-B mark), or null; only for
+   *  viewers with the Bender Box Beta on (server 0.43.0+). */
+  bender_color?: string | null;
   pays: boolean; // false = goalie / director / beer-or-whiskey guy who's exempt
   /** Director's per-event pay override: "" (usual rule), "comp" or "charge".
    *  Server 0.34+ (missing before — then the control is hidden). */

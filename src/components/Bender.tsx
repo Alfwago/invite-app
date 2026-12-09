@@ -6,6 +6,24 @@ import { colors, font, radius, spacing } from "@/src/theme";
 
 /** Career Bender badge (server 0.43.0): 10 Bronze, 15 Silver, 20 Gold,
  *  25 Epic (purple), 30+ Legendary (orange). Nothing below 10. */
+/** Circled-B Career Bender mark after a roster name (owner + Art
+ *  2026-12-09). Never names the tier. */
+export function BenderMark({ color }: { color?: string | null }) {
+  if (!color) return null;
+  return (
+    <View
+      accessible
+      accessibilityRole="text"
+      accessibilityLabel="Career Bender"
+      style={[styles.mark, { borderColor: color }]}
+    >
+      <Text style={[styles.markText, { color }]} importantForAccessibility="no">
+        B
+      </Text>
+    </View>
+  );
+}
+
 export function CareerBadge({ career }: { career?: BenderCareer | null }) {
   const b = career?.badge;
   if (!b) return null;
@@ -94,6 +112,21 @@ export function ChoiceChips<T extends string | number>({
 }
 
 const styles = StyleSheet.create({
+  mark: {
+    width: 16,
+    height: 16,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  markText: {
+    fontSize: font.xs,
+    fontWeight: "800",
+    lineHeight: 13,
+    includeFontPadding: false,
+    textAlign: "center",
+  },
   badgeText: { fontSize: font.xs, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.5 },
   botw: {
     flexDirection: "row",

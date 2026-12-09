@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { ApiError } from "@/src/api/client";
 import type { DayPlayer, EventDetail, RosterEntry, RsvpStatus } from "@/src/api/types";
+import { BenderMark } from "@/src/components/Bender";
 import { KeyboardAwareScrollView } from "@/src/components/KeyboardAwareScrollView";
 import { LateScratchesCard } from "@/src/components/LateScratchesCard";
 import { PenaltyBoxCard } from "@/src/components/PenaltyBoxCard";
@@ -413,6 +414,7 @@ function PlayerLine({ entry, skating }: { entry: RosterEntry; skating: boolean }
             {entry.name}
             {entry.guest_count > 0 ? ` +${entry.guest_count}` : ""}
           </Text>
+          <BenderMark color={entry.bender_color} />
           <RoleTag entry={entry} />
           {entry.is_new ? <Badge text="NEW" tone="good" /> : null}
           {entry.is_borrowed ? (
