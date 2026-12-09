@@ -118,7 +118,7 @@ export default function JerseyManageScreen() {
       {rows.length === 0 ? (
         <Card>
           <Text style={styles.muted}>
-            {status === "open" ? "No open requests." : status === "ordered" ? "Nothing marked ordered yet." : "No jersey orders yet."}
+            {status === "open" ? "No open orders." : status === "ordered" ? "Nothing marked ordered yet." : "No jersey orders yet."}
           </Text>
         </Card>
       ) : (
