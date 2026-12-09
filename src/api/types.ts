@@ -1510,6 +1510,8 @@ export interface BenderCareer {
   badge: CareerBadge | null;
   next: { level: CareerLevel; label: string; at: number; to_go: number } | null;
   weeks_won: number;
+  /** Chirps taken over their career, not counting their own (server 0.43.0). */
+  chirps?: number;
 }
 
 export interface BenderOfWeek {

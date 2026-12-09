@@ -19,8 +19,7 @@ import { KeyboardAwareScrollView } from "@/src/components/KeyboardAwareScrollVie
 import { PrimaryNightMetrics } from "@/src/components/PrimaryNightMetrics";
 import { Tap } from "@/src/components/Tap";
 import { Badge, Button, Card } from "@/src/components/ui";
-import { CareerBadge } from "@/src/components/Bender";
-import { careerLine, nextLevelLine } from "@/src/shameBox";
+import { nextLevelLine } from "@/src/shameBox";
 import { VerifyBanner } from "@/src/components/VerifyBanner";
 import { selectHaptic } from "@/src/haptics";
 import { saveHapticsPref, useHapticsPref } from "@/src/hapticsSetting";
@@ -101,7 +100,7 @@ export default function ProfileScreen() {
           <StatTile value={m.beer_guy_count} label="Beer Guy" />
           <StatTile value={m.whiskey_guy_count} label="Whiskey Guy" />
         </View>
-        {me.bender ? <BenderRecord career={me.bender} /> : null}
+        {me.bender ? <BenderRecord career={me.bender} Tile={StatTile} tileRow={styles.tiles} /> : null}
         {m.invites_by_night.length > 0 ? (
           <>
             <Text style={styles.subLabel}>Invites by night</Text>
@@ -288,16 +287,27 @@ function NotificationsCard({
 
 /** Bender Box record inside Player metrics (server 0.43.0): trips, Career
  *  Bender badge, Bender of the Week wins, and how many for the next badge. */
-function BenderRecord({ career }: { career: BenderCareer }) {
+function BenderRecord({
+  career,
+  Tile,
+  tileRow,
+}: {
+  career: BenderCareer;
+  Tile: typeof StatTile;
+  tileRow: object;
+}) {
   const next = nextLevelLine(career);
+  const b = career.badge;
+  const extra = [next, career.weeks_won ? `Bender of the Week ×${career.weeks_won}` : null].filter(Boolean);
   return (
     <>
       <Text style={styles.subLabel}>🚨 Bender record</Text>
-      <View style={styles.benderRow}>
-        <Text style={styles.toggleLabel}>{careerLine(career)}</Text>
-        <CareerBadge career={career} />
+      <View style={tileRow}>
+        <Tile value={career.count} label="In the box" />
+        <Tile value={career.chirps ?? 0} label="Chirps" />
+        <Tile value={b ? `🏅 ${b.label}` : "—"} label="Bender badge" color={b?.color} />
       </View>
-      {next ? <Text style={styles.benderNext}>{next}</Text> : null}
+      {extra.length ? <Text style={styles.benderNext}>{extra.join(" · ")}</Text> : null}
     </>
   );
 }
@@ -668,10 +678,12 @@ function choiceLabel(choices: { value: string; label: string }[] | undefined, va
   return choices?.find((c) => c.value === value)?.label ?? value;
 }
 
-function StatTile({ value, label }: { value: string | number; label: string }) {
+function StatTile({ value, label, color }: { value: string | number; label: string; color?: string }) {
   return (
     <View style={styles.tile}>
-      <Text style={styles.tileValue}>{value}</Text>
+      <Text style={[styles.tileValue, color ? { color } : null]} numberOfLines={1} adjustsFontSizeToFit>
+        {value}
+      </Text>
       <Text style={styles.tileLabel}>{label}</Text>
     </View>
   );
@@ -728,7 +740,6 @@ function ChoiceChips({
 }
 
 const styles = StyleSheet.create({
-  benderRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap", paddingVertical: 6 },
   benderNext: { color: colors.textMuted, fontSize: font.xs },
   legalRow: { flexDirection: "row", justifyContent: "space-between", marginTop: spacing.xs },
   legalLink: { color: colors.textMuted, fontSize: font.sm, textDecorationLine: "underline" },
