@@ -36,7 +36,7 @@ error (they need 0.43.0); everything else is app-side.
   player list marks who's in). **Career Bender** badges
   next to names and a **Bender record** (In the box, Chirps, badge) in
   Profile → Player metrics, and a circled **B** in the badge colour after
-  an earner's name on the skate roster.
+  an earner's name on the skate roster and message boards.
 - **A tapped message board push opens that board** (Main, Directors or the
   Night), not just the Messages tab on whatever board was last open.
 - **Boards and DM threads update on their own:** the board on screen and an

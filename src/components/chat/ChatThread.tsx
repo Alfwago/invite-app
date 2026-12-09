@@ -22,6 +22,7 @@ import { useHeaderHeight } from "@react-navigation/elements";
 import { ApiError } from "@/src/api/client";
 import * as api from "@/src/api/endpoints";
 import type { BoardId, ChatMessage, EmojiGroup, ReplyQuote } from "@/src/api/types";
+import { BenderMark } from "@/src/components/Bender";
 import { Tap } from "@/src/components/Tap";
 import { ErrorState, Loading } from "@/src/components/ui";
 import { LinkText } from "@/src/components/LinkText";
@@ -485,6 +486,7 @@ function MessageRow({
         {showAuthor ? (
           <View style={styles.authorLine}>
             <Text style={styles.author}>{msg.author_name}</Text>
+            <BenderMark color={msg.author_bender_color} small />
             {msg.author_is_director ? (
               <Ionicons name="star" size={11} color={colors.gold} />
             ) : null}

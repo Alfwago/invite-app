@@ -8,16 +8,16 @@ import { colors, font, radius, spacing } from "@/src/theme";
  *  25 Epic (purple), 30+ Legendary (blue). Nothing below 10. */
 /** Circled-B Career Bender mark after a roster name (owner + Art
  *  2026-12-09). Never names the tier. */
-export function BenderMark({ color }: { color?: string | null }) {
+export function BenderMark({ color, small }: { color?: string | null; small?: boolean }) {
   if (!color) return null;
   return (
     <View
       accessible
       accessibilityRole="text"
       accessibilityLabel="Career Bender"
-      style={[styles.mark, { borderColor: color }]}
+      style={[styles.mark, small && styles.markSmall, { borderColor: color }]}
     >
-      <Text style={[styles.markText, { color }]} importantForAccessibility="no">
+      <Text style={[styles.markText, small && styles.markTextSmall, { color }]} importantForAccessibility="no">
         B
       </Text>
     </View>
@@ -120,6 +120,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  // Message author lines (font.xs names).
+  markSmall: { width: 13, height: 13, borderWidth: 1.25 },
+  markTextSmall: { fontSize: 8, lineHeight: 10 },
   markText: {
     fontSize: font.xs,
     fontWeight: "800",

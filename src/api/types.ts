@@ -815,6 +815,8 @@ export interface ChatMessage {
   author_id: number;
   author_name: string;
   author_is_director: boolean;
+  /** Career Bender circled-B colour, or null (server 0.43.0+). */
+  author_bender_color?: string | null;
   created_at: string;
   mine: boolean;
   can_delete: boolean;
