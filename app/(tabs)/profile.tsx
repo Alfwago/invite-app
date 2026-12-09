@@ -6,7 +6,6 @@ import { useMutation } from "@tanstack/react-query";
 import { API_BASE, ApiError } from "@/src/api/client";
 import * as api from "@/src/api/endpoints";
 import type {
-  BenderCareer,
   Me,
   NotificationPrefs,
   NotificationPrefsPatch,
@@ -19,7 +18,7 @@ import { KeyboardAwareScrollView } from "@/src/components/KeyboardAwareScrollVie
 import { PrimaryNightMetrics } from "@/src/components/PrimaryNightMetrics";
 import { Tap } from "@/src/components/Tap";
 import { Badge, Button, Card } from "@/src/components/ui";
-import { nextLevelLine } from "@/src/shameBox";
+import { BenderTiles } from "@/src/components/Bender";
 import { VerifyBanner } from "@/src/components/VerifyBanner";
 import { selectHaptic } from "@/src/haptics";
 import { saveHapticsPref, useHapticsPref } from "@/src/hapticsSetting";
@@ -100,7 +99,7 @@ export default function ProfileScreen() {
           <StatTile value={m.beer_guy_count} label="Beer Guy" />
           <StatTile value={m.whiskey_guy_count} label="Whiskey Guy" />
         </View>
-        {me.bender ? <BenderRecord career={me.bender} Tile={StatTile} tileRow={styles.tiles} /> : null}
+        {me.bender ? <BenderTiles career={me.bender} Tile={StatTile} tileRow={styles.tiles} /> : null}
         {m.invites_by_night.length > 0 ? (
           <>
             <Text style={styles.subLabel}>Invites by night</Text>
@@ -282,33 +281,6 @@ function NotificationsCard({
         </>
       ) : null}
     </Card>
-  );
-}
-
-/** Bender Box record inside Player metrics (server 0.43.0): trips, Career
- *  Bender badge, Bender of the Week wins, and how many for the next badge. */
-function BenderRecord({
-  career,
-  Tile,
-  tileRow,
-}: {
-  career: BenderCareer;
-  Tile: typeof StatTile;
-  tileRow: object;
-}) {
-  const next = nextLevelLine(career);
-  const b = career.badge;
-  const extra = [next, career.weeks_won ? `Bender of the Week ×${career.weeks_won}` : null].filter(Boolean);
-  return (
-    <>
-      <Text style={styles.subLabel}>🚨 Bender record</Text>
-      <View style={tileRow}>
-        <Tile value={career.count} label="In the box" />
-        <Tile value={career.chirps ?? 0} label="Chirps" />
-        <Tile value={b ? "Bender" : "—"} label={b ? `${b.label} badge` : "Bender badge"} color={b?.color} />
-      </View>
-      {extra.length ? <Text style={styles.benderNext}>{extra.join(" · ")}</Text> : null}
-    </>
   );
 }
 
@@ -740,7 +712,6 @@ function ChoiceChips({
 }
 
 const styles = StyleSheet.create({
-  benderNext: { color: colors.textMuted, fontSize: font.xs },
   legalRow: { flexDirection: "row", justifyContent: "space-between", marginTop: spacing.xs },
   legalLink: { color: colors.textMuted, fontSize: font.sm, textDecorationLine: "underline" },
   deleteLink: { color: colors.red },

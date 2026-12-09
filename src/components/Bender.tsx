@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import type { BenderCareer, BenderOfWeek } from "@/src/api/types";
+import { nextLevelLine } from "@/src/shameBox";
 import { Tap } from "@/src/components/Tap";
 import { colors, font, radius, spacing } from "@/src/theme";
 
@@ -18,6 +19,29 @@ export function CareerBadge({ career }: { career?: BenderCareer | null }) {
     >
       Bender
     </Text>
+  );
+}
+
+type TileComponent = (p: { value: number | string; label: string; color?: string }) => React.ReactElement;
+
+/** Bender Box record as stat tiles (owner 2026-12-09): In the box, Chirps,
+ *  and the badge ("Bender" in its colour). The screen passes its own Tile so
+ *  these match the metric tiles around them. Profile + a director's player
+ *  screen. */
+export function BenderTiles({ career, Tile, tileRow }: { career: BenderCareer; Tile: TileComponent; tileRow: object }) {
+  const b = career.badge;
+  const next = nextLevelLine(career);
+  const extra = [next, career.weeks_won ? `Bender of the Week ×${career.weeks_won}` : null].filter(Boolean);
+  return (
+    <>
+      <Text style={styles.recordLabel}>🚨 Bender record</Text>
+      <View style={tileRow}>
+        <Tile value={career.count} label="In the box" />
+        <Tile value={career.chirps ?? 0} label="Chirps" />
+        <Tile value={b ? "Bender" : "—"} label={b ? `${b.label} badge` : "Bender badge"} color={b?.color} />
+      </View>
+      {extra.length ? <Text style={styles.recordNext}>{extra.join(" · ")}</Text> : null}
+    </>
   );
 }
 
@@ -98,4 +122,13 @@ const styles = StyleSheet.create({
   chipOn: { borderColor: colors.gold, backgroundColor: colors.goldDim },
   chipText: { color: colors.textMuted, fontSize: font.sm },
   chipTextOn: { color: colors.gold, fontWeight: "700" },
+  recordLabel: {
+    color: colors.textMuted,
+    fontSize: font.xs,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+    marginTop: spacing.xs,
+  },
+  recordNext: { color: colors.textMuted, fontSize: font.xs },
 });

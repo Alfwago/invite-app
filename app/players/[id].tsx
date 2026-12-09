@@ -12,6 +12,7 @@ import Slider from "@react-native-community/slider";
 
 import { ApiError } from "@/src/api/client";
 import type { GlobalScore, PlayerDetail, PlayerNightRow } from "@/src/api/types";
+import { BenderTiles } from "@/src/components/Bender";
 import { RatingRadar } from "@/src/components/RatingRadar";
 import { Tap } from "@/src/components/Tap";
 import { Badge, Button, Card, ErrorState, Loading } from "@/src/components/ui";
@@ -178,6 +179,7 @@ export default function PlayerDetailScreen() {
           <Tile value={m.whiskey_guy_count} label="Whiskey Guy" />
           <Tile value={m.present_count} label="Skated" />
         </View>
+        {player.bender ? <BenderTiles career={player.bender} Tile={Tile} tileRow={styles.tiles} /> : null}
 
         {player.member_title != null ? (
           // Non-playing member (server 0.39.3): a title instead of ratings.
@@ -327,10 +329,10 @@ function GlobalScoreBlock({ player }: { player: PlayerDetail }) {
   );
 }
 
-function Tile({ value, label }: { value: number | string; label: string }) {
+function Tile({ value, label, color }: { value: number | string; label: string; color?: string }) {
   return (
     <View style={styles.tile}>
-      <Text style={styles.tileValue}>{value}</Text>
+      <Text style={[styles.tileValue, color ? { color } : null]}>{value}</Text>
       <Text style={styles.tileLabel}>{label}</Text>
     </View>
   );

@@ -1038,6 +1038,8 @@ export interface PlayerDetail {
   /** Goalies only. */
   global_goalie_score: GlobalScore | null;
   metrics: MeMetrics;
+  /** Bender Box record (server 0.43.0); null without the Beta. */
+  bender?: BenderCareer | null;
   nights: PlayerNightRow[];
 }
 
