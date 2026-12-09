@@ -1426,10 +1426,10 @@ export interface JerseyOptions {
   jersey_sizes: string[];
   sock_sizes: string[];
   shell_sizes: string[];
+  /** For the manager screen; players don't pick a letter. */
   captain_letters: string[];
   patches: { id: number; name: string }[];
   name_max: number;
-  notes_max: number;
 }
 
 /** One request; the sheet's columns plus bookkeeping. */
@@ -1439,10 +1439,10 @@ export interface JerseyRequest {
   name_on_back: string;
   number: string;
   jersey_size: string;
+  /** Assigned by the Equipment Manager. */
   captain_letter: string;
   socks_size: string;
   shells_size: string;
-  notes: string;
   shoulder_patch: string;
   shoulder_patch_id: number | null;
   player_id: number;
@@ -1456,11 +1456,9 @@ export interface JerseyForm {
   name_on_back: string;
   number: string;
   jersey_size: string;
-  captain_letter: string;
   socks_size: string;
   shells_size: string;
   shoulder_patch: number | null;
-  notes: string;
 }
 
 export interface MyJerseys {

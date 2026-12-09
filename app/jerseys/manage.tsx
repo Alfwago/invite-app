@@ -7,7 +7,7 @@ import type { JerseyStatus } from "@/src/api/types";
 import { useAuth } from "@/src/auth/AuthContext";
 import { Tap } from "@/src/components/Tap";
 import { Badge, Button, Card, ErrorState, Loading } from "@/src/components/ui";
-import { useJerseyManage, useSetJerseysOrdered } from "@/src/hooks/queries";
+import { useJerseyManage, useSetJerseyCaptain, useSetJerseysOrdered } from "@/src/hooks/queries";
 import { shareJerseySheet } from "@/src/jerseyExport";
 import { jerseyExtras, jerseyTitle } from "@/src/jerseys";
 import { colors, font, radius, spacing } from "@/src/theme";
@@ -30,6 +30,7 @@ export default function JerseyManageScreen() {
   const [status, setStatus] = useState<JerseyStatus>("open");
   const q = useJerseyManage(status, allowed);
   const mark = useSetJerseysOrdered(status);
+  const captain = useSetJerseyCaptain();
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [sharing, setSharing] = useState(false);
 
@@ -41,6 +42,11 @@ export default function JerseyManageScreen() {
   if (q.isLoading) return <Loading />;
   if (q.isError || !q.data) return <ErrorState message="Couldn't load jersey requests." onRetry={() => q.refetch()} />;
   const { counts } = q.data;
+  const letters = ["", "C", "A"];
+
+  function assign(id: number, letter: string) {
+    captain.mutate({ id, letter }, { onError: (err) => Alert.alert("Couldn't save the letter", errText(err)) });
+  }
   const ids = rows.filter((r) => picked.has(r.id)).map((r) => r.id);
 
   function toggle(id: number) {
@@ -127,7 +133,24 @@ export default function JerseyManageScreen() {
                     <Text style={styles.name}>{r.name}</Text>
                     <Text style={styles.title}>{jerseyTitle(r)}</Text>
                     {jerseyExtras(r) ? <Text style={styles.muted}>{jerseyExtras(r)}</Text> : null}
-                    {r.notes ? <Text style={styles.muted}>“{r.notes}”</Text> : null}
+                    <View style={styles.captainRow}>
+                      <Text style={styles.muted}>Captain</Text>
+                      {letters.map((l) => {
+                        const sel = r.captain_letter === l;
+                        return (
+                          <Tap
+                            key={l || "none"}
+                            style={[styles.letter, sel && styles.chipOn]}
+                            onPress={() => (sel ? undefined : assign(r.id, l))}
+                            accessibilityRole="radio"
+                            accessibilityState={{ selected: sel }}
+                            accessibilityLabel={`${r.name}: ${l ? `captain letter ${l}` : "no captain letter"}`}
+                          >
+                            <Text style={[styles.chipText, sel && styles.chipTextOn]}>{l || "–"}</Text>
+                          </Tap>
+                        );
+                      })}
+                    </View>
                   </View>
                   {status === "all" ? <Badge text={r.is_ordered ? "ORDERED" : "OPEN"} tone={r.is_ordered ? "good" : "neutral"} /> : null}
                 </Tap>
@@ -142,7 +165,7 @@ export default function JerseyManageScreen() {
               <Button label={`Move ticked back to open (${ids.length})`} variant="secondary" onPress={() => setOrdered(false)} disabled={!ids.length || mark.isPending} />
             ) : null}
           </View>
-          <Text style={styles.muted}>Download the sheet and send it to the vendor, then mark those requests ordered so the next sheet only has new ones.</Text>
+          <Text style={styles.muted}>Tap C or A to give a player a captain letter. Download the sheet and send it to the vendor, then mark those requests ordered so the next sheet only has new ones.</Text>
         </>
       )}
     </ScrollView>
@@ -170,4 +193,14 @@ const styles = StyleSheet.create({
   name: { color: colors.text, fontSize: font.sm, fontWeight: "700" },
   title: { color: colors.text, fontSize: font.sm },
   actions: { gap: spacing.sm },
+  captainRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs, marginTop: spacing.xs },
+  letter: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    minWidth: 34,
+    alignItems: "center",
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+  },
 });

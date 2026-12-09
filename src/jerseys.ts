@@ -7,11 +7,9 @@ export const EMPTY_JERSEY: JerseyForm = {
   name_on_back: "",
   number: "",
   jersey_size: "",
-  captain_letter: "",
   socks_size: "",
   shells_size: "",
   shoulder_patch: null,
-  notes: "",
 };
 
 /** A saved request back into the form, for "Change". */
@@ -20,11 +18,9 @@ export function formFrom(r: JerseyRequest): JerseyForm {
     name_on_back: r.name_on_back,
     number: r.number,
     jersey_size: r.jersey_size,
-    captain_letter: r.captain_letter,
     socks_size: r.socks_size,
     shells_size: r.shells_size,
     shoulder_patch: r.shoulder_patch_id,
-    notes: r.notes,
   };
 }
 

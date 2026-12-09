@@ -70,7 +70,7 @@ export default function JerseysScreen() {
     ]);
   }
 
-  const chips = (key: "jersey_size" | "captain_letter" | "socks_size" | "shells_size", values: string[], none?: string) => (
+  const chips = (key: "jersey_size" | "socks_size" | "shells_size", values: string[], none?: string) => (
     <View style={styles.chips}>
       {none ? (
         <Tap style={[styles.chip, !form[key] && styles.chipOn]} onPress={() => set(key, "")}>
@@ -120,9 +120,6 @@ export default function JerseysScreen() {
         <Text style={styles.label}>Jersey size</Text>
         {chips("jersey_size", o.jersey_sizes)}
 
-        <Text style={styles.label}>Captain letter</Text>
-        {chips("captain_letter", o.captain_letters, "None")}
-
         <Text style={styles.label}>Socks size</Text>
         {chips("socks_size", o.sock_sizes, "No socks")}
 
@@ -134,17 +131,6 @@ export default function JerseysScreen() {
           options={[{ value: "", label: "None" }, ...o.patches.map((p) => ({ value: String(p.id), label: p.name }))]}
           value={form.shoulder_patch == null ? "" : String(form.shoulder_patch)}
           onChange={(v) => set("shoulder_patch", v ? Number(v) : null)}
-        />
-
-        <Text style={styles.label}>Special notes</Text>
-        <TextInput
-          style={[styles.input, styles.notes]}
-          value={form.notes}
-          onChangeText={(t) => set("notes", t)}
-          placeholder="Anything the vendor should know"
-          placeholderTextColor={colors.textMuted}
-          maxLength={o.notes_max}
-          multiline
         />
 
         <View style={styles.actions}>
@@ -166,7 +152,6 @@ export default function JerseysScreen() {
             <View style={styles.rowText}>
               <Text style={styles.rowTitle}>{jerseyTitle(r)}</Text>
               {jerseyExtras(r) ? <Text style={styles.muted}>{jerseyExtras(r)}</Text> : null}
-              {r.notes ? <Text style={styles.muted}>“{r.notes}”</Text> : null}
               <View style={styles.badge}>
                 <Badge text={r.is_ordered ? "ORDERED" : "WAITING"} tone={r.is_ordered ? "good" : "neutral"} />
               </View>
@@ -205,7 +190,6 @@ const styles = StyleSheet.create({
     fontSize: font.sm,
   },
   number: { width: 100 },
-  notes: { minHeight: 64, textAlignVertical: "top" },
   chips: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
   chip: {
     borderWidth: 1,

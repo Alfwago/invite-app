@@ -1077,6 +1077,14 @@ export function useJerseyManage(status: JerseyStatus, enabled: boolean) {
   });
 }
 
+export function useSetJerseyCaptain() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, letter }: { id: number; letter: string }) => api.setJerseyCaptain(id, letter),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.jerseys }),
+  });
+}
+
 export function useSetJerseysOrdered(status: JerseyStatus) {
   const qc = useQueryClient();
   return useMutation({

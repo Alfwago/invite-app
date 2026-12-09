@@ -1006,6 +1006,11 @@ export function setJerseysOrdered(
   return apiFetch(`/api/jerseys/manage/ordered/?status=${status}`, { method: "POST", body: { ids, ordered } });
 }
 
+/** Managers assign C, A or "" (none). */
+export function setJerseyCaptain(id: number, letter: string): Promise<JerseyRequest> {
+  return apiFetch(`/api/jerseys/manage/${id}/captain/`, { method: "POST", body: { letter } });
+}
+
 /** Path of the vendor order sheet; src/jerseyExport.ts downloads it. */
 export function jerseyExportPath(status: JerseyStatus): string {
   return `/api/jerseys/manage/export/?status=${status}`;
