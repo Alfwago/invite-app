@@ -523,7 +523,7 @@ export function deleteTaunt(
   });
 }
 
-// ---- Shame Box (server 0.43.0, Beta shame_box) -----------------------
+// ---- The Bender Box (server 0.43.0, Beta shame_box) -----------------------
 
 export function fetchShameBox(signal?: AbortSignal): Promise<ShameBox> {
   return apiFetch("/api/shame-box/", { signal });

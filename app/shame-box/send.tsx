@@ -38,7 +38,7 @@ export default function SendToShameBoxScreen() {
   }, [list, query]);
 
   if (box.isLoading || (canSend && players.isLoading)) return <Loading />;
-  if (!canSend) return <ErrorState message="Only directors can send someone to the Shame Box." />;
+  if (!canSend) return <ErrorState message="Only directors can send someone to the Bender Box." />;
   if (players.error) return <ErrorState message="Couldn't load players." onRetry={() => players.refetch()} />;
 
   const durations = box.data!.durations;
@@ -123,7 +123,7 @@ export default function SendToShameBoxScreen() {
 
       <Text style={styles.muted}>They get a push. Everyone else sees it on Home.</Text>
       <Button
-        label={send.isPending ? "Sending…" : "Send to the Shame Box"}
+        label={send.isPending ? "Sending…" : "Send to the Bender Box"}
         onPress={submit}
         disabled={!!problem || send.isPending}
       />

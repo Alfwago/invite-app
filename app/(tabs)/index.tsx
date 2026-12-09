@@ -146,7 +146,7 @@ export default function HomeScreen() {
 
         <PollsCard />
 
-        {/* The Shame Box (server 0.43.0, Beta shame_box). */}
+        {/* The Bender Box (server 0.43.0, Beta shame_box). */}
         <ShameBoxCard />
 
         {notices.length > 0 ? (

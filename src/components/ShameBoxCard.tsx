@@ -10,7 +10,7 @@ import { useShameBox } from "@/src/hooks/queries";
 import { SHAME_BOX_TITLE, shameBoxCardVisible, shameRowMeta } from "@/src/shameBox";
 import { colors, font, spacing } from "@/src/theme";
 
-/** Home card for the Shame Box (server 0.43.0, Beta shame_box): who's in
+/** Home card for the Bender Box (server 0.43.0, Beta shame_box): who's in
  *  it, the reason, time left and chirp count; tap a row to chirp. Empty, it
  *  shows only to directors, as the way in to send someone. */
 export function ShameBoxCard() {

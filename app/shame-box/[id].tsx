@@ -9,7 +9,7 @@ import { useShameBoxActions, useShameBoxEntry, useShameChirpOptions } from "@/sr
 import { shameHeadline } from "@/src/shameBox";
 import { colors, font, spacing } from "@/src/theme";
 
-/** One stay in the Shame Box: the reason and the chirp thread for all of
+/** One stay in the Bender Box: the reason and the chirp thread for all of
  *  OBH. The boxed player can clap back; the author or a director can
  *  delete a chirp; a director can let them out early. */
 export default function ShameBoxEntryScreen() {
@@ -22,12 +22,12 @@ export default function ShameBoxEntryScreen() {
 
   if (entry.isLoading) return <Loading />;
   if (entry.error || !entry.data) {
-    return <ErrorState message="Couldn't load this Shame Box stay." onRetry={() => entry.refetch()} />;
+    return <ErrorState message="Couldn't load this The Bender Box stay." onRetry={() => entry.refetch()} />;
   }
   const e = entry.data;
 
   function confirmRelease() {
-    Alert.alert("Let them out?", `${e.name} comes out of the Shame Box now. The chirps stay.`, [
+    Alert.alert("Let them out?", `${e.name} comes out of the Bender Box now. The chirps stay.`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Let out",

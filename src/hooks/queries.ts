@@ -979,7 +979,7 @@ export function useBranding() {
 }
 
 
-// ---- Shame Box (server 0.43.0, Beta shame_box) -----------------------
+// ---- The Bender Box (server 0.43.0, Beta shame_box) -----------------------
 
 /** Who's in the box. `enabled` = the Beta is on for this user; the server
  *  answers 403 otherwise. */

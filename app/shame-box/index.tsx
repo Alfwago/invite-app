@@ -10,7 +10,7 @@ import { useShameBox } from "@/src/hooks/queries";
 import { shameRowMeta } from "@/src/shameBox";
 import { colors, font, spacing } from "@/src/theme";
 
-/** The Shame Box (server 0.43.0, Beta shame_box): everyone in it, and for
+/** The Bender Box (server 0.43.0, Beta shame_box): everyone in it, and for
  *  directors the way to send someone in. */
 export default function ShameBoxScreen() {
   const router = useRouter();
@@ -18,10 +18,10 @@ export default function ShameBoxScreen() {
   const on = hasBeta(me, SHAME_BOX);
   const box = useShameBox(on);
 
-  if (!on) return <ErrorState message="The Shame Box isn't turned on for you." />;
+  if (!on) return <ErrorState message="The Bender Box isn't turned on for you." />;
   if (box.isLoading) return <Loading />;
   if (box.error || !box.data) {
-    return <ErrorState message="Couldn't load the Shame Box." onRetry={() => box.refetch()} />;
+    return <ErrorState message="Couldn't load the Bender Box." onRetry={() => box.refetch()} />;
   }
   const { entries, can_send } = box.data;
 
@@ -38,12 +38,12 @@ export default function ShameBoxScreen() {
       </Text>
 
       {can_send ? (
-        <Button label="Send someone to the Shame Box" onPress={() => router.push("/shame-box/send" as never)} />
+        <Button label="Send someone to the Bender Box" onPress={() => router.push("/shame-box/send" as never)} />
       ) : null}
 
       {entries.length === 0 ? (
         <Card>
-          <Text style={styles.muted}>The Shame Box is empty. For now.</Text>
+          <Text style={styles.muted}>The Bender Box is empty. For now.</Text>
         </Card>
       ) : (
         entries.map((e) => (

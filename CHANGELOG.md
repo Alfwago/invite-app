@@ -7,7 +7,7 @@ site's Get the App page.
 ## 2026-12-08 — 1.9.0 (iOS build 43, Android versionCode 5)
 
 Pairs with invite-server 0.43.0. On an older server it still works: the
-Shame Box stays hidden (no `shame_box` Beta) and the jersey screens show an
+The Bender Box stays hidden (no `shame_box` Beta) and the jersey screens show an
 error (they need 0.43.0); everything else is app-side.
 
 - **Links** card on Home under Skate Directors: OBH Website, OBH Store
@@ -19,7 +19,7 @@ error (they need 0.43.0); everything else is app-side.
   **Jersey Order**: open / ordered / all, tap C or A to assign captain
   letters, delete any order, **Download Excel** (the vendor's order sheet, through the share sheet) and mark
   ticked requests ordered.
-- **Shame Box** (Beta `shame_box`, Off to start): a Home card under Polls
+- **The Bender Box** (Beta `shame_box`, Off to start): a Home card under Polls
   lists who's in the box. Directors send a player in with a reason (140
   characters) for 1 day, 3 days or 1 week, picking from 8 players by name
   or searching; they can let them out early. Each stay has a chirp thread

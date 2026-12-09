@@ -433,14 +433,14 @@ export interface Taunt {
   author: string;
   author_id: number;
   mine: boolean;
-  /** Shame Box (server 0.43.0): the author or a director may delete. Older
+  /** The Bender Box (server 0.43.0): the author or a director may delete. Older
    *  payloads leave it out: fall back to `mine`. */
   can_delete?: boolean;
   text: string;
   created_at: string;
 }
 
-/** One player's stay in the Shame Box (server 0.43.0, Beta shame_box). */
+/** One player's stay in the Bender Box (server 0.43.0, Beta shame_box). */
 export interface ShameBoxEntry {
   id: number;
   player_id: number;
