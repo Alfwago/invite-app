@@ -72,3 +72,8 @@ test("card shows for a Bender of the Week even when the box is empty", () => {
   const botw = { player_id: 1, name: "Pat", chirps: 4, week: "Dec 1–7", week_start: "2026-12-01", career: { count: 1, badge: null, next: null, weeks_won: 1 } };
   assert.equal(shameBoxCardVisible(box({ bender_of_week: botw })), true);
 });
+
+test("queued headline", () => {
+  assert.equal(shameHeadline({ is_me: false, name: "Pat", is_queued: true }), "Pat is up next in the Bender Box");
+  assert.equal(shameHeadline({ is_me: true, name: "Pat", is_queued: true }), "You're up next in the Bender Box");
+});

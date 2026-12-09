@@ -63,7 +63,13 @@ function ReportCard({ r, data }: { r: BenderReport; data: BenderPending }) {
     approve.mutate(
       { id: r.id, edits: { player_id: playerId, infraction_date: date, reason: reason.trim(), days } },
       {
-        onSuccess: () => Alert.alert("Approved", `${name} is in the Bender Box.`),
+        onSuccess: () =>
+          Alert.alert(
+            "Approved",
+            r.queued_note && playerId === r.player_id
+              ? `${name} is up next: the stay starts when their current one ends.`
+              : `${name} is in the Bender Box.`,
+          ),
         onError: (err) => Alert.alert("Couldn't approve", errText(err)),
       },
     );
@@ -91,6 +97,8 @@ function ReportCard({ r, data }: { r: BenderReport; data: BenderPending }) {
         {r.director ? ` · to ${r.director}` : ""}
         {r.career?.count ? ` · in the box ${r.career.count} time${r.career.count === 1 ? "" : "s"} before` : ""}
       </Text>
+
+      {r.queued_note ? <Text style={styles.note}>{r.queued_note}</Text> : null}
 
       <Text style={[styles.label, styles.gap]}>The Bender</Text>
       <Dropdown
@@ -123,6 +131,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { padding: spacing.md, gap: spacing.md },
   muted: { color: colors.textMuted, fontSize: font.xs },
+  note: { color: colors.gold, fontSize: font.xs, fontWeight: "700", marginTop: spacing.sm },
   head: { flexDirection: "row", alignItems: "center", gap: spacing.sm, flexWrap: "wrap" },
   name: { color: colors.text, fontWeight: "800", fontSize: font.md },
   label: { color: colors.text, fontWeight: "700", fontSize: font.sm, marginBottom: spacing.xs },

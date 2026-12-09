@@ -30,7 +30,9 @@ error (they need 0.43.0); everything else is app-side.
   what happened and how long; your reports show their status. Directors get
   a push and **Bender Reports** on the Directors screen and Home Director
   tools: change anything, then Approve or Reject. **Bender of the Week**
-  banner on Home and the box; **Career Bender** badges (Bronze 10 → Legendary
+  banner on Home and the box. A report approved while the player is
+  already in the box is **queued** (shown under **Up next**) and starts
+  when their stay ends. **Career Bender** badges (Bronze 10 → Legendary
   30+) next to names and a **Bender record** card on Profile.
 - **A tapped message board push opens that board** (Main, Directors or the
   Night), not just the Messages tab on whatever board was last open.

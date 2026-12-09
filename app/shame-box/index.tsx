@@ -25,6 +25,7 @@ export default function ShameBoxScreen() {
     return <ErrorState message="Couldn't load the Bender Box." onRetry={() => box.refetch()} />;
   }
   const { entries, can_send, bender_of_week } = box.data;
+  const upNext = box.data.up_next ?? [];
 
   return (
     <ScrollView
@@ -73,6 +74,27 @@ export default function ShameBoxScreen() {
           </Card>
         ))
       )}
+
+      {upNext.length > 0 ? (
+        <>
+          <Text style={styles.section}>Up next</Text>
+          {upNext.map((e) => (
+            <Card key={e.id}>
+              <Tap feedback="row" style={styles.row} onPress={() => router.push(`/shame-box/${e.id}` as never)}>
+                <View style={styles.rowText}>
+                  <View style={styles.nameRow}>
+                    <Text style={styles.name}>⏳ {e.is_me ? "You" : e.name}</Text>
+                    <CareerBadge career={e.career} />
+                  </View>
+                  <Text style={styles.reason}>“{e.reason}”</Text>
+                  <Text style={styles.meta}>{e.time_left}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              </Tap>
+            </Card>
+          ))}
+        </>
+      ) : null}
     </ScrollView>
   );
 }
@@ -81,6 +103,14 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { padding: spacing.md, gap: spacing.md },
   intro: { color: colors.textMuted, fontSize: font.sm },
+  section: {
+    color: colors.textMuted,
+    fontSize: font.xs,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+    marginTop: spacing.sm,
+  },
   muted: { color: colors.textMuted, fontSize: font.sm },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   rowText: { flex: 1, gap: 2 },

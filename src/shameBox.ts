@@ -13,8 +13,9 @@ export function shameBoxCardVisible(box: ShameBox | undefined | null): boolean {
   return box.entries.length > 0 || box.can_send || !!box.bender_of_week;
 }
 
-export function shameHeadline(entry: Pick<ShameBoxEntry, "is_me" | "name">): string {
-  return entry.is_me ? "You're in the Bender Box" : `${entry.name} is in the Bender Box`;
+export function shameHeadline(entry: Pick<ShameBoxEntry, "is_me" | "name" | "is_queued">): string {
+  const where = entry.is_queued ? "up next in the Bender Box" : "in the Bender Box";
+  return entry.is_me ? `You're ${where}` : `${entry.name} is ${where}`;
 }
 
 export function shameRowMeta(entry: Pick<ShameBoxEntry, "time_left" | "chirp_count">): string {

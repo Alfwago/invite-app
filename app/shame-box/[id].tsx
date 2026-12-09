@@ -28,16 +28,21 @@ export default function ShameBoxEntryScreen() {
   const e = entry.data;
 
   function confirmRelease() {
-    Alert.alert("Let them out?", `${e.name} comes out of the Bender Box now. The chirps stay.`, [
+    const queued = !!e.is_queued;
+    Alert.alert(
+      queued ? "Cancel this stay?" : "Let them out?",
+      queued ? `${e.name}'s queued stay won't happen.` : `${e.name} comes out of the Bender Box now. The chirps stay.`,
+      [
       { text: "Cancel", style: "cancel" },
       {
-        text: "Let out",
+        text: queued ? "Cancel stay" : "Let out",
         onPress: () =>
           release.mutate(undefined, {
             onError: (err) => Alert.alert("Couldn't let them out", String((err as Error).message)),
           }),
       },
-    ]);
+      ],
+    );
   }
 
   return (
@@ -65,7 +70,12 @@ export default function ShameBoxEntryScreen() {
             </View>
           ) : null}
           {e.can_release ? (
-            <Button label="Let them out early" variant="secondary" onPress={confirmRelease} style={styles.release} />
+            <Button
+              label={e.is_queued ? "Cancel this stay" : "Let them out early"}
+              variant="secondary"
+              onPress={confirmRelease}
+              style={styles.release}
+            />
           ) : null}
         </Card>
 
@@ -78,7 +88,11 @@ export default function ShameBoxEntryScreen() {
               {e.is_active ? (e.is_me ? "No chirps yet. Brace yourself." : "No chirps yet — get in there.") : "No chirps."}
             </Text>
           ) : null}
-          {!e.is_active ? <Text style={styles.meta}>{e.time_left} — the chirping's over.</Text> : null}
+          {e.is_queued ? (
+            <Text style={styles.meta}>Chirps open when the stay starts.</Text>
+          ) : !e.is_active ? (
+            <Text style={styles.meta}>{e.time_left} — the chirping's over.</Text>
+          ) : null}
           <View style={styles.thread}>
             <ChirpThread
               taunts={e.taunts ?? []}

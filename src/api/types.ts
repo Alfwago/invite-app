@@ -462,6 +462,9 @@ export interface ShameBoxEntry {
   can_release: boolean;
   /** The day of the Bender, from an approved report (server 0.43.0). */
   infraction_date?: string | null;
+  /** Waiting its turn behind another stay (server 0.43.0). */
+  is_queued?: boolean;
+  starts_at?: string | null;
   career?: BenderCareer;
   /** Only on GET /api/shame-box/<id>/ */
   can_taunt?: boolean;
@@ -473,6 +476,8 @@ export interface ShameBox {
   entries: ShameBoxEntry[];
   /** Last week's Bender of the Week, shown all this week (server 0.43.0). */
   bender_of_week?: BenderOfWeek | null;
+  /** Queued stays, soonest first (server 0.43.0). */
+  up_next?: ShameBoxEntry[];
   can_report?: boolean;
   can_send: boolean;
   durations: { days: number; label: string }[];
@@ -1537,6 +1542,8 @@ export interface BenderReport {
   reporter?: string;
   can_decide?: boolean;
   career?: BenderCareer;
+  /** "Pat is in the box until …. Approving queues this stay to start then." */
+  queued_note?: string;
 }
 
 export interface BenderOption {
