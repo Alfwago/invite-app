@@ -538,7 +538,10 @@ export function fetchShameBoxEntry(id: number, signal?: AbortSignal): Promise<Sh
   return apiFetch(`/api/shame-box/${id}/`, { signal });
 }
 
-export function fetchShameBoxPlayers(signal?: AbortSignal): Promise<{ players: { id: number; name: string }[] }> {
+/** `busy`: "In the box until …: this stay queues." or "" (server 0.43.0). */
+export function fetchShameBoxPlayers(
+  signal?: AbortSignal,
+): Promise<{ players: { id: number; name: string; busy?: string }[] }> {
   return apiFetch("/api/shame-box/players/", { signal });
 }
 

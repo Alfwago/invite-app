@@ -61,12 +61,15 @@ export default function SendToShameBoxScreen() {
       <Card>
         <Text style={styles.label}>Player</Text>
         {picked ? (
-          <View style={styles.picked}>
-            <Text style={styles.pickedName}>{picked.name}</Text>
-            <Tap feedback="row" hitSlop={8} onPress={() => setPlayerId(null)}>
-              <Text style={styles.change}>Change</Text>
-            </Tap>
-          </View>
+          <>
+            <View style={styles.picked}>
+              <Text style={styles.pickedName}>{picked.name}</Text>
+              <Tap feedback="row" hitSlop={8} onPress={() => setPlayerId(null)}>
+                <Text style={styles.change}>Change</Text>
+              </Tap>
+            </View>
+            {picked.busy ? <Text style={styles.busy}>{picked.busy}</Text> : null}
+          </>
         ) : (
           <>
             <TextInput
@@ -79,7 +82,10 @@ export default function SendToShameBoxScreen() {
             />
             {shown.map((p) => (
               <Tap key={p.id} feedback="row" style={styles.playerRow} onPress={() => setPlayerId(p.id)}>
-                <Text style={styles.playerName}>{p.name}</Text>
+                <Text style={styles.playerName}>
+                  {p.name}
+                  {p.busy ? <Text style={styles.muted}>  · in the box</Text> : null}
+                </Text>
                 <Ionicons name="add-circle-outline" size={18} color={colors.gold} />
               </Tap>
             ))}
@@ -121,7 +127,10 @@ export default function SendToShameBoxScreen() {
         </View>
       </Card>
 
-      <Text style={styles.muted}>They get a push. Everyone else sees it on Home.</Text>
+      <Text style={styles.muted}>
+        They get a push. Everyone else sees it on Home. Someone already in the box goes to Up next and starts when
+        their stay ends.
+      </Text>
       <Button
         label={send.isPending ? "Sending…" : "Send to the Bender Box"}
         onPress={submit}
@@ -160,6 +169,7 @@ const styles = StyleSheet.create({
   },
   playerName: { color: colors.text, fontSize: font.sm },
   muted: { color: colors.textMuted, fontSize: font.xs },
+  busy: { color: colors.gold, fontSize: font.xs, fontWeight: "700", marginTop: spacing.xs },
   more: { color: colors.textMuted, fontSize: font.xs, marginTop: spacing.sm },
   chips: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
   chip: {
