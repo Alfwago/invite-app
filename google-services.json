@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "269968890566",
+    "project_id": "obh-invites",
+    "storage_bucket": "obh-invites.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:269968890566:android:f7a44489031e0452ce15c7",
+        "android_client_info": {
+          "package_name": "com.falcon83.obhinvites"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCE3Jv-gJteSYMfZnhQbjZ1_pZWE06ckHE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

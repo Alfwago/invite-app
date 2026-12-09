@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Alert, Image, Linking, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
@@ -21,6 +21,7 @@ import { Badge, Button, Card } from "@/src/components/ui";
 import { BenderTiles } from "@/src/components/Bender";
 import { VerifyBanner } from "@/src/components/VerifyBanner";
 import { selectHaptic } from "@/src/haptics";
+import { getPushProblem, subscribePushProblem } from "@/src/push";
 import { saveHapticsPref, useHapticsPref } from "@/src/hapticsSetting";
 import { colors, font, radius, spacing } from "@/src/theme";
 
@@ -164,6 +165,25 @@ const NOTIFICATION_OPTIONS: { key: "invites" | "director_messages" | "president_
   { key: "president_messages", label: "President messages" },
 ];
 
+/** Says so when this phone can't get pushes (1.9.0), instead of failing
+ *  silently. */
+function PushProblemNote() {
+  const problem = useSyncExternalStore(subscribePushProblem, getPushProblem);
+  if (!problem) return null;
+  return (
+    <View style={styles.pushProblem}>
+      <Text style={styles.pushProblemText}>
+        {problem === "denied"
+          ? "Notifications are off for OBH Invites on this phone, so you won't get any pushes."
+          : "This phone couldn't sign up for notifications. Close and reopen the app; if it keeps happening, tell a director."}
+      </Text>
+      {problem === "denied" ? (
+        <Button label="Open phone settings" variant="secondary" onPress={() => Linking.openSettings()} />
+      ) : null}
+    </View>
+  );
+}
+
 /** Saves each switch as it's flipped. With "All notifications" on, every push
  *  comes through; off, only the categories below do. Server 0.42.0+: the
  *  Director / President messages switches work on their own, and every board
@@ -222,6 +242,7 @@ function NotificationsCard({
   return (
     <Card>
       <Text style={styles.heading}>Notifications</Text>
+      <PushProblemNote />
       <View style={styles.toggleRow}>
         <Text style={styles.toggleLabel}>All notifications</Text>
         <Switch
@@ -797,6 +818,16 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   hint: { color: colors.textMuted, fontSize: font.sm },
+  pushProblem: {
+    gap: spacing.sm,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.amber,
+    backgroundColor: colors.amberDim,
+  },
+  pushProblemText: { color: colors.text, fontSize: font.sm },
   toggleRow: {
     flexDirection: "row",
     justifyContent: "space-between",

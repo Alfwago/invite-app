@@ -10,6 +10,16 @@ Pairs with invite-server 0.43.0. On an older server it still works: the
 The Bender Box stays hidden (no `shame_box` Beta) and the jersey screens show an
 error (they need 0.43.0); everything else is app-side.
 
+- **Android push works:** the Android build had no Firebase config
+  (`google-services.json`), so Android phones never got a push token and
+  never registered; the error was swallowed. Now `app.json` points at it
+  (project `obh-invites`; FCM V1 key uploaded to EAS 2026-12-09). The
+  notification channels are created before the permission prompt (Android 13+
+  only prompts once a channel exists).
+- **Push problems show:** Profile → Notifications says when notifications are
+  off for the app (with an Open phone settings button) or the phone couldn't
+  sign up, and the app reports a failed sign-up to the server log.
+
 - **Links** card on Home under Skate Directors: OBH Website, OBH Store
   (open in the browser) and Jersey order.
 - **Jersey orders** (live for everyone): Profile → Jerseys → **Order a

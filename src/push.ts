@@ -70,6 +70,40 @@ export async function configureAndroidChannels(): Promise<void> {
 
 let registeredToken: string | null = null;
 
+/**
+ * Why push isn't working on this phone, for the note on Profile →
+ * Notifications (1.9.0): "denied" = notifications are off for the app in
+ * the phone's settings; "failed" = it couldn't get or register a push token
+ * (before 1.9.0 every Android phone hit this silently: no Firebase config).
+ */
+export type PushProblem = null | "denied" | "failed";
+let pushProblem: PushProblem = null;
+const problemListeners = new Set<() => void>();
+
+function setPushProblem(p: PushProblem) {
+  if (p === pushProblem) return;
+  pushProblem = p;
+  problemListeners.forEach((l) => l());
+}
+
+export function getPushProblem(): PushProblem {
+  return pushProblem;
+}
+
+export function subscribePushProblem(listener: () => void): () => void {
+  problemListeners.add(listener);
+  return () => problemListeners.delete(listener);
+}
+
+/** Tell the server registration failed, so it shows in the server log
+ *  (server 0.43.0+; older servers 404, which is ignored). */
+function reportPushProblem(reason: string) {
+  apiFetch("/api/push/problem/", {
+    method: "POST",
+    body: { platform: Platform.OS, reason: reason.slice(0, 300) },
+  }).catch(() => {});
+}
+
 // The last badge count TabsLayout asked for. Callers request this well
 // before the user has necessarily answered the permission prompt (it takes
 // real time to tap Allow), so a value set while permission is still
@@ -109,19 +143,24 @@ export async function registerForPush(): Promise<void> {
   try {
     const Notifications = require("expo-notifications");
 
+    // Android 13+ only shows the permission prompt once a notification
+    // channel exists, so the channels go first (1.9.0).
+    await configureAndroidChannels();
+
     let { status } = await Notifications.getPermissionsAsync();
     if (status !== "granted") {
       status = (await Notifications.requestPermissionsAsync()).status;
     }
-    if (status !== "granted") return;
+    if (status !== "granted") {
+      setPushProblem("denied");
+      return;
+    }
 
     // Permission may have just been granted after setAppBadge() already
     // ran once with no authorization to display it under — reapply it now.
     if (lastRequestedBadge !== null) {
       await setAppBadge(lastRequestedBadge);
     }
-
-    await configureAndroidChannels();
 
     // A simulator can hold badge authorization and show setAppBadge() counts,
     // but can't hold an Expo push token — remote-push registration needs real
@@ -143,8 +182,11 @@ export async function registerForPush(): Promise<void> {
       body: { token, platform: Platform.OS },
     });
     registeredToken = token;
+    setPushProblem(null);
   } catch (e) {
     console.warn("[push] registration failed:", e);
+    setPushProblem("failed");
+    reportPushProblem(e instanceof Error ? e.message : String(e));
   }
 }
 
