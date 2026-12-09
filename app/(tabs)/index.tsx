@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import {
   Alert,
   Image,
+  Linking,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -209,6 +210,8 @@ export default function HomeScreen() {
 
         <SkateDirectorsRow />
 
+        <LinksCard />
+
         <DirectorToolsCard />
 
         <Button label="Sign out" variant="secondary" onPress={confirmSignOut} style={styles.signOut} />
@@ -229,6 +232,37 @@ function SkateDirectorsRow() {
         <Text style={styles.inboxLabel}>Skate Directors</Text>
         <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
       </Tap>
+    </Card>
+  );
+}
+
+// Links (1.9.0, owner 2026-12-08): under Skate Directors.
+const HOME_LINKS: { label: string; icon: keyof typeof Ionicons.glyphMap; url?: string; route?: string }[] = [
+  { label: "OBH Website", icon: "globe-outline", url: "https://www.obhockey.org" },
+  { label: "OBH Store", icon: "cart-outline", url: "https://teamlocker.squadlocker.com/#/lockers/obh-275566" },
+  { label: "Jersey order", icon: "shirt-outline", route: "/jerseys" },
+];
+
+function LinksCard() {
+  const router = useRouter();
+  return (
+    <Card>
+      <Text style={styles.linksHeading}>Links</Text>
+      {HOME_LINKS.map((l, i) => (
+        <Tap
+          key={l.label}
+          feedback="row"
+          style={[styles.inboxRow, styles.linkRow, i > 0 && styles.linkRowBorder]}
+          onPress={() => (l.route ? router.push(l.route as never) : Linking.openURL(l.url!).catch(() => {}))}
+          accessibilityRole={l.route ? "button" : "link"}
+          accessibilityLabel={l.label}
+          accessibilityHint={l.url ? "Opens in your browser" : undefined}
+        >
+          <Ionicons name={l.icon} size={20} color={colors.gold} />
+          <Text style={styles.inboxLabel}>{l.label}</Text>
+          <Ionicons name={l.url ? "open-outline" : "chevron-forward"} size={18} color={colors.textMuted} />
+        </Tap>
+      ))}
     </Card>
   );
 }
@@ -443,6 +477,9 @@ const styles = StyleSheet.create({
   pollTitle: { color: colors.text, fontSize: font.sm, fontWeight: "600", flex: 1 },
   pollMeta: { color: colors.textMuted, fontSize: font.xs, fontVariant: ["tabular-nums"] },
   inboxRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  linksHeading: { color: colors.textMuted, fontSize: font.xs, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase", marginBottom: spacing.xs },
+  linkRow: { paddingVertical: spacing.sm },
+  linkRowBorder: { borderTopWidth: 1, borderTopColor: colors.border },
   inboxLabel: { color: colors.text, fontSize: font.base, fontWeight: "700", flex: 1 },
   inboxBadge: {
     minWidth: 20,

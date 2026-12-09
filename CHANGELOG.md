@@ -10,6 +10,8 @@ Pairs with invite-server 0.43.0. On an older server it still works: the
 Shame Box stays hidden (no `shame_box` Beta) and the jersey screens show an
 error (they need 0.43.0); everything else is app-side.
 
+- **Links** card on Home under Skate Directors: OBH Website, OBH Store
+  (open in the browser) and Jersey order.
 - **Jersey orders** (live for everyone): Profile → Jerseys → **Order a
   jersey** (name on back, number, size, socks, shells, shoulder patch from
   the skate groups); your requests can be changed or deleted until ordered.
