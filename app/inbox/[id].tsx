@@ -35,7 +35,7 @@ export default function DmThreadScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const who: number | "system" = id === "system" ? "system" : Number(id);
   const router = useRouter();
-  const query = useDmThread(who);
+  const query = useDmThread(who, true); // the thread is on screen: keep it live
   const send = useSendDm(who === "system" ? 0 : who);
   const actions = useDmMessageActions(who);
   const clear = useDeleteDmThread();

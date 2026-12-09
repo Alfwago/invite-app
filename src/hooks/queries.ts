@@ -159,10 +159,19 @@ export function useBoards() {
   });
 }
 
-export function useMessages(board: BoardId): UseQueryResult<MessagesResponse> {
+/** How often an open board or DM thread checks for new posts. React Query
+ *  pauses it while the app is in the background (the AppState focusManager
+ *  in app/_layout.tsx). Before 1.9.0 a board you sat on never refreshed on
+ *  its own: new posts showed only after a pull or a board switch. */
+export const LIVE_CHAT_POLL_MS = 10_000;
+
+/** `live`: the board is on screen, so keep checking for new posts. */
+export function useMessages(board: BoardId, live = false): UseQueryResult<MessagesResponse> {
   return useQuery({
     queryKey: keys.messages(board),
     queryFn: ({ signal }) => api.fetchMessages(board, signal),
+    refetchInterval: live ? LIVE_CHAT_POLL_MS : false,
+    refetchIntervalInBackground: false,
   });
 }
 
@@ -832,10 +841,12 @@ export function useInbox() {
   });
 }
 
-export function useDmThread(who: number | "system") {
+export function useDmThread(who: number | "system", live = false) {
   return useQuery({
     queryKey: keys.dmThread(who),
     queryFn: ({ signal }) => api.fetchDmThread(who, signal),
+    refetchInterval: live ? LIVE_CHAT_POLL_MS : false,
+    refetchIntervalInBackground: false,
   });
 }
 

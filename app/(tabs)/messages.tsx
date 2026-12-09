@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Image,
   type ImageSourcePropType,
@@ -13,7 +13,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { useLocalSearchParams } from "expo-router";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
 
 import { ApiError } from "@/src/api/client";
 import { boardFromParam } from "@/src/boardPush";
@@ -57,7 +57,20 @@ export default function MessagesScreen() {
     if (target !== undefined) setBoard(target);
   }, [params.board, params.at]);
 
-  const messagesQuery = useMessages(board);
+  // Tabs stay mounted, so only poll while Messages is the tab on screen,
+  // and fetch straight away when you come back to it.
+  const [focused, setFocused] = useState(true);
+  const messagesQuery = useMessages(board, focused);
+  const refetchMessages = messagesQuery.refetch;
+  const firstFocus = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      if (firstFocus.current) firstFocus.current = false; // the mount already fetched
+      else void refetchMessages();
+      return () => setFocused(false);
+    }, [refetchMessages]),
+  );
 
   const pull = usePullToRefresh(messagesQuery.refetch);
   const post = usePostMessage(board);
@@ -71,9 +84,12 @@ export default function MessagesScreen() {
   const data = messagesQuery.data;
 
   // Opening a board marks it read server-side — refresh the unread badges.
+  // Keyed on the board and its newest post, not every fetch, so the live
+  // poll doesn't reload the board list every 10 s.
+  const newestId = data?.messages?.[0]?.id ?? null;
   useEffect(() => {
     if (messagesQuery.isSuccess) qc.invalidateQueries({ queryKey: keys.boards });
-  }, [messagesQuery.dataUpdatedAt, messagesQuery.isSuccess, qc]);
+  }, [board, newestId, messagesQuery.isSuccess, qc]);
 
   const canEmail = !!data?.can_email;
   const activeNight = board === MAIN || board === DIRECTORS ? null : boards.find((b) => b.id === board);

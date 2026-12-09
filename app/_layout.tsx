@@ -139,8 +139,15 @@ function useNotificationHandling() {
     function refresh(data: unknown) {
       const d = data as PushData;
       qc.invalidateQueries({ queryKey: keys.home });
-      if (d?.kind === "dm") qc.invalidateQueries({ queryKey: keys.inbox });
-      if (d?.kind === "board") qc.invalidateQueries({ queryKey: keys.boards });
+      if (d?.kind === "dm") {
+        qc.invalidateQueries({ queryKey: keys.inbox });
+        if (d.from != null) qc.invalidateQueries({ queryKey: keys.dmThread(Number(d.from)) });
+      }
+      if (d?.kind === "board") {
+        qc.invalidateQueries({ queryKey: keys.boards });
+        // Every board's posts ("messages" prefix): the open one reloads now.
+        qc.invalidateQueries({ queryKey: ["messages"] });
+      }
       if (d?.type === "shame_box") qc.invalidateQueries({ queryKey: keys.shameBox });
       if (d?.eventId != null) {
         qc.invalidateQueries({ queryKey: keys.event(d.eventId) });
