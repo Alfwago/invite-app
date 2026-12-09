@@ -5,7 +5,7 @@ import { Tap } from "@/src/components/Tap";
 import { colors, font, radius, spacing } from "@/src/theme";
 
 /** Career Bender badge (server 0.43.0): 10 Bronze, 15 Silver, 20 Gold,
- *  25 Epic (purple), 30+ Legendary (orange). Nothing below 10. */
+ *  25 Epic (purple), 30+ Legendary (blue). Nothing below 10. */
 /** Circled-B Career Bender mark after a roster name (owner + Art
  *  2026-12-09). Never names the tier. */
 export function BenderMark({ color }: { color?: string | null }) {
