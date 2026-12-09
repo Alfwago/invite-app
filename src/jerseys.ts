@@ -1,0 +1,59 @@
+// Jersey orders (1.9.0 / server 0.43.0, owner 2026-12-08). Pure helpers for
+// the form and lists; the server re-checks everything (jerseys.py).
+
+import type { JerseyForm, JerseyRequest } from "./api/types.ts";
+
+export const EMPTY_JERSEY: JerseyForm = {
+  name_on_back: "",
+  number: "",
+  jersey_size: "",
+  captain_letter: "",
+  socks_size: "",
+  shells_size: "",
+  shoulder_patch: null,
+  notes: "",
+};
+
+/** A saved request back into the form, for "Change". */
+export function formFrom(r: JerseyRequest): JerseyForm {
+  return {
+    name_on_back: r.name_on_back,
+    number: r.number,
+    jersey_size: r.jersey_size,
+    captain_letter: r.captain_letter,
+    socks_size: r.socks_size,
+    shells_size: r.shells_size,
+    shoulder_patch: r.shoulder_patch_id,
+    notes: r.notes,
+  };
+}
+
+/** What's stopping the form from being sent, or null when it's ready. */
+export function jerseyProblem(f: JerseyForm, nameMax = 20): string | null {
+  if (!/^\d{1,2}$/.test(f.number.trim())) return "Enter a number from 0 to 99.";
+  if (!f.jersey_size) return "Pick a jersey size.";
+  if (f.name_on_back.trim().length > nameMax) return `The name on the back can be ${nameMax} characters at most.`;
+  return null;
+}
+
+/** "#07 MALONE · XL · C" */
+export function jerseyTitle(r: Pick<JerseyRequest, "number" | "name_on_back" | "jersey_size" | "captain_letter">): string {
+  const head = `#${r.number}${r.name_on_back ? ` ${r.name_on_back}` : ""}`;
+  return [head, r.jersey_size, r.captain_letter].filter(Boolean).join(" · ");
+}
+
+/** "Socks Senior · Shells L · Patch: Wednesday Wrecking Crew" (empty parts left out). */
+export function jerseyExtras(r: Pick<JerseyRequest, "socks_size" | "shells_size" | "shoulder_patch">): string {
+  return [
+    r.socks_size ? `Socks ${r.socks_size}` : "",
+    r.shells_size ? `Shells ${r.shells_size}` : "",
+    r.shoulder_patch ? `Patch: ${r.shoulder_patch}` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+export function exportFilename(now: Date = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `OBH-Jersey-Order-${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}.xlsx`;
+}

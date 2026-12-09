@@ -1,0 +1,235 @@
+import { useState } from "react";
+import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
+import { useRouter } from "expo-router";
+
+import { ApiError } from "@/src/api/client";
+import type { JerseyForm, JerseyRequest } from "@/src/api/types";
+import { Dropdown } from "@/src/components/Dropdown";
+import { KeyboardAwareScrollView } from "@/src/components/KeyboardAwareScrollView";
+import { Tap } from "@/src/components/Tap";
+import { Badge, Button, Card, ErrorState, Loading } from "@/src/components/ui";
+import { useJerseyActions, useJerseys } from "@/src/hooks/queries";
+import { EMPTY_JERSEY, formFrom, jerseyExtras, jerseyProblem, jerseyTitle } from "@/src/jerseys";
+import { colors, font, radius, spacing } from "@/src/theme";
+
+function errText(err: unknown): string {
+  return err instanceof ApiError ? err.detail : String((err as Error)?.message ?? err);
+}
+
+/** Order a jersey (1.9.0): the vendor sheet's columns as a form, plus your
+ *  own requests, which you can change or delete until they're ordered. */
+export default function JerseysScreen() {
+  const router = useRouter();
+  const q = useJerseys();
+  const { create, update, remove } = useJerseyActions();
+  const [form, setForm] = useState<JerseyForm>(EMPTY_JERSEY);
+  const [editingId, setEditingId] = useState<number | null>(null);
+
+  if (q.isLoading) return <Loading />;
+  if (q.isError || !q.data) return <ErrorState message="Couldn't load jersey orders." onRetry={() => q.refetch()} />;
+  const { options: o, requests, can_manage, player_name } = q.data;
+  const problem = jerseyProblem(form, o.name_max);
+  const saving = create.isPending || update.isPending;
+  const set = <K extends keyof JerseyForm>(k: K, v: JerseyForm[K]) => setForm((f) => ({ ...f, [k]: v }));
+
+  function reset() {
+    setForm(EMPTY_JERSEY);
+    setEditingId(null);
+  }
+
+  function submit() {
+    if (problem) return;
+    const done = {
+      onSuccess: () => {
+        reset();
+        Alert.alert(editingId ? "Request updated" : "Request sent", editingId ? undefined : "It's with the Equipment Manager for the next order.");
+      },
+      onError: (err: unknown) => Alert.alert("Couldn't save", errText(err)),
+    };
+    if (editingId) update.mutate({ id: editingId, form }, done);
+    else create.mutate(form, done);
+  }
+
+  function edit(r: JerseyRequest) {
+    setEditingId(r.id);
+    setForm(formFrom(r));
+  }
+
+  function confirmDelete(r: JerseyRequest) {
+    Alert.alert("Delete this request?", jerseyTitle(r), [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () =>
+          remove.mutate(r.id, {
+            onSuccess: () => (editingId === r.id ? reset() : undefined),
+            onError: (err) => Alert.alert("Couldn't delete", errText(err)),
+          }),
+      },
+    ]);
+  }
+
+  const chips = (key: "jersey_size" | "captain_letter" | "socks_size" | "shells_size", values: string[], none?: string) => (
+    <View style={styles.chips}>
+      {none ? (
+        <Tap style={[styles.chip, !form[key] && styles.chipOn]} onPress={() => set(key, "")}>
+          <Text style={[styles.chipText, !form[key] && styles.chipTextOn]}>{none}</Text>
+        </Tap>
+      ) : null}
+      {values.map((v) => (
+        <Tap key={v} style={[styles.chip, form[key] === v && styles.chipOn]} onPress={() => set(key, v)}>
+          <Text style={[styles.chipText, form[key] === v && styles.chipTextOn]}>{v}</Text>
+        </Tap>
+      ))}
+    </View>
+  );
+
+  return (
+    <KeyboardAwareScrollView style={styles.screen} contentContainerStyle={styles.body}>
+      {can_manage ? (
+        <Button label="Jersey requests (Equipment Manager)" variant="secondary" onPress={() => router.push("/jerseys/manage" as never)} />
+      ) : null}
+
+      <Card>
+        <Text style={styles.title}>{editingId ? "Change your request" : "New jersey request"}</Text>
+        <Text style={styles.muted}>For {player_name}. It goes to the Equipment Manager for the next order.</Text>
+
+        <Text style={styles.label}>Name on back (if you want one)</Text>
+        <TextInput
+          style={styles.input}
+          value={form.name_on_back}
+          onChangeText={(t) => set("name_on_back", t)}
+          placeholder="MALONE"
+          placeholderTextColor={colors.textMuted}
+          autoCapitalize="characters"
+          maxLength={o.name_max}
+        />
+
+        <Text style={styles.label}>Number</Text>
+        <TextInput
+          style={[styles.input, styles.number]}
+          value={form.number}
+          onChangeText={(t) => set("number", t.replace(/\D/g, "").slice(0, 2))}
+          placeholder="0–99"
+          placeholderTextColor={colors.textMuted}
+          keyboardType="number-pad"
+          maxLength={2}
+        />
+
+        <Text style={styles.label}>Jersey size</Text>
+        {chips("jersey_size", o.jersey_sizes)}
+
+        <Text style={styles.label}>Captain letter</Text>
+        {chips("captain_letter", o.captain_letters, "None")}
+
+        <Text style={styles.label}>Socks size</Text>
+        {chips("socks_size", o.sock_sizes, "No socks")}
+
+        <Text style={styles.label}>Shells size</Text>
+        {chips("shells_size", o.shell_sizes, "No shells")}
+
+        <Text style={styles.label}>Shoulder patch</Text>
+        <Dropdown
+          options={[{ value: "", label: "None" }, ...o.patches.map((p) => ({ value: String(p.id), label: p.name }))]}
+          value={form.shoulder_patch == null ? "" : String(form.shoulder_patch)}
+          onChange={(v) => set("shoulder_patch", v ? Number(v) : null)}
+        />
+
+        <Text style={styles.label}>Special notes</Text>
+        <TextInput
+          style={[styles.input, styles.notes]}
+          value={form.notes}
+          onChangeText={(t) => set("notes", t)}
+          placeholder="Anything the vendor should know"
+          placeholderTextColor={colors.textMuted}
+          maxLength={o.notes_max}
+          multiline
+        />
+
+        <View style={styles.actions}>
+          <Button
+            label={saving ? "Saving…" : editingId ? "Save changes" : "Send request"}
+            onPress={submit}
+            disabled={!!problem || saving}
+          />
+          {editingId ? <Button label="Cancel" variant="secondary" onPress={reset} /> : null}
+        </View>
+        {problem && (form.number || form.jersey_size) ? <Text style={styles.muted}>{problem}</Text> : null}
+      </Card>
+
+      <Card>
+        <Text style={styles.title}>Your requests</Text>
+        {requests.length === 0 ? <Text style={styles.muted}>No jersey requests yet.</Text> : null}
+        {requests.map((r) => (
+          <View key={r.id} style={styles.row}>
+            <View style={styles.rowText}>
+              <Text style={styles.rowTitle}>{jerseyTitle(r)}</Text>
+              {jerseyExtras(r) ? <Text style={styles.muted}>{jerseyExtras(r)}</Text> : null}
+              {r.notes ? <Text style={styles.muted}>“{r.notes}”</Text> : null}
+              <View style={styles.badge}>
+                <Badge text={r.is_ordered ? "ORDERED" : "WAITING"} tone={r.is_ordered ? "good" : "neutral"} />
+              </View>
+            </View>
+            {r.can_edit ? (
+              <View style={styles.rowActions}>
+                <Tap onPress={() => edit(r)} accessibilityLabel="Change this request">
+                  <Text style={styles.link}>Change</Text>
+                </Tap>
+                <Tap onPress={() => confirmDelete(r)} accessibilityLabel="Delete this request">
+                  <Text style={styles.delete}>Delete</Text>
+                </Tap>
+              </View>
+            ) : null}
+          </View>
+        ))}
+      </Card>
+    </KeyboardAwareScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.bg },
+  body: { padding: spacing.md, gap: spacing.md },
+  title: { color: colors.text, fontSize: font.base, fontWeight: "800", marginBottom: spacing.xs },
+  label: { color: colors.text, fontWeight: "700", fontSize: font.sm, marginTop: spacing.md, marginBottom: spacing.xs },
+  muted: { color: colors.textMuted, fontSize: font.xs },
+  input: {
+    backgroundColor: colors.bg,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    color: colors.text,
+    fontSize: font.sm,
+  },
+  number: { width: 100 },
+  notes: { minHeight: 64, textAlignVertical: "top" },
+  chips: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
+  chip: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+  },
+  chipOn: { borderColor: colors.gold, backgroundColor: colors.goldDim },
+  chipText: { color: colors.textMuted, fontSize: font.sm },
+  chipTextOn: { color: colors.gold, fontWeight: "700" },
+  actions: { gap: spacing.sm, marginTop: spacing.lg },
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: spacing.md,
+    paddingVertical: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  rowText: { flex: 1, gap: 2 },
+  rowTitle: { color: colors.text, fontSize: font.sm, fontWeight: "700" },
+  badge: { flexDirection: "row", marginTop: 4 },
+  rowActions: { gap: spacing.sm, alignItems: "flex-end" },
+  link: { color: colors.gold, fontSize: font.sm },
+  delete: { color: colors.textMuted, fontSize: font.sm },
+});

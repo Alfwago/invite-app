@@ -1,0 +1,29 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { EMPTY_JERSEY, exportFilename, jerseyExtras, jerseyProblem, jerseyTitle } from "./jerseys.ts";
+
+test("the form says what's missing", () => {
+  assert.equal(jerseyProblem(EMPTY_JERSEY), "Enter a number from 0 to 99.");
+  assert.equal(jerseyProblem({ ...EMPTY_JERSEY, number: "100" }), "Enter a number from 0 to 99.");
+  assert.equal(jerseyProblem({ ...EMPTY_JERSEY, number: "07" }), "Pick a jersey size.");
+  assert.equal(jerseyProblem({ ...EMPTY_JERSEY, number: "0", jersey_size: "XL" }), null);
+  assert.match(
+    jerseyProblem({ ...EMPTY_JERSEY, number: "9", jersey_size: "L", name_on_back: "X".repeat(21) }) ?? "",
+    /20 characters/,
+  );
+});
+
+test("request summaries", () => {
+  assert.equal(jerseyTitle({ number: "07", name_on_back: "MALONE", jersey_size: "XL", captain_letter: "C" }), "#07 MALONE · XL · C");
+  assert.equal(jerseyTitle({ number: "9", name_on_back: "", jersey_size: "L", captain_letter: "" }), "#9 · L");
+  assert.equal(
+    jerseyExtras({ socks_size: "Senior", shells_size: "", shoulder_patch: "Wednesday Wrecking Crew" }),
+    "Socks Senior · Patch: Wednesday Wrecking Crew",
+  );
+  assert.equal(jerseyExtras({ socks_size: "", shells_size: "", shoulder_patch: "" }), "");
+});
+
+test("export file name", () => {
+  assert.equal(exportFilename(new Date(2026, 11, 8)), "OBH-Jersey-Order-2026-12-08.xlsx");
+});

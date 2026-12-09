@@ -3,6 +3,11 @@ import { imageMimeType } from "../imageUpload";
 import type { BorrowPanel } from "../borrow";
 import type { SiteInvitePayload } from "../siteInvites";
 import type {
+  JerseyForm,
+  JerseyManage,
+  JerseyRequest,
+  JerseyStatus,
+  MyJerseys,
   BoardId,
   ShameBox,
   ShameBoxEntry,
@@ -969,4 +974,39 @@ export async function fetchBranding(signal?: AbortSignal): Promise<Branding> {
   } catch {
     return { header_url: null, hero_url: null };
   }
+}
+
+// ---- Jersey orders (server 0.43.0) -----------------------------------
+
+export function fetchJerseys(signal?: AbortSignal): Promise<MyJerseys> {
+  return apiFetch("/api/jerseys/", { signal });
+}
+
+export function createJersey(form: JerseyForm): Promise<JerseyRequest> {
+  return apiFetch("/api/jerseys/", { method: "POST", body: form });
+}
+
+export function updateJersey(id: number, form: JerseyForm): Promise<JerseyRequest> {
+  return apiFetch(`/api/jerseys/${id}/`, { method: "PATCH", body: form });
+}
+
+export function deleteJersey(id: number): Promise<void> {
+  return apiFetch(`/api/jerseys/${id}/`, { method: "DELETE" });
+}
+
+export function fetchJerseyManage(status: JerseyStatus, signal?: AbortSignal): Promise<JerseyManage> {
+  return apiFetch(`/api/jerseys/manage/?status=${status}`, { signal });
+}
+
+export function setJerseysOrdered(
+  ids: number[],
+  ordered: boolean,
+  status: JerseyStatus,
+): Promise<JerseyManage & { updated: number }> {
+  return apiFetch(`/api/jerseys/manage/ordered/?status=${status}`, { method: "POST", body: { ids, ordered } });
+}
+
+/** Path of the vendor order sheet; src/jerseyExport.ts downloads it. */
+export function jerseyExportPath(status: JerseyStatus): string {
+  return `/api/jerseys/manage/export/?status=${status}`;
 }

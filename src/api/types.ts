@@ -58,6 +58,9 @@ export interface Me {
   full_name: string;
   is_director: boolean;
   is_president: boolean;
+  /** Jersey requests list + Excel export (server 0.43.0): Equipment
+   *  Manager, President, Site Director, admins. Absent on older servers. */
+  can_manage_jerseys?: boolean;
   is_goalie: boolean;
   is_goalie_skater: boolean;
   is_non_playing: boolean;
@@ -1415,4 +1418,62 @@ export interface HomeAdItem {
 export interface Branding {
   header_url: string | null;
   hero_url: string | null;
+}
+
+// ---- Jersey orders (server 0.43.0) ----------------------------------
+
+export interface JerseyOptions {
+  jersey_sizes: string[];
+  sock_sizes: string[];
+  shell_sizes: string[];
+  captain_letters: string[];
+  patches: { id: number; name: string }[];
+  name_max: number;
+  notes_max: number;
+}
+
+/** One request; the sheet's columns plus bookkeeping. */
+export interface JerseyRequest {
+  id: number;
+  name: string;
+  name_on_back: string;
+  number: string;
+  jersey_size: string;
+  captain_letter: string;
+  socks_size: string;
+  shells_size: string;
+  notes: string;
+  shoulder_patch: string;
+  shoulder_patch_id: number | null;
+  player_id: number;
+  created_at: string;
+  ordered_at: string | null;
+  is_ordered: boolean;
+  can_edit: boolean;
+}
+
+export interface JerseyForm {
+  name_on_back: string;
+  number: string;
+  jersey_size: string;
+  captain_letter: string;
+  socks_size: string;
+  shells_size: string;
+  shoulder_patch: number | null;
+  notes: string;
+}
+
+export interface MyJerseys {
+  options: JerseyOptions;
+  requests: JerseyRequest[];
+  can_manage: boolean;
+  player_name: string;
+}
+
+export type JerseyStatus = "open" | "ordered" | "all";
+
+export interface JerseyManage {
+  status: JerseyStatus;
+  requests: JerseyRequest[];
+  counts: { open: number; ordered: number };
 }

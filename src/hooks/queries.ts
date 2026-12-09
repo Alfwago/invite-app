@@ -12,6 +12,8 @@ import type { BorrowPanel } from "@/src/borrow";
 import type { SiteInvitePayload } from "@/src/siteInvites";
 import type {
   BoardId,
+  JerseyForm,
+  JerseyStatus,
   ShameBoxEntry,
   EmailGuestList,
   BoardMessage,
@@ -65,6 +67,8 @@ export const keys = {
   events: (past: boolean) => ["events", { past }] as const,
   event: (id: number | string) => ["event", String(id)] as const,
   shameBox: ["shame-box"] as const,
+  jerseys: ["jerseys"] as const,
+  jerseyManage: (status: string) => ["jerseys", "manage", status] as const,
   shameBoxEntry: (id: number) => ["shame-box", "entry", id] as const,
 };
 
@@ -1041,6 +1045,45 @@ export function useSendToShameBox() {
     onSuccess: (entry) => {
       qc.setQueryData(keys.shameBoxEntry(entry.id), entry);
       qc.invalidateQueries({ queryKey: ["shame-box"] });
+    },
+  });
+}
+
+// ---- Jersey orders (server 0.43.0) ---------------------------------------
+
+export function useJerseys() {
+  return useQuery({ queryKey: keys.jerseys, queryFn: ({ signal }) => api.fetchJerseys(signal) });
+}
+
+export function useJerseyActions() {
+  const qc = useQueryClient();
+  const refresh = () => qc.invalidateQueries({ queryKey: keys.jerseys });
+  return {
+    create: useMutation({ mutationFn: (form: JerseyForm) => api.createJersey(form), onSuccess: refresh }),
+    update: useMutation({
+      mutationFn: ({ id, form }: { id: number; form: JerseyForm }) => api.updateJersey(id, form),
+      onSuccess: refresh,
+    }),
+    remove: useMutation({ mutationFn: (id: number) => api.deleteJersey(id), onSuccess: refresh }),
+  };
+}
+
+/** `enabled`: the user can manage jerseys (the server answers 403 otherwise). */
+export function useJerseyManage(status: JerseyStatus, enabled: boolean) {
+  return useQuery({
+    queryKey: keys.jerseyManage(status),
+    queryFn: ({ signal }) => api.fetchJerseyManage(status, signal),
+    enabled,
+  });
+}
+
+export function useSetJerseysOrdered(status: JerseyStatus) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ ids, ordered }: { ids: number[]; ordered: boolean }) => api.setJerseysOrdered(ids, ordered, status),
+    onSuccess: (data) => {
+      qc.setQueryData(keys.jerseyManage(status), data);
+      qc.invalidateQueries({ queryKey: keys.jerseys });
     },
   });
 }

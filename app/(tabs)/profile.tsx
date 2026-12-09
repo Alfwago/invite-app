@@ -144,6 +144,8 @@ export default function ProfileScreen() {
         <NotificationsCard prefs={me.notification_prefs} onChanged={refreshMe} />
       ) : null}
 
+      <JerseyCard canManage={!!me.can_manage_jerseys} />
+
       <AppCard />
 
       <AccountCard verified={me.email_verified} approved={me.director_approved || me.is_director} username={me.username} />
@@ -276,6 +278,39 @@ function NotificationsCard({
             </View>
           ))}
         </>
+      ) : null}
+    </Card>
+  );
+}
+
+// ── jersey orders (1.9.0) ──────────────────────────────────────────────
+
+function JerseyCard({ canManage }: { canManage: boolean }) {
+  const router = useRouter();
+  return (
+    <Card>
+      <Text style={styles.heading}>Jerseys</Text>
+      <Tap
+        feedback="row"
+        style={styles.linkRow}
+        onPress={() => router.push("/jerseys" as never)}
+        accessibilityRole="button"
+        accessibilityLabel="Order a jersey"
+      >
+        <Text style={styles.toggleLabel}>Order a jersey</Text>
+        <Text style={styles.chevron}>›</Text>
+      </Tap>
+      {canManage ? (
+        <Tap
+          feedback="row"
+          style={styles.linkRow}
+          onPress={() => router.push("/jerseys/manage" as never)}
+          accessibilityRole="button"
+          accessibilityLabel="Jersey requests"
+        >
+          <Text style={styles.toggleLabel}>Jersey requests</Text>
+          <Text style={styles.chevron}>›</Text>
+        </Tap>
       ) : null}
     </Card>
   );

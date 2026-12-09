@@ -1,0 +1,173 @@
+import { useEffect, useMemo, useState } from "react";
+import { Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+
+import { ApiError } from "@/src/api/client";
+import type { JerseyStatus } from "@/src/api/types";
+import { useAuth } from "@/src/auth/AuthContext";
+import { Tap } from "@/src/components/Tap";
+import { Badge, Button, Card, ErrorState, Loading } from "@/src/components/ui";
+import { useJerseyManage, useSetJerseysOrdered } from "@/src/hooks/queries";
+import { shareJerseySheet } from "@/src/jerseyExport";
+import { jerseyExtras, jerseyTitle } from "@/src/jerseys";
+import { colors, font, radius, spacing } from "@/src/theme";
+
+const TABS: { key: JerseyStatus; label: string }[] = [
+  { key: "open", label: "Open" },
+  { key: "ordered", label: "Ordered" },
+  { key: "all", label: "All" },
+];
+
+function errText(err: unknown): string {
+  return err instanceof ApiError ? err.detail : String((err as Error)?.message ?? err);
+}
+
+/** Jersey requests (Equipment Manager, President, Site Director, admins):
+ *  everyone's requests, the vendor sheet as .xlsx, and mark-as-ordered. */
+export default function JerseyManageScreen() {
+  const { me } = useAuth();
+  const allowed = !!me?.can_manage_jerseys;
+  const [status, setStatus] = useState<JerseyStatus>("open");
+  const q = useJerseyManage(status, allowed);
+  const mark = useSetJerseysOrdered(status);
+  const [picked, setPicked] = useState<Set<number>>(new Set());
+  const [sharing, setSharing] = useState(false);
+
+  const rows = useMemo(() => q.data?.requests ?? [], [q.data]);
+  // Everything on screen starts ticked: download, send, mark them all ordered.
+  useEffect(() => setPicked(new Set(rows.map((r) => r.id))), [rows]);
+
+  if (!allowed) return <ErrorState message="Only the Equipment Manager, President, Site Director and admins can see jersey requests." />;
+  if (q.isLoading) return <Loading />;
+  if (q.isError || !q.data) return <ErrorState message="Couldn't load jersey requests." onRetry={() => q.refetch()} />;
+  const { counts } = q.data;
+  const ids = rows.filter((r) => picked.has(r.id)).map((r) => r.id);
+
+  function toggle(id: number) {
+    setPicked((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  }
+
+  async function download() {
+    setSharing(true);
+    try {
+      await shareJerseySheet(status);
+    } catch (err) {
+      Alert.alert("Couldn't download", errText(err));
+    } finally {
+      setSharing(false);
+    }
+  }
+
+  function setOrdered(ordered: boolean) {
+    const n = ids.length;
+    const what = `${n} request${n === 1 ? "" : "s"}`;
+    Alert.alert(
+      ordered ? `Mark ${what} ordered?` : `Move ${what} back to open?`,
+      ordered ? "Players can't change them after this, and they leave the next sheet." : undefined,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: ordered ? "Mark ordered" : "Move back",
+          onPress: () => mark.mutate({ ids, ordered }, { onError: (err) => Alert.alert("Couldn't update", errText(err)) }),
+        },
+      ],
+    );
+  }
+
+  return (
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.body}
+      refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} tintColor={colors.gold} />}
+    >
+      <View style={styles.chips}>
+        {TABS.map((t) => {
+          const on = status === t.key;
+          const n = t.key === "open" ? counts.open : t.key === "ordered" ? counts.ordered : null;
+          return (
+            <Tap key={t.key} style={[styles.chip, on && styles.chipOn]} onPress={() => setStatus(t.key)}>
+              <Text style={[styles.chipText, on && styles.chipTextOn]}>{n == null ? t.label : `${t.label} (${n})`}</Text>
+            </Tap>
+          );
+        })}
+      </View>
+
+      {rows.length === 0 ? (
+        <Card>
+          <Text style={styles.muted}>
+            {status === "open" ? "No open requests." : status === "ordered" ? "Nothing marked ordered yet." : "No jersey requests yet."}
+          </Text>
+        </Card>
+      ) : (
+        <>
+          <Button
+            label={sharing ? "Getting the sheet…" : `Download Excel (${rows.length})`}
+            onPress={download}
+            disabled={sharing}
+          />
+          <Card>
+            {rows.map((r, i) => {
+              const on = picked.has(r.id);
+              return (
+                <Tap
+                  key={r.id}
+                  feedback="row"
+                  style={[styles.row, i > 0 && styles.rowBorder]}
+                  onPress={() => toggle(r.id)}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: on }}
+                >
+                  <Ionicons name={on ? "checkbox" : "square-outline"} size={22} color={on ? colors.gold : colors.textMuted} />
+                  <View style={styles.rowText}>
+                    <Text style={styles.name}>{r.name}</Text>
+                    <Text style={styles.title}>{jerseyTitle(r)}</Text>
+                    {jerseyExtras(r) ? <Text style={styles.muted}>{jerseyExtras(r)}</Text> : null}
+                    {r.notes ? <Text style={styles.muted}>“{r.notes}”</Text> : null}
+                  </View>
+                  {status === "all" ? <Badge text={r.is_ordered ? "ORDERED" : "OPEN"} tone={r.is_ordered ? "good" : "neutral"} /> : null}
+                </Tap>
+              );
+            })}
+          </Card>
+          <View style={styles.actions}>
+            {status !== "ordered" ? (
+              <Button label={`Mark ticked as ordered (${ids.length})`} variant="secondary" onPress={() => setOrdered(true)} disabled={!ids.length || mark.isPending} />
+            ) : null}
+            {status !== "open" ? (
+              <Button label={`Move ticked back to open (${ids.length})`} variant="secondary" onPress={() => setOrdered(false)} disabled={!ids.length || mark.isPending} />
+            ) : null}
+          </View>
+          <Text style={styles.muted}>Download the sheet and send it to the vendor, then mark those requests ordered so the next sheet only has new ones.</Text>
+        </>
+      )}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.bg },
+  body: { padding: spacing.md, gap: spacing.md },
+  muted: { color: colors.textMuted, fontSize: font.xs },
+  chips: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
+  chip: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+  },
+  chipOn: { borderColor: colors.gold, backgroundColor: colors.goldDim },
+  chipText: { color: colors.textMuted, fontSize: font.sm },
+  chipTextOn: { color: colors.gold, fontWeight: "700" },
+  row: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, paddingVertical: spacing.sm },
+  rowBorder: { borderTopWidth: 1, borderTopColor: colors.border },
+  rowText: { flex: 1, gap: 2 },
+  name: { color: colors.text, fontSize: font.sm, fontWeight: "700" },
+  title: { color: colors.text, fontSize: font.sm },
+  actions: { gap: spacing.sm },
+});

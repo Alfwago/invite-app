@@ -56,6 +56,12 @@ export function setTokenProvider(fn: TokenProvider) {
   getToken = fn;
 }
 
+/** The current sign-in token, for downloads that can't go through apiFetch
+ *  (the jersey order sheet, src/jerseyExport.ts). */
+export function currentToken(): string | null {
+  return getToken();
+}
+
 let onUnauthorized: (() => void) | null = null;
 
 /** Called (by the AuthProvider) when the server rejects the token a request

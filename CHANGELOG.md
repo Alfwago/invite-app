@@ -7,8 +7,16 @@ site's Get the App page.
 ## 2026-12-08 — 1.9.0 (iOS build 43, Android versionCode 5)
 
 Pairs with invite-server 0.43.0. On an older server it still works: the
-Shame Box stays hidden (no `shame_box` Beta), everything else is app-side.
+Shame Box stays hidden (no `shame_box` Beta) and the jersey screens show an
+error (they need 0.43.0); everything else is app-side.
 
+- **Jersey orders** (live for everyone): Profile → Jerseys → **Order a
+  jersey** (name on back, number, size, captain letter, socks, shells,
+  shoulder patch from the skate groups, notes); your requests can be changed
+  or deleted until ordered. The Equipment Manager, President, Site Director
+  and admins also get **Jersey requests**: open / ordered / all, **Download
+  Excel** (the vendor's order sheet, through the share sheet) and mark
+  ticked requests ordered.
 - **Shame Box** (Beta `shame_box`, Off to start): a Home card under Polls
   lists who's in the box. Directors send a player in with a reason (140
   characters) for 1 day, 3 days or 1 week, picking from 8 players by name
