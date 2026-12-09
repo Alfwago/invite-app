@@ -11,6 +11,11 @@ import type {
   BoardId,
   ShameBox,
   ShameBoxEntry,
+  BenderApproveInput,
+  BenderPending,
+  BenderReport,
+  BenderReportForm,
+  BenderReportInput,
   EmailGuestList,
   AppVersions,
   Branding,
@@ -555,6 +560,28 @@ export function postShameChirp(id: number, text: string, preset = false): Promis
 
 export function deleteShameChirp(tauntId: number): Promise<ShameBoxEntry> {
   return apiFetch(`/api/shame-box/chirps/${tauntId}/`, { method: "DELETE" });
+}
+
+// Bender Reports (server 0.43.0): any player reports, the director approves.
+
+export function fetchBenderReportForm(signal?: AbortSignal): Promise<BenderReportForm> {
+  return apiFetch("/api/shame-box/reports/", { signal });
+}
+
+export function submitBenderReport(v: BenderReportInput): Promise<BenderReport> {
+  return apiFetch("/api/shame-box/reports/", { method: "POST", body: v });
+}
+
+export function fetchBenderPending(signal?: AbortSignal): Promise<BenderPending> {
+  return apiFetch("/api/shame-box/reports/pending/", { signal });
+}
+
+export function approveBenderReport(id: number, v: BenderApproveInput): Promise<BenderReport> {
+  return apiFetch(`/api/shame-box/reports/${id}/approve/`, { method: "POST", body: v });
+}
+
+export function rejectBenderReport(id: number): Promise<BenderReport> {
+  return apiFetch(`/api/shame-box/reports/${id}/reject/`, { method: "POST" });
 }
 
 // ---- Late Scratches chirps (server 0.36.0 build 97+) ------------------

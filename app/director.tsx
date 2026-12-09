@@ -8,7 +8,7 @@ import type { HomeNight } from "@/src/api/types";
 import { Tap } from "@/src/components/Tap";
 import { Badge, Button, Card, ErrorState, Loading } from "@/src/components/ui";
 import { formatEventDate, formatTime } from "@/src/format";
-import { useApprovals, useHome, usePolls } from "@/src/hooks/queries";
+import { useApprovals, useBenderPending, useHome, usePolls } from "@/src/hooks/queries";
 import { rosterBadges } from "@/src/roster";
 import { colors, font, radius, spacing } from "@/src/theme";
 
@@ -18,6 +18,8 @@ export default function DirectorDashboard() {
   const home = useHome();
   const approvals = useApprovals();
   const polls = usePolls();
+  const bender = useBenderPending();
+  const benderCount = bender.data?.reports.length ?? 0;
 
   const nights = (home.data?.nights ?? []).filter((n) => n.next_event?.can_manage);
   const custom = (home.data?.custom_events ?? []).filter((e) => e.can_manage);
@@ -48,6 +50,23 @@ export default function DirectorDashboard() {
                     label="Review"
                     variant="secondary"
                     onPress={() => router.push("/approvals" as never)}
+                    style={styles.alertBtn}
+                  />
+                </View>
+              </Card>
+            ) : null}
+
+            {benderCount > 0 ? (
+              <Card accent="director">
+                <View style={styles.alertRow}>
+                  <Ionicons name="alert-circle" size={18} color={colors.gold} />
+                  <Text style={styles.alertText}>
+                    {benderCount} Bender Report{benderCount === 1 ? "" : "s"} to approve
+                  </Text>
+                  <Button
+                    label="Review"
+                    variant="secondary"
+                    onPress={() => router.push("/shame-box/approvals" as never)}
                     style={styles.alertBtn}
                   />
                 </View>
@@ -93,6 +112,11 @@ export default function DirectorDashboard() {
                 icon="person-add-outline"
                 label={pending > 0 ? `Invites & approvals (${pending})` : "Invites & approvals"}
                 onPress={() => router.push("/approvals" as never)}
+              />
+              <ToolRow
+                icon="alert-circle-outline"
+                label={benderCount > 0 ? `Bender Reports (${benderCount})` : "Bender Reports"}
+                onPress={() => router.push("/shame-box/approvals" as never)}
               />
               <ToolRow icon="people-outline" label="Skate-group members" onPress={() => router.push("/skate-groups" as never)} />
               <ToolRow icon="id-card-outline" label="Skate Directors" onPress={() => router.push("/directors" as never)} />

@@ -25,6 +25,13 @@ error (they need 0.43.0); everything else is app-side.
   or searching; they can let them out early. Each stay has a chirp thread
   with 15 hockey chirps in a sideways row, or your own; authors and
   directors can delete chirps. The boxed player's push opens their stay.
+  **Bender Reports** (Home → Links → Bender Report, the Bender Box, or
+  Profile): pick the Bender (yourself too), the skate's director, the date,
+  what happened and how long; your reports show their status. Directors get
+  a push and **Bender Reports** on the Directors screen and Home Director
+  tools: change anything, then Approve or Reject. **Bender of the Week**
+  banner on Home and the box; **Career Bender** badges (Bronze 10 → Legendary
+  30+) next to names and a **Bender record** card on Profile.
 - **A tapped message board push opens that board** (Main, Directors or the
   Night), not just the Messages tab on whatever board was last open.
 - **Boards and DM threads update on their own:** the board on screen and an

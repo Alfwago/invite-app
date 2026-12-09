@@ -5,9 +5,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/src/auth/AuthContext";
 import { SHAME_BOX, hasBeta } from "@/src/beta";
 import { Tap } from "@/src/components/Tap";
+import { BenderOfWeekBanner, CareerBadge } from "@/src/components/Bender";
 import { Button, Card, ErrorState, Loading } from "@/src/components/ui";
 import { useShameBox } from "@/src/hooks/queries";
-import { shameRowMeta } from "@/src/shameBox";
+import { shameRowMeta, shortDate } from "@/src/shameBox";
 import { colors, font, spacing } from "@/src/theme";
 
 /** The Bender Box (server 0.43.0, Beta shame_box): everyone in it, and for
@@ -23,7 +24,7 @@ export default function ShameBoxScreen() {
   if (box.error || !box.data) {
     return <ErrorState message="Couldn't load the Bender Box." onRetry={() => box.refetch()} />;
   }
-  const { entries, can_send } = box.data;
+  const { entries, can_send, bender_of_week } = box.data;
 
   return (
     <ScrollView
@@ -37,9 +38,16 @@ export default function ShameBoxScreen() {
         Sent here by a director. Everyone in OBH can chirp them until their time is up.
       </Text>
 
+      <Button label="File a Bender Report" onPress={() => router.push("/shame-box/report" as never)} />
       {can_send ? (
-        <Button label="Send someone to the Bender Box" onPress={() => router.push("/shame-box/send" as never)} />
+        <Button
+          label="Send someone in directly"
+          variant="secondary"
+          onPress={() => router.push("/shame-box/send" as never)}
+        />
       ) : null}
+
+      <BenderOfWeekBanner botw={bender_of_week} />
 
       {entries.length === 0 ? (
         <Card>
@@ -50,9 +58,13 @@ export default function ShameBoxScreen() {
           <Card key={e.id} accent="public">
             <Tap feedback="row" style={styles.row} onPress={() => router.push(`/shame-box/${e.id}` as never)}>
               <View style={styles.rowText}>
-                <Text style={styles.name}>🚨 {e.is_me ? "You" : e.name}</Text>
+                <View style={styles.nameRow}>
+                  <Text style={styles.name}>🚨 {e.is_me ? "You" : e.name}</Text>
+                  <CareerBadge career={e.career} />
+                </View>
                 <Text style={styles.reason}>“{e.reason}”</Text>
                 <Text style={styles.meta}>
+                  {e.infraction_date ? `${shortDate(e.infraction_date)} · ` : ""}
                   {shameRowMeta(e)} · sent by {e.sent_by}
                 </Text>
               </View>
@@ -72,6 +84,7 @@ const styles = StyleSheet.create({
   muted: { color: colors.textMuted, fontSize: font.sm },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   rowText: { flex: 1, gap: 2 },
+  nameRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, flexWrap: "wrap" },
   name: { color: colors.text, fontWeight: "700", fontSize: font.md },
   reason: { color: colors.text, fontSize: font.sm, fontStyle: "italic" },
   meta: { color: colors.textMuted, fontSize: font.xs },

@@ -61,6 +61,10 @@ export interface Me {
   /** Jersey requests list + Excel export (server 0.43.0): Equipment
    *  Manager, President, Site Director, admins. Absent on older servers. */
   can_manage_jerseys?: boolean;
+  /** My Bender Box record (server 0.43.0); null with the Beta off. */
+  bender?: BenderCareer | null;
+  /** Bender Reports waiting on me to approve (server 0.43.0). */
+  bender_reports_pending?: number;
   is_goalie: boolean;
   is_goalie_skater: boolean;
   is_non_playing: boolean;
@@ -456,6 +460,9 @@ export interface ShameBoxEntry {
   is_active: boolean;
   chirp_count: number;
   can_release: boolean;
+  /** The day of the Bender, from an approved report (server 0.43.0). */
+  infraction_date?: string | null;
+  career?: BenderCareer;
   /** Only on GET /api/shame-box/<id>/ */
   can_taunt?: boolean;
   taunts?: Taunt[];
@@ -464,6 +471,9 @@ export interface ShameBoxEntry {
 export interface ShameBox {
   title: string;
   entries: ShameBoxEntry[];
+  /** Last week's Bender of the Week, shown all this week (server 0.43.0). */
+  bender_of_week?: BenderOfWeek | null;
+  can_report?: boolean;
   can_send: boolean;
   durations: { days: number; label: string }[];
   reason_max: number;
@@ -1474,4 +1484,94 @@ export interface JerseyManage {
   status: JerseyStatus;
   requests: JerseyRequest[];
   counts: { open: number; ordered: number };
+}
+
+// ---- Bender Reports, Bender of the Week, Career Benders (server 0.43.0) ----
+
+export type CareerLevel = "bronze" | "silver" | "gold" | "epic" | "legendary";
+
+export interface CareerBadge {
+  level: CareerLevel;
+  label: string;
+  color: string;
+  /** "Career Bender · Gold" */
+  title: string;
+}
+
+export interface BenderCareer {
+  /** Every trip to the box, sent directly or from a report. */
+  count: number;
+  /** 10 Bronze, 15 Silver, 20 Gold, 25 Epic, 30+ Legendary; null below 10. */
+  badge: CareerBadge | null;
+  next: { level: CareerLevel; label: string; at: number; to_go: number } | null;
+  weeks_won: number;
+}
+
+export interface BenderOfWeek {
+  player_id: number;
+  name: string;
+  chirps: number;
+  /** "Dec 1–7" */
+  week: string;
+  week_start: string;
+  career: BenderCareer;
+}
+
+export type BenderReportStatus = "pending" | "approved" | "rejected";
+
+export interface BenderReport {
+  id: number;
+  player_id: number;
+  player: string;
+  director_id: number | null;
+  director: string;
+  infraction_date: string;
+  reason: string;
+  days: number;
+  status: BenderReportStatus;
+  status_label: string;
+  created_at: string;
+  entry_id: number | null;
+  mine: boolean;
+  /** Only for the director deciding it. */
+  reporter?: string;
+  can_decide?: boolean;
+  career?: BenderCareer;
+}
+
+export interface BenderOption {
+  value: string;
+  label: string;
+}
+
+export interface BenderReportForm {
+  players: { id: number; name: string; is_me: boolean }[];
+  directors: { id: number; name: string; label: string }[];
+  dates: BenderOption[];
+  durations: { days: number; label: string }[];
+  reason_max: number;
+  my_reports: BenderReport[];
+}
+
+export interface BenderPending {
+  reports: BenderReport[];
+  players: { id: number; name: string }[];
+  dates: BenderOption[];
+  durations: { days: number; label: string }[];
+  reason_max: number;
+}
+
+export interface BenderReportInput {
+  player_id: number;
+  director_id: number;
+  infraction_date: string;
+  reason: string;
+  days: number;
+}
+
+export interface BenderApproveInput {
+  player_id?: number;
+  infraction_date?: string;
+  reason?: string;
+  days?: number;
 }

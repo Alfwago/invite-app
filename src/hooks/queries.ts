@@ -16,6 +16,9 @@ import type {
   JerseyManage,
   JerseyStatus,
   ShameBoxEntry,
+  BenderApproveInput,
+  BenderPending,
+  BenderReportInput,
   EmailGuestList,
   BoardMessage,
   CreateNextEventBody,
@@ -1048,6 +1051,53 @@ export function useSendToShameBox() {
       qc.invalidateQueries({ queryKey: ["shame-box"] });
     },
   });
+}
+
+// Bender Reports (server 0.43.0).
+
+export function useBenderReportForm(enabled: boolean) {
+  return useQuery({
+    queryKey: ["shame-box", "reports", "form"],
+    queryFn: ({ signal }) => api.fetchBenderReportForm(signal),
+    enabled,
+  });
+}
+
+export function useSubmitBenderReport() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: BenderReportInput) => api.submitBenderReport(v),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["shame-box", "reports"] }),
+  });
+}
+
+/** Reports waiting on me (directors). Not gated by the Beta. */
+export function useBenderPending(enabled = true) {
+  return useQuery({
+    queryKey: ["shame-box", "reports", "pending"],
+    queryFn: ({ signal }) => api.fetchBenderPending(signal),
+    enabled,
+  });
+}
+
+export function useDecideBenderReport() {
+  const qc = useQueryClient();
+  const done = (_r: unknown, v: { id: number }) => {
+    qc.setQueryData<BenderPending>(["shame-box", "reports", "pending"], (old) =>
+      old ? { ...old, reports: old.reports.filter((r) => r.id !== v.id) } : old,
+    );
+    qc.invalidateQueries({ queryKey: ["shame-box"] });
+  };
+  return {
+    approve: useMutation({
+      mutationFn: (v: { id: number; edits: BenderApproveInput }) => api.approveBenderReport(v.id, v.edits),
+      onSuccess: done,
+    }),
+    reject: useMutation({
+      mutationFn: (v: { id: number }) => api.rejectBenderReport(v.id),
+      onSuccess: done,
+    }),
+  };
 }
 
 // ---- Jersey orders (server 0.43.0) ---------------------------------------

@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ApiError } from "@/src/api/client";
 import type { HomeNight } from "@/src/api/types";
 import { useAuth } from "@/src/auth/AuthContext";
+import { SHAME_BOX, hasBeta } from "@/src/beta";
 import { AppFooter } from "@/src/components/AppFooter";
 import { BrandImage } from "@/src/components/BrandImage";
 import { HomeAdBanner } from "@/src/components/HomeAdBanner";
@@ -245,10 +246,15 @@ const HOME_LINKS: { label: string; icon: keyof typeof Ionicons.glyphMap; url?: s
 
 function LinksCard() {
   const router = useRouter();
+  const { me } = useAuth();
+  // Bender Report (server 0.43.0) with the Bender Box Beta on.
+  const links = hasBeta(me, SHAME_BOX)
+    ? [...HOME_LINKS, { label: "Bender Report", icon: "alert-circle-outline" as const, route: "/shame-box/report" }]
+    : HOME_LINKS;
   return (
     <Card>
       <Text style={styles.linksHeading}>Links</Text>
-      {HOME_LINKS.map((l, i) => (
+      {links.map((l, i) => (
         <Tap
           key={l.label}
           feedback="row"

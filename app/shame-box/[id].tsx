@@ -4,9 +4,10 @@ import { useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/src/auth/AuthContext";
 import { SHAME_BOX, isBetaTagged } from "@/src/beta";
 import { ChirpThread } from "@/src/components/ChirpThread";
+import { CareerBadge } from "@/src/components/Bender";
 import { Button, Card, ErrorState, Loading } from "@/src/components/ui";
 import { useShameBoxActions, useShameBoxEntry, useShameChirpOptions } from "@/src/hooks/queries";
-import { shameHeadline } from "@/src/shameBox";
+import { careerLine, shameHeadline, shortDate } from "@/src/shameBox";
 import { colors, font, spacing } from "@/src/theme";
 
 /** One stay in the Bender Box: the reason and the chirp thread for all of
@@ -22,7 +23,7 @@ export default function ShameBoxEntryScreen() {
 
   if (entry.isLoading) return <Loading />;
   if (entry.error || !entry.data) {
-    return <ErrorState message="Couldn't load this The Bender Box stay." onRetry={() => entry.refetch()} />;
+    return <ErrorState message="Couldn't load this Bender Box stay." onRetry={() => entry.refetch()} />;
   }
   const e = entry.data;
 
@@ -55,8 +56,14 @@ export default function ShameBoxEntryScreen() {
           </Text>
           <Text style={styles.reason}>“{e.reason}”</Text>
           <Text style={styles.meta}>
-            Sent by {e.sent_by} · {e.time_left}
+            {e.infraction_date ? `Bender on ${shortDate(e.infraction_date)} · ` : ""}Sent by {e.sent_by} · {e.time_left}
           </Text>
+          {e.career?.count ? (
+            <View style={styles.careerRow}>
+              <CareerBadge career={e.career} />
+              <Text style={styles.meta}>{careerLine(e.career)}</Text>
+            </View>
+          ) : null}
           {e.can_release ? (
             <Button label="Let them out early" variant="secondary" onPress={confirmRelease} style={styles.release} />
           ) : null}
@@ -90,6 +97,7 @@ export default function ShameBoxEntryScreen() {
 }
 
 const styles = StyleSheet.create({
+  careerRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, flexWrap: "wrap", marginTop: spacing.xs },
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { padding: spacing.md, gap: spacing.md },
   headline: { color: colors.text, fontSize: font.lg, fontWeight: "700" },

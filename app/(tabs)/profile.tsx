@@ -6,6 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { API_BASE, ApiError } from "@/src/api/client";
 import * as api from "@/src/api/endpoints";
 import type {
+  BenderCareer,
   Me,
   NotificationPrefs,
   NotificationPrefsPatch,
@@ -18,6 +19,8 @@ import { KeyboardAwareScrollView } from "@/src/components/KeyboardAwareScrollVie
 import { PrimaryNightMetrics } from "@/src/components/PrimaryNightMetrics";
 import { Tap } from "@/src/components/Tap";
 import { Badge, Button, Card } from "@/src/components/ui";
+import { CareerBadge } from "@/src/components/Bender";
+import { careerLine, nextLevelLine } from "@/src/shameBox";
 import { VerifyBanner } from "@/src/components/VerifyBanner";
 import { selectHaptic } from "@/src/haptics";
 import { saveHapticsPref, useHapticsPref } from "@/src/hapticsSetting";
@@ -145,6 +148,7 @@ export default function ProfileScreen() {
       ) : null}
 
       <JerseyCard canManage={!!me.can_manage_jerseys} />
+      {me.bender ? <BenderRecordCard career={me.bender} /> : null}
 
       <AppCard />
 
@@ -312,6 +316,33 @@ function JerseyCard({ canManage }: { canManage: boolean }) {
           <Text style={styles.chevron}>›</Text>
         </Tap>
       ) : null}
+    </Card>
+  );
+}
+
+/** My Bender Box record (server 0.43.0): trips, Career Bender badge, Bender
+ *  of the Week wins, and how many more for the next badge. */
+function BenderRecordCard({ career }: { career: BenderCareer }) {
+  const router = useRouter();
+  const next = nextLevelLine(career);
+  return (
+    <Card>
+      <Text style={styles.heading}>🚨 Bender record</Text>
+      <View style={styles.benderRow}>
+        <Text style={styles.toggleLabel}>{careerLine(career)}</Text>
+        <CareerBadge career={career} />
+      </View>
+      {next ? <Text style={styles.benderNext}>{next}</Text> : null}
+      <Tap
+        feedback="row"
+        style={styles.linkRow}
+        onPress={() => router.push("/shame-box/report" as never)}
+        accessibilityRole="button"
+        accessibilityLabel="File a Bender Report"
+      >
+        <Text style={styles.toggleLabel}>File a Bender Report</Text>
+        <Text style={styles.chevron}>›</Text>
+      </Tap>
     </Card>
   );
 }
@@ -742,6 +773,8 @@ function ChoiceChips({
 }
 
 const styles = StyleSheet.create({
+  benderRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap", paddingVertical: 6 },
+  benderNext: { color: colors.textMuted, fontSize: font.xs },
   legalRow: { flexDirection: "row", justifyContent: "space-between", marginTop: spacing.xs },
   legalLink: { color: colors.textMuted, fontSize: font.sm, textDecorationLine: "underline" },
   deleteLink: { color: colors.red },

@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/src/auth/AuthContext";
 import { SHAME_BOX, hasBeta, isBetaTagged } from "@/src/beta";
 import { Tap } from "@/src/components/Tap";
+import { BenderOfWeekBanner, CareerBadge } from "@/src/components/Bender";
 import { Card } from "@/src/components/ui";
 import { useShameBox } from "@/src/hooks/queries";
 import { SHAME_BOX_TITLE, shameBoxCardVisible, shameRowMeta } from "@/src/shameBox";
@@ -31,8 +32,10 @@ export function ShameBoxCard() {
         <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
       </Tap>
 
+      <BenderOfWeekBanner botw={box.data!.bender_of_week} />
+
       {entries.length === 0 ? (
-        <Text style={styles.empty}>Empty. Tap to send someone in.</Text>
+        <Text style={styles.empty}>{box.data!.can_send ? "Empty. Tap to send someone in." : "Empty. For now."}</Text>
       ) : (
         entries.map((e) => (
           <Tap
@@ -42,7 +45,10 @@ export function ShameBoxCard() {
             onPress={() => router.push(`/shame-box/${e.id}` as never)}
           >
             <View style={styles.rowText}>
-              <Text style={styles.name}>{e.is_me ? "You" : e.name}</Text>
+              <View style={styles.nameRow}>
+                <Text style={styles.name}>{e.is_me ? "You" : e.name}</Text>
+                <CareerBadge career={e.career} />
+              </View>
               <Text style={styles.reason} numberOfLines={2}>
                 “{e.reason}”
               </Text>
@@ -57,6 +63,7 @@ export function ShameBoxCard() {
 }
 
 const styles = StyleSheet.create({
+  nameRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, flexWrap: "wrap" },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   title: { color: colors.text, fontSize: font.md, fontWeight: "700" },
   beta: { color: colors.blue, fontSize: font.xs, fontWeight: "700" },

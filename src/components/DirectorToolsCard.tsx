@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/src/auth/AuthContext";
 import { Tap } from "@/src/components/Tap";
 import { Card } from "@/src/components/ui";
+import { useBenderPending } from "@/src/hooks/queries";
 import { colors, font, spacing } from "@/src/theme";
 
 /**
@@ -15,6 +16,7 @@ import { colors, font, spacing } from "@/src/theme";
 export function DirectorToolsCard() {
   const { me } = useAuth();
   const router = useRouter();
+  const bender = useBenderPending(!!me?.is_director);
 
   if (!me?.is_director) return null;
 
@@ -25,6 +27,11 @@ export function DirectorToolsCard() {
   ];
   if (me.is_president) {
     rows.push({ label: "League notices", icon: "megaphone-outline", href: "/notices" });
+  }
+  // Bender Reports waiting on me (server 0.43.0): only when there are some.
+  const benderCount = bender.data?.reports.length ?? 0;
+  if (benderCount > 0) {
+    rows.unshift({ label: `Bender Reports (${benderCount})`, icon: "alert-circle-outline", href: "/shame-box/approvals" });
   }
 
   return (

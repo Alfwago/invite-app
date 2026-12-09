@@ -2,15 +2,15 @@
 // 2026-12-08): directors send a player in with a short reason for 1, 3 or
 // 7 days; everyone chirps them. Pure helpers, tested in shameBox.test.ts.
 
-import type { ShameBox, ShameBoxEntry, Taunt } from "./api/types.ts";
+import type { BenderCareer, ShameBox, ShameBoxEntry, Taunt } from "./api/types.ts";
 
 export const SHAME_BOX_TITLE = "The Bender Box";
 
-/** Home shows the card when someone's in the box — or, empty, only to
- *  directors (so they can send someone in). */
+/** Home shows the card when someone's in the box or there's a Bender of
+ *  the Week — or, empty, only to directors (so they can send someone in). */
 export function shameBoxCardVisible(box: ShameBox | undefined | null): boolean {
   if (!box) return false;
-  return box.entries.length > 0 || box.can_send;
+  return box.entries.length > 0 || box.can_send || !!box.bender_of_week;
 }
 
 export function shameHeadline(entry: Pick<ShameBoxEntry, "is_me" | "name">): string {
@@ -40,4 +40,41 @@ export function sendProblem(v: {
   if (reason.length > v.reasonMax) return `Keep the reason to ${v.reasonMax} characters.`;
   if (v.days == null) return "Pick how long.";
   return null;
+}
+
+/** What's missing before a Bender Report can go (server 0.43.0), or null. */
+export function reportProblem(v: {
+  playerId: number | null;
+  directorId: number | null;
+  date: string | null;
+  reason: string;
+  days: number | null;
+  reasonMax: number;
+}): string | null {
+  if (v.playerId == null) return "Pick who the Bender is.";
+  if (v.directorId == null) return "Pick the director for the skate.";
+  if (!v.date) return "Pick the date of the Bender.";
+  const reason = v.reason.trim();
+  if (!reason) return "Say what the Bender was.";
+  if (reason.length > v.reasonMax) return `Keep it to ${v.reasonMax} characters.`;
+  if (v.days == null) return "Pick how long.";
+  return null;
+}
+
+/** "12 trips to the box · Bender of the Week ×2" */
+export function careerLine(c: Pick<BenderCareer, "count" | "weeks_won">): string {
+  const trips = `${c.count} trip${c.count === 1 ? "" : "s"} to the box`;
+  return c.weeks_won > 0 ? `${trips} · Bender of the Week ×${c.weeks_won}` : trips;
+}
+
+/** "3 more for Silver", or null at Legendary. */
+export function nextLevelLine(c: Pick<BenderCareer, "next">): string | null {
+  return c.next ? `${c.next.to_go} more for ${c.next.label}` : null;
+}
+
+/** "Dec 7" from "2026-12-07" (no timezone shift). */
+export function shortDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return y && m && d ? `${months[m - 1]} ${d}` : iso;
 }

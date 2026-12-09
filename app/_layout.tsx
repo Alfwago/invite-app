@@ -76,6 +76,8 @@ type PushData = {
   pollId?: number | string;
   from?: number | string;
   entryId?: number | string;
+  reportId?: number | string;
+  to?: string;
   board?: number | string | null;
 } | null;
 
@@ -89,6 +91,9 @@ function pushRoute(data: unknown): string | null {
   const d = data as PushData;
   if (d?.type === "poll" && d.pollId != null) return `/polls/${d.pollId}`;
   if (d?.type === "shame_box") return d.entryId != null ? `/shame-box/${d.entryId}` : "/shame-box";
+  // Bender Reports (server 0.43.0): a new one for the director, or a
+  // rejected one back to the reporter.
+  if (d?.type === "bender_report") return d.to === "reporter" ? "/shame-box/report" : "/shame-box/approvals";
   if (d?.kind === "board") return boardPushRoute(d.board);
   if (d?.kind === "dm") return d.from != null ? `/inbox/${d.from}` : "/inbox";
   if (d?.eventId != null) return `/event/${d.eventId}`;
@@ -149,6 +154,7 @@ function useNotificationHandling() {
         qc.invalidateQueries({ queryKey: ["messages"] });
       }
       if (d?.type === "shame_box") qc.invalidateQueries({ queryKey: keys.shameBox });
+      if (d?.type === "bender_report") qc.invalidateQueries({ queryKey: ["shame-box", "reports"] });
       if (d?.eventId != null) {
         qc.invalidateQueries({ queryKey: keys.event(d.eventId) });
         qc.invalidateQueries({ queryKey: ["events"] });
@@ -261,6 +267,8 @@ function RootNavigator() {
       <Stack.Screen name="shame-box/index" options={{ title: "The Bender Box" }} />
       <Stack.Screen name="shame-box/[id]" options={{ title: "The Bender Box" }} />
       <Stack.Screen name="shame-box/send" options={{ title: "Send to the Bender Box", presentation: "modal" }} />
+      <Stack.Screen name="shame-box/report" options={{ title: "Bender Report" }} />
+      <Stack.Screen name="shame-box/approvals" options={{ title: "Bender Reports" }} />
       <Stack.Screen name="polls/index" options={{ title: "Polls" }} />
       <Stack.Screen name="polls/[id]" options={{ title: "Poll" }} />
       <Stack.Screen name="polls/results/[id]" options={{ title: "Results" }} />
