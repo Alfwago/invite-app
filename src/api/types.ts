@@ -1564,7 +1564,7 @@ export interface BenderOption {
 export interface BenderReportForm {
   players: { id: number; name: string; is_me: boolean }[];
   /** Skate groups; `directors` = "Pat Kelly, Sam Ray" (Night Director, Assistant). */
-  skates: { id: number; name: string; directors: string }[];
+  skates?: { id: number; name: string; directors: string }[];
   dates: BenderOption[];
   durations: { days: number; label: string }[];
   reason_max: number;

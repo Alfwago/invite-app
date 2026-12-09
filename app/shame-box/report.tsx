@@ -82,7 +82,7 @@ export default function BenderReportScreen() {
 
         <Text style={[styles.label, styles.gap]}>Which skate</Text>
         <Dropdown
-          options={f.skates.map((s) => ({ value: String(s.id), label: s.name }))}
+          options={(f.skates ?? []).map((s) => ({ value: String(s.id), label: s.name }))}
           value={nightId != null ? String(nightId) : null}
           onChange={(v) => setNightId(Number(v))}
           placeholder="Pick the skate…"
