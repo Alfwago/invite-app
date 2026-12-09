@@ -26,11 +26,15 @@ export default function SendToShameBoxScreen() {
   const [reason, setReason] = useState("");
   const [days, setDays] = useState<number | null>(null);
 
-  const list = players.data?.players ?? [];
+  const list = useMemo(
+    () => [...(players.data?.players ?? [])].sort((a, b) => a.name.localeCompare(b.name)),
+    [players.data],
+  );
   const picked = list.find((p) => p.id === playerId) ?? null;
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (q ? list.filter((p) => p.name.toLowerCase().includes(q)) : list).slice(0, 40);
+    // A short list keeps the reason and time on screen; search narrows it.
+    return (q ? list.filter((p) => p.name.toLowerCase().includes(q)) : list).slice(0, 8);
   }, [list, query]);
 
   if (box.isLoading || (canSend && players.isLoading)) return <Loading />;
@@ -80,6 +84,9 @@ export default function SendToShameBoxScreen() {
               </Tap>
             ))}
             {shown.length === 0 ? <Text style={styles.muted}>No players match.</Text> : null}
+            {!query.trim() && list.length > shown.length ? (
+              <Text style={styles.more}>Search to find the other {list.length - shown.length} players.</Text>
+            ) : null}
           </>
         )}
       </Card>
@@ -153,6 +160,7 @@ const styles = StyleSheet.create({
   },
   playerName: { color: colors.text, fontSize: font.sm },
   muted: { color: colors.textMuted, fontSize: font.xs },
+  more: { color: colors.textMuted, fontSize: font.xs, marginTop: spacing.sm },
   chips: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
   chip: {
     borderWidth: 1,
