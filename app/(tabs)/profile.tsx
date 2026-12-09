@@ -101,6 +101,7 @@ export default function ProfileScreen() {
           <StatTile value={m.beer_guy_count} label="Beer Guy" />
           <StatTile value={m.whiskey_guy_count} label="Whiskey Guy" />
         </View>
+        {me.bender ? <BenderRecord career={me.bender} /> : null}
         {m.invites_by_night.length > 0 ? (
           <>
             <Text style={styles.subLabel}>Invites by night</Text>
@@ -147,8 +148,6 @@ export default function ProfileScreen() {
         <NotificationsCard prefs={me.notification_prefs} onChanged={refreshMe} />
       ) : null}
 
-      <JerseyCard canManage={!!me.can_manage_jerseys} />
-      {me.bender ? <BenderRecordCard career={me.bender} /> : null}
 
       <AppCard />
 
@@ -287,63 +286,19 @@ function NotificationsCard({
   );
 }
 
-// ── jersey orders (1.9.0) ──────────────────────────────────────────────
-
-function JerseyCard({ canManage }: { canManage: boolean }) {
-  const router = useRouter();
-  return (
-    <Card>
-      <Text style={styles.heading}>Jerseys</Text>
-      <Tap
-        feedback="row"
-        style={styles.linkRow}
-        onPress={() => router.push("/jerseys" as never)}
-        accessibilityRole="button"
-        accessibilityLabel="Order a jersey"
-      >
-        <Text style={styles.toggleLabel}>Order a jersey</Text>
-        <Text style={styles.chevron}>›</Text>
-      </Tap>
-      {canManage ? (
-        <Tap
-          feedback="row"
-          style={styles.linkRow}
-          onPress={() => router.push("/jerseys/manage" as never)}
-          accessibilityRole="button"
-          accessibilityLabel="Jersey Order"
-        >
-          <Text style={styles.toggleLabel}>Jersey Order</Text>
-          <Text style={styles.chevron}>›</Text>
-        </Tap>
-      ) : null}
-    </Card>
-  );
-}
-
-/** My Bender Box record (server 0.43.0): trips, Career Bender badge, Bender
- *  of the Week wins, and how many more for the next badge. */
-function BenderRecordCard({ career }: { career: BenderCareer }) {
-  const router = useRouter();
+/** Bender Box record inside Player metrics (server 0.43.0): trips, Career
+ *  Bender badge, Bender of the Week wins, and how many for the next badge. */
+function BenderRecord({ career }: { career: BenderCareer }) {
   const next = nextLevelLine(career);
   return (
-    <Card>
-      <Text style={styles.heading}>🚨 Bender record</Text>
+    <>
+      <Text style={styles.subLabel}>🚨 Bender record</Text>
       <View style={styles.benderRow}>
         <Text style={styles.toggleLabel}>{careerLine(career)}</Text>
         <CareerBadge career={career} />
       </View>
       {next ? <Text style={styles.benderNext}>{next}</Text> : null}
-      <Tap
-        feedback="row"
-        style={styles.linkRow}
-        onPress={() => router.push("/shame-box/report" as never)}
-        accessibilityRole="button"
-        accessibilityLabel="File a Bender Report"
-      >
-        <Text style={styles.toggleLabel}>File a Bender Report</Text>
-        <Text style={styles.chevron}>›</Text>
-      </Tap>
-    </Card>
+    </>
   );
 }
 
