@@ -13,6 +13,7 @@ import type { SiteInvitePayload } from "@/src/siteInvites";
 import type {
   BoardId,
   JerseyForm,
+  JerseyManage,
   JerseyStatus,
   ShameBoxEntry,
   EmailGuestList,
@@ -1090,7 +1091,13 @@ export function useDeleteJersey() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => api.deleteJersey(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.jerseys }),
+    onSuccess: (_data, id) => {
+      // Drop the row at once; the refetch then fixes the counts.
+      qc.setQueriesData<JerseyManage>({ queryKey: ["jerseys", "manage"] }, (old) =>
+        old ? { ...old, requests: old.requests.filter((r) => r.id !== id) } : old,
+      );
+      return qc.invalidateQueries({ queryKey: keys.jerseys });
+    },
   });
 }
 
