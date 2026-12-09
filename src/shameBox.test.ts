@@ -50,10 +50,10 @@ test("send form problems", () => {
 });
 
 test("reportProblem walks the form in order", () => {
-  const ok = { playerId: 1, directorId: 2, date: "2026-12-07", reason: "Fanned", days: 3, reasonMax: 140 };
+  const ok = { playerId: 1, nightId: 2, date: "2026-12-07", reason: "Fanned", days: 3, reasonMax: 140 };
   assert.equal(reportProblem(ok), null);
   assert.equal(reportProblem({ ...ok, playerId: null }), "Pick who the Bender is.");
-  assert.equal(reportProblem({ ...ok, directorId: null }), "Pick the director for the skate.");
+  assert.equal(reportProblem({ ...ok, nightId: null }), "Pick the skate it happened at.");
   assert.equal(reportProblem({ ...ok, date: null }), "Pick the date of the Bender.");
   assert.equal(reportProblem({ ...ok, reason: "  " }), "Say what the Bender was.");
   assert.equal(reportProblem({ ...ok, reason: "x".repeat(141) }), "Keep it to 140 characters.");

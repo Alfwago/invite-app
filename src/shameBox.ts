@@ -46,14 +46,14 @@ export function sendProblem(v: {
 /** What's missing before a Bender Report can go (server 0.43.0), or null. */
 export function reportProblem(v: {
   playerId: number | null;
-  directorId: number | null;
+  nightId: number | null;
   date: string | null;
   reason: string;
   days: number | null;
   reasonMax: number;
 }): string | null {
   if (v.playerId == null) return "Pick who the Bender is.";
-  if (v.directorId == null) return "Pick the director for the skate.";
+  if (v.nightId == null) return "Pick the skate it happened at.";
   if (!v.date) return "Pick the date of the Bender.";
   const reason = v.reason.trim();
   if (!reason) return "Say what the Bender was.";

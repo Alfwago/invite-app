@@ -25,10 +25,10 @@ error (they need 0.43.0); everything else is app-side.
   or searching; they can let them out early. Each stay has a chirp thread
   with 15 hockey chirps in a sideways row, or your own; authors and
   directors can delete chirps. The boxed player's push opens their stay.
-  **Bender Reports** (Home → Links → Bender Report, the Bender Box, or
-  Profile): pick the Bender (yourself too), the skate's director, the date,
-  what happened and how long; your reports show their status. Directors get
-  a push and **Bender Reports** on the Directors screen and Home Director
+  **Bender Reports** (Home → Links → Bender Report or the Bender Box): pick
+  the Bender (yourself too), which skate, the date, what happened and how
+  long; your reports show their status. That skate's Night Director and
+  Assistant Director get a push and **Bender Reports** on the Directors screen and Home Director
   tools: change anything, then Approve or Reject. **Bender of the Week**
   banner on Home and the box. A report approved while the player is
   already in the box is **queued** (shown under **Up next**) and starts

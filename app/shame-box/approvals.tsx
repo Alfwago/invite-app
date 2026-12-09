@@ -94,7 +94,7 @@ function ReportCard({ r, data }: { r: BenderReport; data: BenderPending }) {
       </View>
       <Text style={styles.muted}>
         Reported by {r.reporter}
-        {r.director ? ` · to ${r.director}` : ""}
+        {r.skate ? ` · ${r.skate}` : r.director ? ` · to ${r.director}` : ""}
         {r.career?.count ? ` · in the box ${r.career.count} time${r.career.count === 1 ? "" : "s"} before` : ""}
       </Text>
 

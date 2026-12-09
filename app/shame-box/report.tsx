@@ -20,7 +20,8 @@ function errText(err: unknown): string {
 }
 
 /** File a Bender Report (server 0.43.0, owner 2026-12-09): any player, about
- *  anyone (themselves included). It goes to the director they pick, who can
+ *  anyone (themselves included), for the skate it happened at. That skate's
+ *  Night Director or Assistant Director (or the President / Admins) can
  *  change it, approve it into the box or reject it. Only directors see who
  *  reported. */
 export default function BenderReportScreen() {
@@ -31,7 +32,7 @@ export default function BenderReportScreen() {
   const submit = useSubmitBenderReport();
 
   const [playerId, setPlayerId] = useState<number | null>(null);
-  const [directorId, setDirectorId] = useState<number | null>(null);
+  const [nightId, setNightId] = useState<number | null>(null);
   const [date, setDate] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [days, setDays] = useState<number | null>(null);
@@ -41,22 +42,22 @@ export default function BenderReportScreen() {
   if (q.error || !q.data) return <ErrorState message="Couldn't load the report form." onRetry={() => q.refetch()} />;
   const f = q.data;
   const day = date ?? f.dates[0]?.value ?? null;
-  const problem = reportProblem({ playerId, directorId, date: day, reason, days, reasonMax: f.reason_max });
-  const touched = playerId != null || directorId != null || !!reason || days != null;
+  const problem = reportProblem({ playerId, nightId, date: day, reason, days, reasonMax: f.reason_max });
+  const touched = playerId != null || nightId != null || !!reason || days != null;
 
   function send() {
-    if (problem || playerId == null || directorId == null || day == null || days == null) return;
+    if (problem || playerId == null || nightId == null || day == null || days == null) return;
     submit.mutate(
-      { player_id: playerId, director_id: directorId, infraction_date: day, reason: reason.trim(), days },
+      { player_id: playerId, night_id: nightId, infraction_date: day, reason: reason.trim(), days },
       {
         onSuccess: (r) => {
           setPlayerId(null);
-          setDirectorId(null);
+          setNightId(null);
           setDate(null);
           setReason("");
           setDays(null);
           if (router.canGoBack()) router.back();
-          Alert.alert("Bender Report sent", `It's with ${r.director}. They'll approve or reject it.`);
+          Alert.alert("Bender Report sent", `It's with the ${r.skate || "skate's"} directors. They'll approve or reject it.`);
         },
         onError: (err) => Alert.alert("Couldn't send", errText(err)),
       },
@@ -66,8 +67,8 @@ export default function BenderReportScreen() {
   return (
     <KeyboardAwareScrollView style={styles.screen} contentContainerStyle={styles.body}>
       <Text style={styles.intro}>
-        Report a Bender, yourself included. The director can change it, approve it into the Bender Box or reject
-        it. Only directors see who reported.
+        Report a Bender, yourself included. The skate's directors can change it, approve it into the Bender Box or
+        reject it. Only directors see who reported.
       </Text>
 
       <Card>
@@ -79,12 +80,12 @@ export default function BenderReportScreen() {
           placeholder="Pick a player…"
         />
 
-        <Text style={[styles.label, styles.gap]}>Director for the skate</Text>
+        <Text style={[styles.label, styles.gap]}>Which skate</Text>
         <Dropdown
-          options={f.directors.map((d) => ({ value: String(d.id), label: d.label }))}
-          value={directorId != null ? String(directorId) : null}
-          onChange={(v) => setDirectorId(Number(v))}
-          placeholder="Pick a director…"
+          options={f.skates.map((s) => ({ value: String(s.id), label: s.name }))}
+          value={nightId != null ? String(nightId) : null}
+          onChange={(v) => setNightId(Number(v))}
+          placeholder="Pick the skate…"
         />
 
         <Text style={[styles.label, styles.gap]}>Date of the Bender</Text>
@@ -108,7 +109,7 @@ export default function BenderReportScreen() {
       </Card>
 
       <Button
-        label={submit.isPending ? "Sending…" : "Send to the director"}
+        label={submit.isPending ? "Sending…" : "Send to the skate's directors"}
         onPress={send}
         disabled={!!problem || submit.isPending}
       />
@@ -135,7 +136,7 @@ function MyReport({ r, onOpen }: { r: BenderReport; onOpen?: () => void }) {
         <Text style={styles.reportReason}>“{r.reason}”</Text>
         <Text style={styles.muted}>
           {shortDate(r.infraction_date)}
-          {r.director ? ` · to ${r.director}` : ""}
+          {r.skate ? ` · ${r.skate}` : r.director ? ` · to ${r.director}` : ""}
         </Text>
       </View>
       <Badge text={r.status_label} tone={tone} />

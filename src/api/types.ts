@@ -1534,6 +1534,10 @@ export interface BenderReport {
   id: number;
   player_id: number;
   player: string;
+  /** The skate it happened at (server 0.43.0, owner 2026-12-09). */
+  night_id?: number | null;
+  skate?: string;
+  /** Older reports went to one named director. */
   director_id: number | null;
   director: string;
   infraction_date: string;
@@ -1559,7 +1563,8 @@ export interface BenderOption {
 
 export interface BenderReportForm {
   players: { id: number; name: string; is_me: boolean }[];
-  directors: { id: number; name: string; label: string }[];
+  /** Skate groups; `directors` = "Pat Kelly, Sam Ray" (Night Director, Assistant). */
+  skates: { id: number; name: string; directors: string }[];
   dates: BenderOption[];
   durations: { days: number; label: string }[];
   reason_max: number;
@@ -1576,7 +1581,7 @@ export interface BenderPending {
 
 export interface BenderReportInput {
   player_id: number;
-  director_id: number;
+  night_id: number;
   infraction_date: string;
   reason: string;
   days: number;
