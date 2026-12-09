@@ -39,15 +39,29 @@ export default function JerseysScreen() {
 
   function submit() {
     if (problem) return;
-    const done = {
+    const onError = (err: unknown) => Alert.alert("Couldn't save", errText(err));
+    if (editingId) {
+      update.mutate(
+        { id: editingId, form },
+        {
+          onSuccess: () => {
+            reset();
+            Alert.alert("Request updated");
+          },
+          onError,
+        },
+      );
+      return;
+    }
+    create.mutate(form, {
+      // A new order closes the form (owner 2026-12-08).
       onSuccess: () => {
-        reset();
-        Alert.alert(editingId ? "Request updated" : "Request sent", editingId ? undefined : "It's with the Equipment Manager for the next order.");
+        if (router.canGoBack()) router.back();
+        else router.replace("/(tabs)/profile" as never);
+        Alert.alert("Order complete", "It's with the Equipment Manager for the next order.");
       },
-      onError: (err: unknown) => Alert.alert("Couldn't save", errText(err)),
-    };
-    if (editingId) update.mutate({ id: editingId, form }, done);
-    else create.mutate(form, done);
+      onError,
+    });
   }
 
   function edit(r: JerseyRequest) {
