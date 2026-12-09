@@ -306,9 +306,9 @@ function JerseyCard({ canManage }: { canManage: boolean }) {
           style={styles.linkRow}
           onPress={() => router.push("/jerseys/manage" as never)}
           accessibilityRole="button"
-          accessibilityLabel="Jersey requests"
+          accessibilityLabel="Jersey Order"
         >
-          <Text style={styles.toggleLabel}>Jersey requests</Text>
+          <Text style={styles.toggleLabel}>Jersey Order</Text>
           <Text style={styles.chevron}>›</Text>
         </Tap>
       ) : null}

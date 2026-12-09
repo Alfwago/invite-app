@@ -22,7 +22,7 @@ function errText(err: unknown): string {
   return err instanceof ApiError ? err.detail : String((err as Error)?.message ?? err);
 }
 
-/** Jersey requests (Equipment Manager, President, Site Director, admins):
+/** Jersey Order (Equipment Manager, President, Site Director, admins):
  *  everyone's requests, the vendor sheet as .xlsx, and mark-as-ordered. */
 export default function JerseyManageScreen() {
   const { me } = useAuth();
@@ -39,9 +39,9 @@ export default function JerseyManageScreen() {
   // Everything on screen starts ticked: download, send, mark them all ordered.
   useEffect(() => setPicked(new Set(rows.map((r) => r.id))), [rows]);
 
-  if (!allowed) return <ErrorState message="Only the Equipment Manager, President, Site Director and admins can see jersey requests." />;
+  if (!allowed) return <ErrorState message="Only the Equipment Manager, President, Site Director and admins can see jersey orders." />;
   if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <ErrorState message="Couldn't load jersey requests." onRetry={() => q.refetch()} />;
+  if (q.isError || !q.data) return <ErrorState message="Couldn't load jersey orders." onRetry={() => q.refetch()} />;
   const { counts } = q.data;
   const letters = ["", "C", "A"];
 
@@ -118,7 +118,7 @@ export default function JerseyManageScreen() {
       {rows.length === 0 ? (
         <Card>
           <Text style={styles.muted}>
-            {status === "open" ? "No open requests." : status === "ordered" ? "Nothing marked ordered yet." : "No jersey requests yet."}
+            {status === "open" ? "No open requests." : status === "ordered" ? "Nothing marked ordered yet." : "No jersey orders yet."}
           </Text>
         </Card>
       ) : (

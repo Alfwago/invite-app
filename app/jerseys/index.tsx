@@ -160,7 +160,7 @@ export default function JerseysScreen() {
 
       <Card>
         <Text style={styles.title}>Your requests</Text>
-        {requests.length === 0 ? <Text style={styles.muted}>No jersey requests yet.</Text> : null}
+        {requests.length === 0 ? <Text style={styles.muted}>No jersey orders yet.</Text> : null}
         {requests.map((r) => (
           <View key={r.id} style={styles.row}>
             <View style={styles.rowText}>

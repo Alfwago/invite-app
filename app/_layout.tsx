@@ -257,7 +257,7 @@ function RootNavigator() {
       <Stack.Screen name="director" options={{ title: "Directors" }} />
       <Stack.Screen name="directors" options={{ title: "Skate Directors" }} />
       <Stack.Screen name="jerseys/index" options={{ title: "Order a Jersey" }} />
-      <Stack.Screen name="jerseys/manage" options={{ title: "Jersey Requests" }} />
+      <Stack.Screen name="jerseys/manage" options={{ title: "Jersey Order" }} />
       <Stack.Screen name="shame-box/index" options={{ title: "Shame Box" }} />
       <Stack.Screen name="shame-box/[id]" options={{ title: "Shame Box" }} />
       <Stack.Screen name="shame-box/send" options={{ title: "Send to the Shame Box", presentation: "modal" }} />
