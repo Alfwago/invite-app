@@ -9,44 +9,15 @@ import { colors, font, radius, spacing } from "@/src/theme";
 export function CareerBadge({ career }: { career?: BenderCareer | null }) {
   const b = career?.badge;
   if (!b) return null;
+  // Owner 2026-12-09 + Art: just "BENDER" in the tier colour, no pill or medal.
+  // Colour is the only visible tier cue, so the screen reader gets it in words.
   return (
-    <View
-      style={[styles.badge, { borderColor: b.color }]}
-      accessible
+    <Text
+      style={[styles.badgeText, { color: b.color }]}
       accessibilityLabel={`${b.title}, ${career!.count} trips to the box`}
     >
-      <Text style={[styles.badgeText, { color: b.color }]}>🏅 {b.label}</Text>
-    </View>
-  );
-}
-
-/** All five Career Bender badges in a row: earned ones in their colour, the
- *  rest dimmed with the trips they take (owner 2026-12-09). */
-export function BadgeLadder({ career }: { career: BenderCareer }) {
-  const ladder = career.ladder ?? [];
-  if (!ladder.length) return null;
-  return (
-    <View style={styles.ladder} accessibilityLabel="Career Bender badges">
-      {ladder.map((b) => (
-        <View
-          key={b.level}
-          style={[styles.step, b.earned ? { borderColor: b.color } : styles.stepLocked]}
-          accessible
-          accessibilityLabel={`${b.label}, ${b.at}${b.level === "legendary" ? " or more" : ""} trips, ${
-            b.earned ? "earned" : "not yet"
-          }`}
-        >
-          <Text style={[styles.stepLabel, { color: b.color }]} numberOfLines={1} adjustsFontSizeToFit>
-            {b.earned ? "🏅 " : ""}
-            {b.label}
-          </Text>
-          <Text style={styles.stepAt}>
-            {b.at}
-            {b.level === "legendary" ? "+" : ""}
-          </Text>
-        </View>
-      ))}
-    </View>
+      Bender
+    </Text>
   );
 }
 
@@ -100,14 +71,7 @@ export function ChoiceChips<T extends string | number>({
 }
 
 const styles = StyleSheet.create({
-  badge: {
-    borderWidth: 1,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 1,
-    alignSelf: "center",
-  },
-  badgeText: { fontSize: font.xs, fontWeight: "800" },
+  badgeText: { fontSize: font.xs, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.5 },
   botw: {
     flexDirection: "row",
     alignItems: "center",
@@ -134,17 +98,4 @@ const styles = StyleSheet.create({
   chipOn: { borderColor: colors.gold, backgroundColor: colors.goldDim },
   chipText: { color: colors.textMuted, fontSize: font.sm },
   chipTextOn: { color: colors.gold, fontWeight: "700" },
-  ladder: { flexDirection: "row", gap: 6, marginTop: spacing.sm },
-  step: {
-    flex: 1,
-    alignItems: "center",
-    paddingVertical: 6,
-    paddingHorizontal: 2,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-  },
-  stepLocked: { opacity: 0.4 },
-  stepLabel: { fontSize: font.xs, fontWeight: "700" },
-  stepAt: { fontSize: 11, color: colors.textMuted, marginTop: 2 },
 });

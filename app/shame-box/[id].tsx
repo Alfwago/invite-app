@@ -4,7 +4,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/src/auth/AuthContext";
 import { SHAME_BOX, isBetaTagged } from "@/src/beta";
 import { ChirpThread } from "@/src/components/ChirpThread";
-import { BadgeLadder, CareerBadge } from "@/src/components/Bender";
+import { CareerBadge } from "@/src/components/Bender";
 import { Button, Card, ErrorState, Loading } from "@/src/components/ui";
 import { useShameBoxActions, useShameBoxEntry, useShameChirpOptions } from "@/src/hooks/queries";
 import { careerLine, shameHeadline, shortDate } from "@/src/shameBox";
@@ -69,7 +69,6 @@ export default function ShameBoxEntryScreen() {
               <Text style={styles.meta}>{careerLine(e.career)}</Text>
             </View>
           ) : null}
-          {e.career ? <BadgeLadder career={e.career} /> : null}
           {e.can_release ? (
             <Button
               label={e.is_queued ? "Cancel this stay" : "Let them out early"}
