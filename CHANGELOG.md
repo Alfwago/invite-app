@@ -4,6 +4,24 @@ Dates are when the work was done, not released. iOS ships through the App
 Store (1.8.2 live 2026-11-18); Android ships as a direct-download APK from the
 site's Get the App page.
 
+## 2026-12-08 — 1.9.0 (iOS build 43, Android versionCode 5)
+
+Pairs with invite-server 0.43.0. On an older server it still works: the
+Shame Box stays hidden (no `shame_box` Beta), everything else is app-side.
+
+- **Shame Box** (Beta `shame_box`, Off to start): a Home card under Polls
+  lists who's in the box. Directors send a player in with a reason (140
+  characters) for 1 day, 3 days or 1 week, picking from 8 players by name
+  or searching; they can let them out early. Each stay has a chirp thread
+  with 15 hockey chirps in a sideways row, or your own; authors and
+  directors can delete chirps. The boxed player's push opens their stay.
+- **A tapped message board push opens that board** (Main, Directors or the
+  Night), not just the Messages tab on whatever board was last open.
+- **Boards and DM threads update on their own:** the board on screen and an
+  open DM thread check every 10 s (paused in the background), returning to
+  Messages reloads at once, and a board or DM push that lands while the app
+  is open reloads that thread. Before, new posts showed only after a pull.
+
 ## 2026-12-01 — 1.8.3 (iOS build 42)
 
 Pairs with invite-server 0.42.0 (not deployed yet). On an older server it
