@@ -12,6 +12,7 @@ import type { BorrowPanel } from "@/src/borrow";
 import type { SiteInvitePayload } from "@/src/siteInvites";
 import type {
   BoardId,
+  ShameBoxEntry,
   EmailGuestList,
   BoardMessage,
   CreateNextEventBody,
@@ -63,6 +64,8 @@ export const keys = {
   messages: (board: BoardId) => ["messages", board ?? "main"] as const,
   events: (past: boolean) => ["events", { past }] as const,
   event: (id: number | string) => ["event", String(id)] as const,
+  shameBox: ["shame-box"] as const,
+  shameBoxEntry: (id: number) => ["shame-box", "entry", id] as const,
 };
 
 export function useManageNotices() {
@@ -956,5 +959,77 @@ export function useBranding() {
     queryFn: ({ signal }) => api.fetchBranding(signal),
     staleTime: 0,
     retry: false,
+  });
+}
+
+
+// ---- Shame Box (server 0.43.0, Beta shame_box) -----------------------
+
+/** Who's in the box. `enabled` = the Beta is on for this user; the server
+ *  answers 403 otherwise. */
+export function useShameBox(enabled: boolean) {
+  return useQuery({
+    queryKey: keys.shameBox,
+    queryFn: ({ signal }) => api.fetchShameBox(signal),
+    enabled,
+    staleTime: 30_000,
+  });
+}
+
+export function useShameBoxEntry(id: number) {
+  return useQuery({
+    queryKey: keys.shameBoxEntry(id),
+    queryFn: ({ signal }) => api.fetchShameBoxEntry(id, signal),
+    enabled: Number.isFinite(id),
+  });
+}
+
+export function useShameBoxPlayers(enabled: boolean) {
+  return useQuery({
+    queryKey: ["shame-box", "players"],
+    queryFn: ({ signal }) => api.fetchShameBoxPlayers(signal),
+    enabled,
+  });
+}
+
+export function useShameChirpOptions() {
+  return useQuery({
+    queryKey: ["shame-box", "chirp-options"],
+    queryFn: ({ signal }) => api.fetchShameChirpOptions(signal),
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** Chirp, delete a chirp, let them out — each answers with the fresh stay. */
+export function useShameBoxActions(id: number) {
+  const qc = useQueryClient();
+  const fresh = (entry: ShameBoxEntry) => {
+    qc.setQueryData(keys.shameBoxEntry(id), entry);
+    qc.invalidateQueries({ queryKey: keys.shameBox, exact: true });
+  };
+  return {
+    post: useMutation({
+      mutationFn: (v: { text: string; preset?: boolean }) => api.postShameChirp(id, v.text, v.preset ?? false),
+      onSuccess: fresh,
+    }),
+    remove: useMutation({
+      mutationFn: (tauntId: number) => api.deleteShameChirp(tauntId),
+      onSuccess: fresh,
+    }),
+    release: useMutation({
+      mutationFn: () => api.releaseFromShameBox(id),
+      onSuccess: fresh,
+    }),
+  };
+}
+
+export function useSendToShameBox() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { player_id: number; reason: string; days: number }) => api.sendToShameBox(v),
+    onSuccess: (entry) => {
+      qc.setQueryData(keys.shameBoxEntry(entry.id), entry);
+      qc.invalidateQueries({ queryKey: ["shame-box"] });
+    },
   });
 }

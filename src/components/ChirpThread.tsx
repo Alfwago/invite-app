@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import type { Taunt } from "@/src/api/types";
 import { Tap } from "@/src/components/Tap";
+import { canDeleteChirp } from "@/src/shameBox";
 import { colors, font, radius, spacing } from "@/src/theme";
 
 /** One line's chirps + the composer (preset chips, free text). Shared by the
@@ -15,6 +16,7 @@ export function ChirpThread({
   busy,
   onSend,
   onRemove,
+  placeholder = "Chirp them…",
 }: {
   taunts: Taunt[];
   canTaunt: boolean;
@@ -22,6 +24,7 @@ export function ChirpThread({
   busy: boolean;
   onSend: (text: string, preset: boolean, opts: { onError: (err: unknown) => void }) => void;
   onRemove: (tauntId: number) => void;
+  placeholder?: string;
 }) {
   const [draft, setDraft] = useState("");
 
@@ -42,7 +45,7 @@ export function ChirpThread({
             <Text style={styles.chirpBy}>{t.mine ? "You" : t.author}: </Text>
             {t.text}
           </Text>
-          {t.mine ? (
+          {canDeleteChirp(t) ? (
             <Tap feedback="icon" hitSlop={8} disabled={busy} onPress={() => onRemove(t.id)}>
               <Ionicons name="close" size={14} color={colors.textMuted} />
             </Tap>
@@ -66,7 +69,7 @@ export function ChirpThread({
               style={styles.input}
               value={draft}
               onChangeText={setDraft}
-              placeholder="Chirp them…"
+              placeholder={placeholder}
               placeholderTextColor={colors.textMuted}
               maxLength={200}
             />

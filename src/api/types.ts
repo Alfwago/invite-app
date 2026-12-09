@@ -430,8 +430,40 @@ export interface Taunt {
   author: string;
   author_id: number;
   mine: boolean;
+  /** Shame Box (server 0.43.0): the author or a director may delete. Older
+   *  payloads leave it out: fall back to `mine`. */
+  can_delete?: boolean;
   text: string;
   created_at: string;
+}
+
+/** One player's stay in the Shame Box (server 0.43.0, Beta shame_box). */
+export interface ShameBoxEntry {
+  id: number;
+  player_id: number;
+  name: string;
+  is_me: boolean;
+  reason: string;
+  days: number;
+  sent_by: string;
+  created_at: string;
+  ends_at: string;
+  /** "3 days left", "5h left", "Released", "Time served" */
+  time_left: string;
+  is_active: boolean;
+  chirp_count: number;
+  can_release: boolean;
+  /** Only on GET /api/shame-box/<id>/ */
+  can_taunt?: boolean;
+  taunts?: Taunt[];
+}
+
+export interface ShameBox {
+  title: string;
+  entries: ShameBoxEntry[];
+  can_send: boolean;
+  durations: { days: number; label: string }[];
+  reason_max: number;
 }
 
 /** Active penalty-box entry as seen by any player on the event (top-level

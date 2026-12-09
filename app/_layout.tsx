@@ -74,6 +74,7 @@ type PushData = {
   action?: string;
   pollId?: number | string;
   from?: number | string;
+  entryId?: number | string;
 } | null;
 
 type PushResponse = {
@@ -85,6 +86,7 @@ type PushResponse = {
 function pushRoute(data: unknown): string | null {
   const d = data as PushData;
   if (d?.type === "poll" && d.pollId != null) return `/polls/${d.pollId}`;
+  if (d?.type === "shame_box") return d.entryId != null ? `/shame-box/${d.entryId}` : "/shame-box";
   if (d?.kind === "board") return "/(tabs)/messages";
   if (d?.kind === "dm") return d.from != null ? `/inbox/${d.from}` : "/inbox";
   if (d?.eventId != null) return `/event/${d.eventId}`;
@@ -137,6 +139,7 @@ function useNotificationHandling() {
       qc.invalidateQueries({ queryKey: keys.home });
       if (d?.kind === "dm") qc.invalidateQueries({ queryKey: keys.inbox });
       if (d?.kind === "board") qc.invalidateQueries({ queryKey: keys.boards });
+      if (d?.type === "shame_box") qc.invalidateQueries({ queryKey: keys.shameBox });
       if (d?.eventId != null) {
         qc.invalidateQueries({ queryKey: keys.event(d.eventId) });
         qc.invalidateQueries({ queryKey: ["events"] });
@@ -244,6 +247,9 @@ function RootNavigator() {
       <Stack.Screen name="pending" options={{ title: "Your account", headerBackVisible: false, gestureEnabled: false }} />
       <Stack.Screen name="director" options={{ title: "Directors" }} />
       <Stack.Screen name="directors" options={{ title: "Skate Directors" }} />
+      <Stack.Screen name="shame-box/index" options={{ title: "Shame Box" }} />
+      <Stack.Screen name="shame-box/[id]" options={{ title: "Shame Box" }} />
+      <Stack.Screen name="shame-box/send" options={{ title: "Send to the Shame Box", presentation: "modal" }} />
       <Stack.Screen name="polls/index" options={{ title: "Polls" }} />
       <Stack.Screen name="polls/[id]" options={{ title: "Poll" }} />
       <Stack.Screen name="polls/results/[id]" options={{ title: "Results" }} />

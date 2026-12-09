@@ -4,6 +4,8 @@ import type { BorrowPanel } from "../borrow";
 import type { SiteInvitePayload } from "../siteInvites";
 import type {
   BoardId,
+  ShameBox,
+  ShameBoxEntry,
   EmailGuestList,
   AppVersions,
   Branding,
@@ -514,6 +516,40 @@ export function deleteTaunt(
   return apiFetch(`/api/events/${eventId}/penalty-box/taunts/${tauntId}/`, {
     method: "DELETE",
   });
+}
+
+// ---- Shame Box (server 0.43.0, Beta shame_box) -----------------------
+
+export function fetchShameBox(signal?: AbortSignal): Promise<ShameBox> {
+  return apiFetch("/api/shame-box/", { signal });
+}
+
+export function fetchShameBoxEntry(id: number, signal?: AbortSignal): Promise<ShameBoxEntry> {
+  return apiFetch(`/api/shame-box/${id}/`, { signal });
+}
+
+export function fetchShameBoxPlayers(signal?: AbortSignal): Promise<{ players: { id: number; name: string }[] }> {
+  return apiFetch("/api/shame-box/players/", { signal });
+}
+
+export function fetchShameChirpOptions(signal?: AbortSignal): Promise<{ presets: string[]; options: string[] }> {
+  return apiFetch("/api/shame-box/chirps/", { signal });
+}
+
+export function sendToShameBox(v: { player_id: number; reason: string; days: number }): Promise<ShameBoxEntry> {
+  return apiFetch("/api/shame-box/", { method: "POST", body: v });
+}
+
+export function releaseFromShameBox(id: number): Promise<ShameBoxEntry> {
+  return apiFetch(`/api/shame-box/${id}/release/`, { method: "POST" });
+}
+
+export function postShameChirp(id: number, text: string, preset = false): Promise<ShameBoxEntry> {
+  return apiFetch(`/api/shame-box/${id}/chirps/`, { method: "POST", body: { text, preset } });
+}
+
+export function deleteShameChirp(tauntId: number): Promise<ShameBoxEntry> {
+  return apiFetch(`/api/shame-box/chirps/${tauntId}/`, { method: "DELETE" });
 }
 
 // ---- Late Scratches chirps (server 0.36.0 build 97+) ------------------

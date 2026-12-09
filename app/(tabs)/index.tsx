@@ -23,6 +23,7 @@ import { EventCard, canOpenEvent, myStatusBadge } from "@/src/components/EventCa
 import { Tap } from "@/src/components/Tap";
 import { TeamAssignmentCard } from "@/src/components/TeamAssignmentCard";
 import { PromotionCard } from "@/src/components/PromotionCard";
+import { ShameBoxCard } from "@/src/components/ShameBoxCard";
 import { UpdatePill } from "@/src/components/UpdatePill";
 import { VerifyBanner } from "@/src/components/VerifyBanner";
 import { Badge, Button, Card, ErrorState, Loading } from "@/src/components/ui";
@@ -143,6 +144,9 @@ export default function HomeScreen() {
         <InboxRow />
 
         <PollsCard />
+
+        {/* The Shame Box (server 0.43.0, Beta shame_box). */}
+        <ShameBoxCard />
 
         {notices.length > 0 ? (
           <Card accent="public">
