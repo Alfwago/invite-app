@@ -1512,6 +1512,8 @@ export interface BenderCareer {
   weeks_won: number;
   /** Chirps taken over their career, not counting their own (server 0.43.0). */
   chirps?: number;
+  /** Every badge, lowest first, and whether it's earned (server 0.43.0). */
+  ladder?: { level: CareerLevel; label: string; color: string; at: number; earned: boolean }[];
 }
 
 export interface BenderOfWeek {

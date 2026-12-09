@@ -19,6 +19,7 @@ import { KeyboardAwareScrollView } from "@/src/components/KeyboardAwareScrollVie
 import { PrimaryNightMetrics } from "@/src/components/PrimaryNightMetrics";
 import { Tap } from "@/src/components/Tap";
 import { Badge, Button, Card } from "@/src/components/ui";
+import { BadgeLadder } from "@/src/components/Bender";
 import { nextLevelLine } from "@/src/shameBox";
 import { VerifyBanner } from "@/src/components/VerifyBanner";
 import { selectHaptic } from "@/src/haptics";
@@ -307,6 +308,7 @@ function BenderRecord({
         <Tile value={career.chirps ?? 0} label="Chirps" />
         <Tile value={b ? `🏅 ${b.label}` : "—"} label="Bender badge" color={b?.color} />
       </View>
+      <BadgeLadder career={career} />
       {extra.length ? <Text style={styles.benderNext}>{extra.join(" · ")}</Text> : null}
     </>
   );

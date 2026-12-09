@@ -20,6 +20,36 @@ export function CareerBadge({ career }: { career?: BenderCareer | null }) {
   );
 }
 
+/** All five Career Bender badges in a row: earned ones in their colour, the
+ *  rest dimmed with the trips they take (owner 2026-12-09). */
+export function BadgeLadder({ career }: { career: BenderCareer }) {
+  const ladder = career.ladder ?? [];
+  if (!ladder.length) return null;
+  return (
+    <View style={styles.ladder} accessibilityLabel="Career Bender badges">
+      {ladder.map((b) => (
+        <View
+          key={b.level}
+          style={[styles.step, b.earned ? { borderColor: b.color } : styles.stepLocked]}
+          accessible
+          accessibilityLabel={`${b.label}, ${b.at}${b.level === "legendary" ? " or more" : ""} trips, ${
+            b.earned ? "earned" : "not yet"
+          }`}
+        >
+          <Text style={[styles.stepLabel, { color: b.color }]} numberOfLines={1} adjustsFontSizeToFit>
+            {b.earned ? "🏅 " : ""}
+            {b.label}
+          </Text>
+          <Text style={styles.stepAt}>
+            {b.at}
+            {b.level === "legendary" ? "+" : ""}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 /** Last week's Bender of the Week, shown all this week. */
 export function BenderOfWeekBanner({ botw }: { botw?: BenderOfWeek | null }) {
   if (!botw) return null;
@@ -104,4 +134,17 @@ const styles = StyleSheet.create({
   chipOn: { borderColor: colors.gold, backgroundColor: colors.goldDim },
   chipText: { color: colors.textMuted, fontSize: font.sm },
   chipTextOn: { color: colors.gold, fontWeight: "700" },
+  ladder: { flexDirection: "row", gap: 6, marginTop: spacing.sm },
+  step: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 6,
+    paddingHorizontal: 2,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+  },
+  stepLocked: { opacity: 0.4 },
+  stepLabel: { fontSize: font.xs, fontWeight: "700" },
+  stepAt: { fontSize: 11, color: colors.textMuted, marginTop: 2 },
 });
