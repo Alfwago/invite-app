@@ -5,7 +5,6 @@ import type { ShameBox } from "./api/types.ts";
 import {
   canDeleteChirp,
   careerLine,
-  nextLevelLine,
   reportProblem,
   sendProblem,
   shameBoxCardVisible,
@@ -63,8 +62,6 @@ test("reportProblem walks the form in order", () => {
 test("career lines", () => {
   assert.equal(careerLine({ count: 1, weeks_won: 0 }), "1 trip to the box");
   assert.equal(careerLine({ count: 12, weeks_won: 2 }), "12 trips to the box · Bender of the Week ×2");
-  assert.equal(nextLevelLine({ next: { level: "silver", label: "Silver", at: 15, to_go: 3 } }), "3 more for Silver");
-  assert.equal(nextLevelLine({ next: null }), null);
   assert.equal(shortDate("2026-12-07"), "Dec 7");
 });
 

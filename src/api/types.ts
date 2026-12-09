@@ -1510,7 +1510,8 @@ export interface BenderCareer {
   count: number;
   /** 10 Bronze, 15 Silver, 20 Gold, 25 Epic, 30+ Legendary; null below 10. */
   badge: CareerBadge | null;
-  next: { level: CareerLevel; label: string; at: number; to_go: number } | null;
+  /** Gone (owner 2026-12-09: players don't see the tiers). */
+  next?: { level: CareerLevel; label: string; at: number; to_go: number } | null;
   weeks_won: number;
   /** Chirps taken over their career, not counting their own (server 0.43.0). */
   chirps?: number;

@@ -33,8 +33,9 @@ error (they need 0.43.0); everything else is app-side.
   banner on Home and the box. A report approved while the player is
   already in the box is **queued** (shown under **Up next**) and starts
   when their stay ends; a director's direct send queues the same way (the
-  player list marks who's in). **Career Bender** badges (Bronze 10 → Legendary
-  30+) next to names and a **Bender record** card on Profile.
+  player list marks who's in). **Career Bender** badges
+  next to names and a **Bender record** (In the box, Chirps, badge) in
+  Profile → Player metrics.
 - **A tapped message board push opens that board** (Main, Directors or the
   Night), not just the Messages tab on whatever board was last open.
 - **Boards and DM threads update on their own:** the board on screen and an

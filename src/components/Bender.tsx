@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import type { BenderCareer, BenderOfWeek } from "@/src/api/types";
-import { nextLevelLine } from "@/src/shameBox";
 import { Tap } from "@/src/components/Tap";
 import { colors, font, radius, spacing } from "@/src/theme";
 
@@ -15,7 +14,7 @@ export function CareerBadge({ career }: { career?: BenderCareer | null }) {
   return (
     <Text
       style={[styles.badgeText, { color: b.color }]}
-      accessibilityLabel={`${b.title}, ${career!.count} trips to the box`}
+      accessibilityLabel={`Career Bender, ${career!.count} trips to the box`}
     >
       Bender
     </Text>
@@ -30,17 +29,17 @@ type TileComponent = (p: { value: number | string; label: string; color?: string
  *  screen. */
 export function BenderTiles({ career, Tile, tileRow }: { career: BenderCareer; Tile: TileComponent; tileRow: object }) {
   const b = career.badge;
-  const next = nextLevelLine(career);
-  const extra = [next, career.weeks_won ? `Bender of the Week ×${career.weeks_won}` : null].filter(Boolean);
+
   return (
     <>
       <Text style={styles.recordLabel}>🚨 Bender record</Text>
       <View style={tileRow}>
         <Tile value={career.count} label="In the box" />
         <Tile value={career.chirps ?? 0} label="Chirps" />
-        <Tile value={b ? "Bender" : "—"} label={b ? `${b.label} badge` : "Bender badge"} color={b?.color} />
+        {/* Only once they've earned it; no tier names (owner 2026-12-09). */}
+        {b ? <Tile value="Bender" label="Bender badge" color={b.color} /> : null}
       </View>
-      {extra.length ? <Text style={styles.recordNext}>{extra.join(" · ")}</Text> : null}
+      {career.weeks_won ? <Text style={styles.recordNext}>Bender of the Week ×{career.weeks_won}</Text> : null}
     </>
   );
 }

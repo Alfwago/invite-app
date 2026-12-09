@@ -68,10 +68,6 @@ export function careerLine(c: Pick<BenderCareer, "count" | "weeks_won">): string
   return c.weeks_won > 0 ? `${trips} · Bender of the Week ×${c.weeks_won}` : trips;
 }
 
-/** "3 more for Silver", or null at Legendary. */
-export function nextLevelLine(c: Pick<BenderCareer, "next">): string | null {
-  return c.next ? `${c.next.to_go} more for ${c.next.label}` : null;
-}
 
 /** "Dec 7" from "2026-12-07" (no timezone shift). */
 export function shortDate(iso: string): string {
