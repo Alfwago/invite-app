@@ -11,6 +11,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { boardPushRoute } from "@/src/boardPush";
 import { retryDelay, shouldRetry } from "@/src/api/retryPolicy";
 import { allowedWhilePending, pendingReason } from "@/src/pendingAccount";
 import { AuthProvider, useAuth } from "@/src/auth/AuthContext";
@@ -75,6 +76,7 @@ type PushData = {
   pollId?: number | string;
   from?: number | string;
   entryId?: number | string;
+  board?: number | string | null;
 } | null;
 
 type PushResponse = {
@@ -87,7 +89,7 @@ function pushRoute(data: unknown): string | null {
   const d = data as PushData;
   if (d?.type === "poll" && d.pollId != null) return `/polls/${d.pollId}`;
   if (d?.type === "shame_box") return d.entryId != null ? `/shame-box/${d.entryId}` : "/shame-box";
-  if (d?.kind === "board") return "/(tabs)/messages";
+  if (d?.kind === "board") return boardPushRoute(d.board);
   if (d?.kind === "dm") return d.from != null ? `/inbox/${d.from}` : "/inbox";
   if (d?.eventId != null) return `/event/${d.eventId}`;
   return null;

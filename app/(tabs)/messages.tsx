@@ -13,7 +13,10 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { useLocalSearchParams } from "expo-router";
+
 import { ApiError } from "@/src/api/client";
+import { boardFromParam } from "@/src/boardPush";
 import type { BoardId } from "@/src/api/types";
 import {
   boardA11yLabel,
@@ -47,6 +50,12 @@ export default function MessagesScreen() {
   const qc = useQueryClient();
   const boardsQuery = useBoards();
   const [board, setBoard] = useState<BoardId>(MAIN);
+  // A tapped board push opens its board (?board=…&at=…, src/boardPush.ts).
+  const params = useLocalSearchParams<{ board?: string; at?: string }>();
+  useEffect(() => {
+    const target = boardFromParam(params.board);
+    if (target !== undefined) setBoard(target);
+  }, [params.board, params.at]);
 
   const messagesQuery = useMessages(board);
 
