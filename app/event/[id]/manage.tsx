@@ -298,7 +298,7 @@ function LockerRoomCard({ health }: { health: LockerRoomHealth }) {
 }
 
 // Fixed green (left) -> amber -> red (right) scale with a mark at the
-// Health score (owner 2026-12-10): (Last One Out + One and Done / 2) / rated.
+// Health score (owner 2026-12-10): (Last One Out + One and Done x 0.75) / rated.
 function LockerRoomBar({ health }: { health: LockerRoomHealth }) {
   const at = Math.max(0, Math.min(100, health.marker ?? 50));
   return (
