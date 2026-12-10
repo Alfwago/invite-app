@@ -29,6 +29,10 @@ error (they need 0.43.0); everything else is app-side.
   Overview tab (server 0.44.0). Behind the Beta "locker_room"; Skate & Bolt
   is red; the Health card shows a green-amber-red scale with a mark at the
   score and what to expect.
+- Locker Room picker cleaned up (Amy + Art): even 2x2 grid with colour dots,
+  saved on tap (no Edit ratings step), "Saved" / "Couldn't save" under it;
+  "Unrated" is now "Not rated"; the Beta · not in PPV note no longer wraps
+  (Effort too).
 
 - **Android push works:** the Android build had no Firebase config
   (`google-services.json`), so Android phones never got a push token and

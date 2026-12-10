@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   ScrollView,
@@ -72,11 +72,20 @@ export default function PlayerDetailScreen() {
     effort: "0",
   });
   const [editing, setEditing] = useState(false);
-  // Locker Room (server 0.44.0): "" = Unrated.
+  // Locker Room (server 0.44.0): "" = Not rated. Saved on tap.
   const [locker, setLocker] = useState("");
+  const [lockerState, setLockerState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  // A Locker Room save refetches the player; don't let that reset slider edits.
+  const lockerOnlyRefresh = useRef(false);
 
   useEffect(() => {
+    if (baseRatings && lockerOnlyRefresh.current) {
+      lockerOnlyRefresh.current = false;
+      setLocker(baseRatings.locker_room ?? "");
+      return;
+    }
     if (baseRatings) {
+      setLockerState("idle");
       const next = {
         hockey_sense: baseRatings.hockey_sense,
         skating: baseRatings.skating,
@@ -111,8 +120,7 @@ export default function PlayerDetailScreen() {
 
   const m = player.metrics;
   const canEdit = !!selectedNight?.can_edit;
-  const dirty =
-    KEYS.some(({ key }) => draft[key] !== (baseRatings?.[key] ?? 0)) || locker !== (baseRatings?.locker_room ?? "");
+  const dirty = KEYS.some(({ key }) => draft[key] !== (baseRatings?.[key] ?? 0));
   // Beta "locker_room" (owner 2026-12-10); an older server sends no
   // locker_room: hide the row either way.
   const showLocker = hasBeta(me, LOCKER_ROOM_BETA) && baseRatings?.locker_room !== undefined;
@@ -137,6 +145,23 @@ export default function PlayerDetailScreen() {
     setTexts((t) => ({ ...t, [key]: draft[key].toFixed(2) }));
   }
 
+  async function pickLocker(key: string) {
+    if (!selectedNight || (key === locker && lockerState !== "error")) return;
+    const before = baseRatings?.locker_room ?? "";
+    setLocker(key);
+    setLockerState("saving");
+    try {
+      lockerOnlyRefresh.current = true;
+      await save.mutateAsync({ night_id: selectedNight.id, locker_room: key });
+      setLockerState("saved");
+      setTimeout(() => setLockerState((s) => (s === "saved" ? "idle" : s)), 2000);
+    } catch {
+      lockerOnlyRefresh.current = false;
+      setLocker(before);
+      setLockerState("error");
+    }
+  }
+
   async function onSave() {
     if (!selectedNight) return;
     try {
@@ -145,7 +170,6 @@ export default function PlayerDetailScreen() {
         night_id: selectedNight.id,
         ...skills,
         ...(showEffort ? { effort } : {}),
-        ...(showLocker ? { locker_room: locker } : {}),
       });
       setEditing(false);
       Alert.alert("Ratings saved", `${selectedNight.name} ratings updated.`);
@@ -231,10 +255,14 @@ export default function PlayerDetailScreen() {
             editing ? (
               <View key={key} style={[styles.editRow, key === "effort" && styles.effortRow]}>
                 <View style={styles.editHead}>
-                  <Text style={styles.ratingLabel}>
-                    {label}
-                    {key === "effort" ? <Text style={styles.effortNote}>{effortTagged ? "  Beta · not in PPV" : "  not in PPV"}</Text> : null}
-                  </Text>
+                  <View style={styles.noteHead}>
+                    <Text style={styles.headLabel}>{label}</Text>
+                    {key === "effort" ? (
+                      <Text style={styles.effortNote} numberOfLines={1}>
+                        {effortTagged ? "Beta · not in PPV" : "not in PPV"}
+                      </Text>
+                    ) : null}
+                  </View>
                   <TextInput
                     style={styles.valueInput}
                     value={texts[key]}
@@ -268,30 +296,54 @@ export default function PlayerDetailScreen() {
             ),
           )}
 
+          {/* Locker Room (owner 2026-12-10; Amy + Art review): its own quick
+              pick, saved on tap, not part of Edit ratings. */}
           {showLocker && selectedNight ? (
             <View style={styles.lockerRow}>
-              <Text style={styles.ratingLabel}>
-                Locker Room<Text style={styles.effortNote}>{lockerTagged ? "  Beta · not in PPV" : "  not in PPV"}</Text>
-              </Text>
-              {editing ? (
+              <View style={styles.noteHead}>
+                <Text style={styles.headLabel}>Locker Room</Text>
+                <Text style={styles.effortNote} numberOfLines={1}>
+                  {lockerTagged ? "Beta · not in PPV" : "not in PPV"}
+                </Text>
+              </View>
+              {canEdit ? (
                 <>
-                  <View style={styles.lockerChips}>
-                    {LOCKER_ROOM.map((o) => (
-                      <Tap
-                        key={o.key || "unrated"}
-                        onPress={() => setLocker(o.key)}
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected: locker === o.key }}
-                        style={[styles.lockerChip, !o.key && styles.lockerChipUnrated, locker === o.key && lockerOn(o.key)]}
-                      >
-                        <Text style={[styles.lockerChipText, locker === o.key && lockerTextOn(o.key)]}>{o.label}</Text>
-                      </Tap>
-                    ))}
+                  <View style={styles.lockerGrid}>
+                    {LOCKER_ROOM.map((o) => {
+                      const on = locker === o.key;
+                      return (
+                        <Tap
+                          key={o.key || "unrated"}
+                          onPress={() => pickLocker(o.key)}
+                          disabled={lockerState === "saving"}
+                          accessibilityRole="radio"
+                          accessibilityState={{ selected: on }}
+                          accessibilityLabel={o.label}
+                          accessibilityHint={o.desc}
+                          style={[
+                            styles.lockerCell,
+                            !o.key && styles.lockerCellUnrated,
+                            on && lockerOn(o.key),
+                            on && lockerState === "saving" && styles.lockerSaving,
+                          ]}
+                        >
+                          <View style={[styles.lockerDot, lockerDot(o.key)]} />
+                          <Text style={[styles.lockerCellText, on && lockerTextOn(o.key)]}>{o.label}</Text>
+                        </Tap>
+                      );
+                    })}
                   </View>
-                  <Text style={styles.lockerDesc}>{lockerRoomOption(locker).desc}</Text>
+                  <Text style={[styles.lockerDesc, lockerState === "error" && styles.lockerError]}>
+                    {lockerState === "error"
+                      ? "Couldn't save. Tap to try again."
+                      : lockerState === "saved"
+                        ? "Saved"
+                        : lockerRoomOption(locker).desc}
+                  </Text>
                 </>
               ) : (
-                <View style={styles.lockerChips}>
+                <View style={styles.ratingRow}>
+                  <Text style={styles.lockerDescFlex}>{lockerRoomOption(locker).desc}</Text>
                   <Badge text={lockerRoomOption(locker).label.toUpperCase()} tone={lockerRoomOption(locker).tone} />
                 </View>
               )}
@@ -321,7 +373,6 @@ export default function PlayerDetailScreen() {
                         goalie: baseRatings.goalie,
                         effort: baseRatings.effort ?? 0,
                       });
-                      setLocker(baseRatings.locker_room ?? "");
                     }
                   }}
                 />
@@ -409,6 +460,12 @@ function lockerOn(key: string) {
   if (key === "one_done") return { borderColor: colors.amber, backgroundColor: colors.amberDim };
   if (key === "bolt") return { borderColor: colors.red, backgroundColor: colors.redDim };
   return { borderColor: colors.textMuted };
+}
+function lockerDot(key: string) {
+  if (key === "last_out") return { backgroundColor: colors.green };
+  if (key === "one_done") return { backgroundColor: colors.amber };
+  if (key === "bolt") return { backgroundColor: colors.red };
+  return { borderWidth: 1, borderColor: colors.textMuted, borderStyle: "dashed" as const };
 }
 function lockerTextOn(key: string) {
   if (key === "last_out") return { color: colors.green };
@@ -513,12 +570,30 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cardRaised,
   },
   nightChipOn: { backgroundColor: colors.gold, borderColor: colors.gold },
-  lockerRow: { marginTop: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.xs },
-  lockerChips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.xs },
-  lockerChip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: spacing.md },
-  lockerChipUnrated: { borderStyle: "dashed" },
-  lockerChipText: { color: colors.textMuted, fontSize: font.sm, fontWeight: "700" },
+  lockerRow: { marginTop: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.sm },
+  noteHead: { flexDirection: "row", alignItems: "baseline", gap: spacing.sm, flexShrink: 1 },
+  headLabel: { color: colors.text, fontSize: font.sm },
+  lockerGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  lockerCell: {
+    flexBasis: "47%",
+    flexGrow: 1,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: spacing.xs + 2,
+    paddingVertical: 10,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.cardRaised,
+  },
+  lockerCellUnrated: { borderStyle: "dashed" },
+  lockerSaving: { opacity: 0.6 },
+  lockerDot: { width: 8, height: 8, borderRadius: 4 },
+  lockerCellText: { color: colors.textMuted, fontSize: font.sm, fontWeight: "700" },
   lockerDesc: { color: colors.textMuted, fontSize: font.xs },
+  lockerDescFlex: { flex: 1, color: colors.textMuted, fontSize: font.xs },
+  lockerError: { color: colors.red },
   nightChipText: { color: colors.textMuted, fontSize: font.xs, fontWeight: "700" },
   nightChipTextOn: { color: colors.goldText },
   ppvLine: { color: colors.textMuted, fontSize: font.sm, textAlign: "center" },
