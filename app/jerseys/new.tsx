@@ -213,6 +213,7 @@ export default function JerseyFormScreen() {
         {estimate != null ? (
           <View style={styles.estimate}>
             <Text style={styles.estimateTotal}>Estimated cost: ${estimate.toFixed(2)}</Text>
+            {o.prices?.shipping ? <Text style={styles.muted}>Includes ${o.prices.shipping} shipping.</Text> : null}
             <Text style={styles.muted}>
               {o.estimate_note ?? "This is an estimate. The Equipment Manager will let you know the final amount you owe."}
             </Text>

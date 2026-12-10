@@ -25,6 +25,7 @@ export function jerseyEstimate(f: JerseyForm, prices: JerseyPrices | undefined, 
     total += n(prices.socks) * pairs;
   }
   if (f.shells_size) total += n(prices.shells);
+  total += n(prices.shipping); // once per request
   return total;
 }
 

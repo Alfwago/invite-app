@@ -52,4 +52,5 @@ test("cost estimate", () => {
   assert.equal(jerseyEstimate(f, prices, ["Black", "Gold"]), 110);
   assert.equal(jerseyEstimate(f, prices, ["Black"]), 97.5);
   assert.equal(jerseyEstimate(f, { ...prices, jersey: null }), null);
+  assert.equal(jerseyEstimate(EMPTY_JERSEY, { ...prices, shipping: "9.50" }), 94.5);
 });

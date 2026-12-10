@@ -1466,6 +1466,8 @@ export interface JerseyPrices {
   jersey: string | null;
   socks: string | null;
   shells: string | null;
+  /** Once per request (server 0.44.0). */
+  shipping?: string | null;
 }
 
 /** One request; the sheet's columns plus bookkeeping. */

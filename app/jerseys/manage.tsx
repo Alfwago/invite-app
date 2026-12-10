@@ -26,6 +26,7 @@ const TABS: { key: JerseyStatus; label: string }[] = [
   { key: "all", label: "All" },
 ];
 
+const PRICE_LABELS = { jersey: "Jersey", socks: "Socks (pair)", shells: "Shells", shipping: "Shipping (per request)" } as const;
 const OFFER_LABELS = { socks: "Socks", socks_black: "Black socks", socks_gold: "Gold socks", shells: "Shells" } as const;
 
 function errText(err: unknown): string {
@@ -44,7 +45,8 @@ export default function JerseyManageScreen() {
   const captain = useSetJerseyCaptain();
   const remove = useDeleteJersey();
   const offerMut = useSetJerseyOffer();
-  const [priceDraft, setPriceDraft] = useState<Record<"jersey" | "socks" | "shells", string> | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [priceDraft, setPriceDraft] = useState<Record<"jersey" | "socks" | "shells" | "shipping", string> | null>(null);
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [sharing, setSharing] = useState(false);
 
@@ -60,9 +62,10 @@ export default function JerseyManageScreen() {
     jersey: prices?.jersey ?? "",
     socks: prices?.socks ?? "",
     shells: prices?.shells ?? "",
+    shipping: prices?.shipping ?? "",
   };
   const priceChanged =
-    !!priceDraft && (["jersey", "socks", "shells"] as const).some((k) => priceDraft[k] !== (prices?.[k] ?? ""));
+    !!priceDraft && (["jersey", "socks", "shells", "shipping"] as const).some((k) => priceDraft[k] !== (prices?.[k] ?? ""));
 
   function savePrices() {
     offerMut.mutate(
@@ -155,7 +158,21 @@ export default function JerseyManageScreen() {
     >
       {offer ? (
         <Card>
-          <Text style={styles.offerTitle}>On the order form</Text>
+          <Tap
+            style={styles.settingsHead}
+            onPress={() => setSettingsOpen((o) => !o)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: settingsOpen }}
+            accessibilityLabel="Order form settings"
+          >
+            <View style={styles.flex}>
+              <Text style={styles.offerTitle}>Order form settings</Text>
+              {!settingsOpen ? <Text style={styles.muted}>Socks, shells, colours and prices</Text> : null}
+            </View>
+            <Ionicons name={settingsOpen ? "chevron-up" : "chevron-down"} size={20} color={colors.gold} />
+          </Tap>
+          {settingsOpen ? (
+            <>
           <Text style={styles.muted}>Jersey, number, name and shoulder patch are always on it. Turn the extras on when you're ordering them.</Text>
           {(["socks", "socks_black", "socks_gold", "shells"] as const).map((k) => (
             <View key={k} style={[styles.offerRow, (k === "socks_black" || k === "socks_gold") && styles.offerSub]}>
@@ -178,9 +195,9 @@ export default function JerseyManageScreen() {
               <Text style={styles.muted}>
                 For the cost estimate players see. Leave one blank if you don't know it yet. Socks are per pair.
               </Text>
-              {(["jersey", "socks", "shells"] as const).map((k) => (
+              {(["jersey", "socks", "shells", "shipping"] as const).map((k) => (
                 <View key={k} style={styles.offerRow}>
-                  <Text style={styles.offerLabel}>{k === "jersey" ? "Jersey" : k === "socks" ? "Socks (pair)" : "Shells"}</Text>
+                  <Text style={styles.offerLabel}>{PRICE_LABELS[k]}</Text>
                   <View style={styles.priceBox}>
                     <Text style={styles.offerLabel}>$</Text>
                     <TextInput
@@ -200,6 +217,8 @@ export default function JerseyManageScreen() {
                   <Button label={offerMut.isPending ? "Saving…" : "Save prices"} onPress={savePrices} disabled={offerMut.isPending} />
                 </View>
               ) : null}
+            </>
+          ) : null}
             </>
           ) : null}
         </Card>
@@ -272,9 +291,12 @@ export default function JerseyManageScreen() {
                         );
                       })}
                       <View style={styles.flex} />
-                      <Tap onPress={() => confirmDelete(r.id, r.name, r.number)} accessibilityRole="button" accessibilityLabel={`Delete ${r.name}'s order`}>
-                        <Text style={styles.delete}>Delete</Text>
-                      </Tap>
+                      {/* Only while Submitted (owner 2026-12-10). */}
+                      {r.can_edit ? (
+                        <Tap onPress={() => confirmDelete(r.id, r.name, r.number)} accessibilityRole="button" accessibilityLabel={`Delete ${r.name}'s order`}>
+                          <Text style={styles.delete}>Delete</Text>
+                        </Tap>
+                      ) : null}
                     </View>
                   </View>
                   {status === "all" ? (
@@ -323,6 +345,7 @@ const styles = StyleSheet.create({
   offerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: spacing.sm },
   offerLabel: { color: colors.text, fontSize: font.base },
   offerSub: { paddingLeft: spacing.lg },
+  settingsHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   pricesTitle: { marginTop: spacing.lg },
   priceBox: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   priceInput: {
