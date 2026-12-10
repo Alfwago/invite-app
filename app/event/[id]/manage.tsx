@@ -275,7 +275,12 @@ function LockerRoomCard({ health }: { health: LockerRoomHealth }) {
         <>
           <View style={styles.tiles}>
             {health.tiers.map((t) => (
-              <StatTile key={t.key || "unrated"} value={`${t.count}`} label={t.label} />
+              <StatTile
+                key={t.key || "unrated"}
+                value={`${t.count}`}
+                label={t.label}
+                color={t.count ? (LOCKER_ROOM_COLOR[t.key] ?? colors.textMuted) : undefined}
+              />
             ))}
           </View>
           {health.rated > 0 ? (
@@ -336,14 +341,17 @@ function StatTile({
   value,
   sub,
   label,
+  color,
 }: {
   value: string;
   sub?: string;
   label: string;
+  /** Value colour, e.g. a Locker Room count in its rating's colour. */
+  color?: string;
 }) {
   return (
     <View style={styles.tile}>
-      <Text style={styles.tileValue}>
+      <Text style={[styles.tileValue, color ? { color } : null]}>
         {value}
         {sub ? <Text style={styles.tileSub}> {sub}</Text> : null}
       </Text>

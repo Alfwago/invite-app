@@ -29,6 +29,7 @@ error (they need 0.43.0); everything else is app-side.
   Overview tab (server 0.44.0). Behind the Beta "locker_room"; Skate & Bolt
   is red; the Health card shows a green-amber-red scale with a mark at the
   score and what to expect.
+- Locker Room Health counts are in their rating's colour when not 0.
 - "Not Rated" now reads "Not rated"; Locker Room Health bar ends read Big night
   (green) and Quiet one (red).
 - Locker Room picker cleaned up (Amy + Art): even 2x2 grid with colour dots,
