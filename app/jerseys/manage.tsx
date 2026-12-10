@@ -26,6 +26,8 @@ const TABS: { key: JerseyStatus; label: string }[] = [
   { key: "all", label: "All" },
 ];
 
+const OFFER_LABELS = { socks: "Socks", socks_black: "Black socks", socks_gold: "Gold socks", shells: "Shells" } as const;
+
 function errText(err: unknown): string {
   return err instanceof ApiError ? err.detail : String((err as Error)?.message ?? err);
 }
@@ -134,18 +136,18 @@ export default function JerseyManageScreen() {
         <Card>
           <Text style={styles.offerTitle}>On the order form</Text>
           <Text style={styles.muted}>Jersey, number, name and shoulder patch are always on it. Turn the extras on when you're ordering them.</Text>
-          {(["socks", "shells"] as const).map((k) => (
-            <View key={k} style={styles.offerRow}>
-              <Text style={styles.offerLabel}>{k === "socks" ? "Socks" : "Shells"}</Text>
+          {(["socks", "socks_black", "socks_gold", "shells"] as const).map((k) => (
+            <View key={k} style={[styles.offerRow, (k === "socks_black" || k === "socks_gold") && styles.offerSub]}>
+              <Text style={styles.offerLabel}>{OFFER_LABELS[k]}</Text>
               <Switch
-                value={offer[k]}
+                value={!!offer[k]}
                 disabled={offerMut.isPending}
                 onValueChange={(v) =>
                   offerMut.mutate({ [k]: v }, { onError: (err) => Alert.alert("Couldn't save", errText(err)) })
                 }
                 trackColor={{ true: colors.gold, false: colors.border }}
                 thumbColor="#fff"
-                accessibilityLabel={`Offer ${k} on the order form`}
+                accessibilityLabel={`Offer ${OFFER_LABELS[k].toLowerCase()} on the order form`}
               />
             </View>
           ))}
@@ -226,8 +228,8 @@ export default function JerseyManageScreen() {
                   </View>
                   {status === "all" ? (
                     <Badge
-                      text={r.is_delivered ? "DELIVERED" : r.is_ordered ? "ORDERED" : "OPEN"}
-                      tone={r.is_ordered ? "good" : "neutral"}
+                      text={r.is_delivered ? "DELIVERED" : r.is_ordered ? "ORDERED" : "SUBMITTED"}
+                      tone={r.is_delivered ? "good" : r.is_ordered ? "caution" : "white"}
                     />
                   ) : null}
                 </Tap>
@@ -269,6 +271,7 @@ const styles = StyleSheet.create({
   offerTitle: { color: colors.text, fontSize: font.md, fontWeight: "700", marginBottom: spacing.xs },
   offerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: spacing.sm },
   offerLabel: { color: colors.text, fontSize: font.base },
+  offerSub: { paddingLeft: spacing.lg },
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { padding: spacing.md, gap: spacing.md },
   muted: { color: colors.textMuted, fontSize: font.xs },

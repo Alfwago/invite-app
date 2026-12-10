@@ -14,6 +14,7 @@ import type {
   BoardId,
   JerseyForm,
   JerseyManage,
+  JerseyOffer,
   JerseyStatus,
   ShameBoxEntry,
   BenderApproveInput,
@@ -1152,7 +1153,7 @@ export function useSetJerseysDelivered(status: JerseyStatus) {
 export function useSetJerseyOffer() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (change: { socks?: boolean; shells?: boolean }) => api.setJerseyOffer(change),
+    mutationFn: (change: Partial<JerseyOffer>) => api.setJerseyOffer(change),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.jerseys }),
   });
 }

@@ -6,6 +6,7 @@ import type { JerseyForm, JerseyRequest } from "./api/types.ts";
 export const EMPTY_JERSEY: JerseyForm = {
   name_on_back: "",
   name_blank: false,
+  socks_colors: [],
   number: "",
   jersey_size: "",
   socks_size: "",
@@ -18,6 +19,7 @@ export function formFrom(r: JerseyRequest): JerseyForm {
   return {
     name_on_back: r.name_on_back,
     name_blank: !r.name_on_back,
+    socks_colors: r.socks_color ? r.socks_color.split(" + ") : [],
     number: r.number,
     jersey_size: r.jersey_size,
     socks_size: r.socks_size,
@@ -27,11 +29,13 @@ export function formFrom(r: JerseyRequest): JerseyForm {
 }
 
 /** What's stopping the form from being sent, or null when it's ready. */
-export function jerseyProblem(f: JerseyForm, nameMax = 20): string | null {
+export function jerseyProblem(f: JerseyForm, nameMax = 20, sockColors: string[] = []): string | null {
   if (f.shoulder_patch == null) return "Pick a shoulder patch.";
   if (!/^\d{1,2}$/.test(f.number.trim())) return "Enter a number from 0 to 99.";
   if (!f.jersey_size) return "Pick a jersey size.";
   if (!f.name_blank && !f.name_on_back.trim()) return "Type the name for the back, or turn on Leave blank.";
+  if (f.socks_size && sockColors.length > 1 && !f.socks_colors.some((c) => sockColors.includes(c)))
+    return `Pick a sock colour: ${sockColors.join(", ")} or both.`;
   if (f.name_on_back.trim().length > nameMax) return `The name on the back can be ${nameMax} characters at most.`;
   return null;
 }
@@ -43,9 +47,11 @@ export function jerseyTitle(r: Pick<JerseyRequest, "number" | "name_on_back" | "
 }
 
 /** "Socks Senior · Shells L · Patch: Wednesday Wrecking Crew" (empty parts left out). */
-export function jerseyExtras(r: Pick<JerseyRequest, "socks_size" | "shells_size" | "shoulder_patch">): string {
+export function jerseyExtras(
+  r: Pick<JerseyRequest, "socks_size" | "shells_size" | "shoulder_patch"> & { socks_color?: string },
+): string {
   return [
-    r.socks_size ? `Socks ${r.socks_size}` : "",
+    r.socks_size ? `Socks ${r.socks_size}${r.socks_color ? ` ${r.socks_color}` : ""}` : "",
     r.shells_size ? `Shells ${r.shells_size}` : "",
     r.shoulder_patch ? `Patch: ${r.shoulder_patch}` : "",
   ]

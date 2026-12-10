@@ -16,7 +16,8 @@ error (they need 0.43.0); everything else is app-side.
   required; Socks / Shells only show when the Equipment Manager offers them
   (switches at the top of Jersey Order). Jersey Order gets a Delivered tab
   and "Mark ticked as delivered"; the managers' button says Equipment
-  Manager, under Submit Jersey Request.
+  Manager, under Submit Jersey Request. Black/Gold sock colours (one or
+  both); status colours Submitted white, Ordered amber, Delivered green.
 
 - **Android push works:** the Android build had no Firebase config
   (`google-services.json`), so Android phones never got a push token and

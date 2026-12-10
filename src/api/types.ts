@@ -1455,6 +1455,8 @@ export interface JerseyOptions {
   /** Whether the form offers socks / shells (server 0.44.0+; missing = show). */
   offer_socks?: boolean;
   offer_shells?: boolean;
+  /** Sock colours players can pick, e.g. ["Black"] or ["Black", "Gold"] (0.44.0+). */
+  sock_colors?: string[];
 }
 
 /** One request; the sheet's columns plus bookkeeping. */
@@ -1467,6 +1469,8 @@ export interface JerseyRequest {
   /** Assigned by the Equipment Manager. */
   captain_letter: string;
   socks_size: string;
+  /** "Black", "Gold" or "Black + Gold" (server 0.44.0+). */
+  socks_color?: string;
   shells_size: string;
   shoulder_patch: string;
   shoulder_patch_id: number | null;
@@ -1485,6 +1489,8 @@ export interface JerseyForm {
   /** "Leave blank": no name on the back. Off = the name is required
    *  (server 0.44.0 checks it when this is sent). */
   name_blank: boolean;
+  /** Sock colours picked (server 0.44.0); ignored when there are no socks. */
+  socks_colors: string[];
   number: string;
   jersey_size: string;
   socks_size: string;
@@ -1504,6 +1510,8 @@ export type JerseyStatus = "open" | "ordered" | "delivered" | "all";
 export interface JerseyOffer {
   socks: boolean;
   shells: boolean;
+  socks_black?: boolean;
+  socks_gold?: boolean;
 }
 
 export interface JerseyManage {

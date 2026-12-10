@@ -28,7 +28,8 @@ export default function JerseysScreen() {
   if (q.isLoading) return <Loading />;
   if (q.isError || !q.data) return <ErrorState message="Couldn't load jersey orders." onRetry={() => q.refetch()} />;
   const { options: o, requests, can_manage, player_name } = q.data;
-  const problem = jerseyProblem(form, o.name_max);
+  const colors_ = o.sock_colors ?? [];
+  const problem = jerseyProblem(form, o.name_max, colors_);
   const saving = create.isPending || update.isPending;
   const set = <K extends keyof JerseyForm>(k: K, v: JerseyForm[K]) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -40,9 +41,14 @@ export default function JerseysScreen() {
   function submit() {
     if (problem) return;
     const onError = (err: unknown) => Alert.alert("Couldn't save", errText(err));
+    // One colour on offer: it's that one. No socks: no colour.
+    const body: JerseyForm = {
+      ...form,
+      socks_colors: !form.socks_size ? [] : colors_.length === 1 ? colors_ : form.socks_colors.filter((c) => colors_.includes(c)),
+    };
     if (editingId) {
       update.mutate(
-        { id: editingId, form },
+        { id: editingId, form: body },
         {
           onSuccess: () => {
             reset();
@@ -53,7 +59,7 @@ export default function JerseysScreen() {
       );
       return;
     }
-    create.mutate(form, {
+    create.mutate(body, {
       // A new order closes the form (owner 2026-12-08).
       onSuccess: () => {
         if (router.canGoBack()) router.back();
@@ -154,6 +160,31 @@ export default function JerseysScreen() {
           <>
             <Text style={styles.label}>Socks size</Text>
             {chips("socks_size", o.sock_sizes, "No socks")}
+            {form.socks_size && colors_.length > 1 ? (
+              <>
+                <Text style={styles.label}>Sock colour (one or both)</Text>
+                <View style={styles.chips}>
+                  {colors_.map((c) => {
+                    const on = form.socks_colors.includes(c);
+                    return (
+                      <Tap
+                        key={c}
+                        style={[styles.chip, on && styles.chipOn]}
+                        onPress={() =>
+                          set("socks_colors", on ? form.socks_colors.filter((x) => x !== c) : [...form.socks_colors, c])
+                        }
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: on }}
+                      >
+                        <Text style={[styles.chipText, on && styles.chipTextOn]}>{c}</Text>
+                      </Tap>
+                    );
+                  })}
+                </View>
+              </>
+            ) : form.socks_size && colors_.length === 1 ? (
+              <Text style={styles.muted}>Socks come in {colors_[0]}.</Text>
+            ) : null}
           </>
         ) : null}
 
@@ -195,8 +226,8 @@ export default function JerseysScreen() {
               {jerseyExtras(r) ? <Text style={styles.muted}>{jerseyExtras(r)}</Text> : null}
               <View style={styles.badge}>
                 <Badge
-                  text={r.is_delivered ? "DELIVERED" : r.is_ordered ? "ORDERED" : "WAITING"}
-                  tone={r.is_ordered ? "good" : "neutral"}
+                  text={r.is_delivered ? "DELIVERED" : r.is_ordered ? "ORDERED" : "SUBMITTED"}
+                  tone={r.is_delivered ? "good" : r.is_ordered ? "caution" : "white"}
                 />
               </View>
             </View>

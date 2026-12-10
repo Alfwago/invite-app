@@ -33,3 +33,14 @@ test("request summaries", () => {
 test("export file name", () => {
   assert.equal(exportFilename(new Date(2026, 11, 8)), "OBH-Jersey-Order-2026-12-08.xlsx");
 });
+
+test("sock colour is needed only when two are on offer", () => {
+  const f = { ...EMPTY_JERSEY, shoulder_patch: 1, number: "7", jersey_size: "L", name_blank: true, socks_size: "XL" };
+  assert.equal(jerseyProblem(f, 20, ["Black"]), null);
+  assert.equal(jerseyProblem(f, 20, ["Black", "Gold"]), "Pick a sock colour: Black, Gold or both.");
+  assert.equal(jerseyProblem({ ...f, socks_colors: ["Gold"] }, 20, ["Black", "Gold"]), null);
+  assert.equal(
+    jerseyExtras({ socks_size: "XL", socks_color: "Black + Gold", shells_size: "", shoulder_patch: "" }),
+    "Socks XL Black + Gold",
+  );
+});

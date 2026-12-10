@@ -82,7 +82,7 @@ export function Button({
 // text. One rule for tone — good / caution / bad — plus gold for "locked"
 // and a solid "goalie" chip.
 
-export type BadgeTone = "neutral" | "gold" | "good" | "caution" | "bad" | "goalie" | "info" | "unsent";
+export type BadgeTone = "neutral" | "gold" | "good" | "caution" | "bad" | "goalie" | "info" | "unsent" | "white";
 
 const TONES: Record<BadgeTone, { bg: string; border: string; fg: string }> = {
   neutral: { bg: "#0c0c0c", border: colors.border, fg: "#cfcfcf" },
@@ -94,6 +94,8 @@ const TONES: Record<BadgeTone, { bg: string; border: string; fg: string }> = {
   // Invite list (1.8.0, matching the website's 0.39.0 badges): Maybe, Not sent.
   info: { bg: colors.blueDim, border: colors.blue, fg: colors.blue },
   unsent: { bg: "transparent", border: colors.amber, fg: colors.amber },
+  // Jersey "Submitted" (owner 2026-12-10).
+  white: { bg: "#0c0c0c", border: "#ffffff", fg: "#ffffff" },
 };
 
 export function Badge({ text, tone = "neutral" }: { text: string; tone?: BadgeTone }) {
