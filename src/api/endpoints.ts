@@ -1042,6 +1042,15 @@ export function setJerseyCaptain(id: number, letter: string): Promise<JerseyRequ
   return apiFetch(`/api/jerseys/manage/${id}/captain/`, { method: "POST", body: { letter } });
 }
 
+/** Ordered jerseys handed out move to Delivered; false moves them back (server 0.44.0). */
+export function setJerseysDelivered(
+  ids: number[],
+  delivered: boolean,
+  status: JerseyStatus,
+): Promise<JerseyManage & { updated: number }> {
+  return apiFetch(`/api/jerseys/manage/delivered/?status=${status}`, { method: "POST", body: { ids, delivered } });
+}
+
 /** Turn Socks / Shells on or off on the order form (server 0.44.0). */
 export function setJerseyOffer(change: Partial<JerseyOffer>): Promise<{ offer: JerseyOffer }> {
   return apiFetch("/api/jerseys/manage/offer/", { method: "POST", body: change });

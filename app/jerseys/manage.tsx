@@ -12,6 +12,7 @@ import {
   useJerseyManage,
   useSetJerseyCaptain,
   useSetJerseyOffer,
+  useSetJerseysDelivered,
   useSetJerseysOrdered,
 } from "@/src/hooks/queries";
 import { shareJerseySheet } from "@/src/jerseyExport";
@@ -21,6 +22,7 @@ import { colors, font, radius, spacing } from "@/src/theme";
 const TABS: { key: JerseyStatus; label: string }[] = [
   { key: "open", label: "Open" },
   { key: "ordered", label: "Ordered" },
+  { key: "delivered", label: "Delivered" },
   { key: "all", label: "All" },
 ];
 
@@ -36,6 +38,7 @@ export default function JerseyManageScreen() {
   const [status, setStatus] = useState<JerseyStatus>("open");
   const q = useJerseyManage(status, allowed);
   const mark = useSetJerseysOrdered(status);
+  const deliver = useSetJerseysDelivered(status);
   const captain = useSetJerseyCaptain();
   const remove = useDeleteJersey();
   const offerMut = useSetJerseyOffer();
@@ -104,6 +107,23 @@ export default function JerseyManageScreen() {
     );
   }
 
+  function setDelivered(delivered: boolean) {
+    const n = ids.length;
+    const what = `${n} jersey${n === 1 ? "" : "s"}`;
+    Alert.alert(
+      delivered ? `Mark ${what} delivered?` : `Move ${what} back to ordered?`,
+      delivered ? "They move to the Delivered tab." : undefined,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: delivered ? "Mark delivered" : "Move back",
+          onPress: () =>
+            deliver.mutate({ ids, delivered }, { onError: (err) => Alert.alert("Couldn't update", errText(err)) }),
+        },
+      ],
+    );
+  }
+
   return (
     <ScrollView
       style={styles.screen}
@@ -135,7 +155,8 @@ export default function JerseyManageScreen() {
       <View style={styles.chips}>
         {TABS.map((t) => {
           const on = status === t.key;
-          const n = t.key === "open" ? counts.open : t.key === "ordered" ? counts.ordered : null;
+          const n =
+            t.key === "open" ? counts.open : t.key === "ordered" ? counts.ordered : t.key === "delivered" ? (counts.delivered ?? 0) : null;
           return (
             <Tap key={t.key} style={[styles.chip, on && styles.chipOn]} onPress={() => setStatus(t.key)}>
               <Text style={[styles.chipText, on && styles.chipTextOn]}>{n == null ? t.label : `${t.label} (${n})`}</Text>
@@ -147,7 +168,13 @@ export default function JerseyManageScreen() {
       {rows.length === 0 ? (
         <Card>
           <Text style={styles.muted}>
-            {status === "open" ? "No open orders." : status === "ordered" ? "Nothing marked ordered yet." : "No jersey orders yet."}
+            {status === "open"
+              ? "No open orders."
+              : status === "ordered"
+                ? "Nothing waiting for delivery."
+                : status === "delivered"
+                  ? "Nothing delivered yet."
+                  : "No jersey orders yet."}
           </Text>
         </Card>
       ) : (
@@ -197,20 +224,41 @@ export default function JerseyManageScreen() {
                       </Tap>
                     </View>
                   </View>
-                  {status === "all" ? <Badge text={r.is_ordered ? "ORDERED" : "OPEN"} tone={r.is_ordered ? "good" : "neutral"} /> : null}
+                  {status === "all" ? (
+                    <Badge
+                      text={r.is_delivered ? "DELIVERED" : r.is_ordered ? "ORDERED" : "OPEN"}
+                      tone={r.is_ordered ? "good" : "neutral"}
+                    />
+                  ) : null}
                 </Tap>
               );
             })}
           </Card>
           <View style={styles.actions}>
-            {status !== "ordered" ? (
+            {status === "open" || status === "all" ? (
               <Button label={`Mark ticked as ordered (${ids.length})`} variant="secondary" onPress={() => setOrdered(true)} disabled={!ids.length || mark.isPending} />
+            ) : null}
+            {status === "ordered" || status === "all" ? (
+              <Button
+                label={`Mark ticked as delivered (${ids.length})`}
+                variant="secondary"
+                onPress={() => setDelivered(true)}
+                disabled={!ids.length || deliver.isPending}
+              />
+            ) : null}
+            {status === "delivered" ? (
+              <Button
+                label={`Move ticked back to ordered (${ids.length})`}
+                variant="secondary"
+                onPress={() => setDelivered(false)}
+                disabled={!ids.length || deliver.isPending}
+              />
             ) : null}
             {status !== "open" ? (
               <Button label={`Move ticked back to open (${ids.length})`} variant="secondary" onPress={() => setOrdered(false)} disabled={!ids.length || mark.isPending} />
             ) : null}
           </View>
-          <Text style={styles.muted}>Tap C or A to give a player a captain letter. Download the sheet and send it to the vendor, then mark those requests ordered so the next sheet only has new ones.</Text>
+          <Text style={styles.muted}>Tap C or A to give a player a captain letter. Download the sheet and send it to the vendor, then mark those requests ordered so the next sheet only has new ones. When a jersey is handed out, mark it delivered to move it off the Ordered list.</Text>
         </>
       )}
     </ScrollView>

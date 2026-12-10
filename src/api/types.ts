@@ -1474,6 +1474,9 @@ export interface JerseyRequest {
   created_at: string;
   ordered_at: string | null;
   is_ordered: boolean;
+  /** Handed to the player (server 0.44.0+); archived off Ordered. */
+  delivered_at?: string | null;
+  is_delivered?: boolean;
   can_edit: boolean;
 }
 
@@ -1496,7 +1499,7 @@ export interface MyJerseys {
   player_name: string;
 }
 
-export type JerseyStatus = "open" | "ordered" | "all";
+export type JerseyStatus = "open" | "ordered" | "delivered" | "all";
 
 export interface JerseyOffer {
   socks: boolean;
@@ -1508,7 +1511,7 @@ export interface JerseyManage {
   /** Which extras the order form offers (server 0.44.0+). */
   offer?: JerseyOffer;
   requests: JerseyRequest[];
-  counts: { open: number; ordered: number };
+  counts: { open: number; ordered: number; delivered?: number };
 }
 
 // ---- Bender Reports, Bender of the Week, Career Benders (server 0.43.0) ----

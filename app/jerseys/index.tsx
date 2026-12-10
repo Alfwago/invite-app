@@ -180,7 +180,7 @@ export default function JerseysScreen() {
         {/* Equipment Manager and other managers only. */}
         {can_manage ? (
           <View style={styles.manage}>
-            <Button label="Jersey Form Settings" variant="secondary" onPress={() => router.push("/jerseys/manage" as never)} />
+            <Button label="Equipment Manager" variant="secondary" onPress={() => router.push("/jerseys/manage" as never)} />
           </View>
         ) : null}
       </Card>
@@ -194,7 +194,10 @@ export default function JerseysScreen() {
               <Text style={styles.rowTitle}>{jerseyTitle(r)}</Text>
               {jerseyExtras(r) ? <Text style={styles.muted}>{jerseyExtras(r)}</Text> : null}
               <View style={styles.badge}>
-                <Badge text={r.is_ordered ? "ORDERED" : "WAITING"} tone={r.is_ordered ? "good" : "neutral"} />
+                <Badge
+                  text={r.is_delivered ? "DELIVERED" : r.is_ordered ? "ORDERED" : "WAITING"}
+                  tone={r.is_ordered ? "good" : "neutral"}
+                />
               </View>
             </View>
             {r.can_edit ? (

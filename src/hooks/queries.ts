@@ -1136,6 +1136,18 @@ export function useSetJerseyCaptain() {
   });
 }
 
+export function useSetJerseysDelivered(status: JerseyStatus) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ ids, delivered }: { ids: number[]; delivered: boolean }) =>
+      api.setJerseysDelivered(ids, delivered, status),
+    onSuccess: (data) => {
+      qc.setQueryData(keys.jerseyManage(status), data);
+      qc.invalidateQueries({ queryKey: keys.jerseys });
+    },
+  });
+}
+
 /** Socks / Shells on the order form (server 0.44.0). Refreshes the form too. */
 export function useSetJerseyOffer() {
   const qc = useQueryClient();
