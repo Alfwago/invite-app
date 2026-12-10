@@ -297,24 +297,37 @@ function LockerRoomCard({ health }: { health: LockerRoomHealth }) {
   );
 }
 
-// Green -> amber -> red blend, each colour at the middle of its share
-// (owner 2026-12-10). The server sends the stops; older 0.44 TEST builds
-// without them fall back to the counts.
+// Fixed green (left) -> amber -> red (right) scale with a mark at the
+// Health score (owner 2026-12-10): (Last One Out + One and Done / 2) / rated.
 function LockerRoomBar({ health }: { health: LockerRoomHealth }) {
-  const stops = health.gradient ?? [];
-  const label = `${health.counts.last_out} Last One Out, ${health.counts.one_done} One and Done, ${health.counts.bolt} Skate and Bolt`;
+  const at = Math.max(0, Math.min(100, health.marker ?? 50));
   return (
-    <View style={styles.lockerBar} accessibilityRole="image" accessibilityLabel={label}>
-      <Svg width="100%" height="100%">
-        <Defs>
-          <SvgLinearGradient id="lr" x1="0" y1="0" x2="1" y2="0">
-            {(stops.length === 1 ? [{ key: stops[0].key, at: 0 }] : stops).map((s) => (
-              <Stop key={s.key} offset={`${s.at / 100}`} stopColor={LOCKER_ROOM_COLOR[s.key]} />
-            ))}
-          </SvgLinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" rx="6" fill="url(#lr)" />
-      </Svg>
+    <View accessibilityRole="image" accessibilityLabel={`Locker Room Health: ${health.assessment?.title ?? ""}`}>
+      <View style={styles.lockerScale}>
+        <View style={styles.lockerBar}>
+          <Svg width="100%" height="100%">
+            <Defs>
+              <SvgLinearGradient id="lr" x1="0" y1="0" x2="1" y2="0">
+                <Stop offset="0" stopColor={LOCKER_ROOM_COLOR.last_out} />
+                <Stop offset="0.5" stopColor={LOCKER_ROOM_COLOR.one_done} />
+                <Stop offset="1" stopColor={LOCKER_ROOM_COLOR.bolt} />
+              </SvgLinearGradient>
+            </Defs>
+            <Rect x="0" y="0" width="100%" height="100%" fill="url(#lr)" />
+          </Svg>
+        </View>
+        <View style={[styles.lockerMark, { left: `${at}%` }]} />
+      </View>
+      <View style={styles.lockerEnds}>
+        <Text style={styles.lockerEnd}>Stays late</Text>
+        <Text style={styles.lockerEnd}>Heads out</Text>
+      </View>
+      {health.assessment ? (
+        <Text style={styles.lockerVerdict}>
+          <Text style={styles.lockerVerdictTitle}>{health.assessment.title}. </Text>
+          {health.assessment.text}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -2963,7 +2976,23 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
 
   tiles: { flexDirection: "row", gap: spacing.sm },
+  lockerScale: { marginTop: spacing.md, justifyContent: "center" },
   lockerBar: { height: 12, borderRadius: 6, overflow: "hidden" },
+  lockerMark: {
+    position: "absolute",
+    top: -5,
+    width: 6,
+    height: 22,
+    marginLeft: -3,
+    borderRadius: 3,
+    backgroundColor: colors.text,
+    borderWidth: 1.5,
+    borderColor: colors.bg,
+  },
+  lockerEnds: { flexDirection: "row", justifyContent: "space-between", marginTop: spacing.xs },
+  lockerEnd: { color: colors.textMuted, fontSize: font.xs },
+  lockerVerdict: { color: colors.text, fontSize: font.sm, marginTop: spacing.sm },
+  lockerVerdictTitle: { fontWeight: "800" },
   tile: {
     flex: 1,
     backgroundColor: colors.cardRaised,

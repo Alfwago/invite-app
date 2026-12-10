@@ -1651,7 +1651,11 @@ export interface LockerRoomHealth {
   rated: number;
   unrated: number;
   counts: { last_out: number; one_done: number; bolt: number };
-  /** Bar colour stops: each rating at the middle of its share, in % (server 0.44.0). */
-  gradient?: { key: string; at: number }[];
+  /** (Last One Out + One and Done / 2) / rated, 0-1; null = nobody rated. */
+  score?: number | null;
+  /** Where the mark sits on the green -> red scale, % from the left. */
+  marker?: number | null;
+  /** What to expect, e.g. {title: "Good hang", text: "..."}; null = nobody rated. */
+  assessment?: { title: string; text: string } | null;
   tiers: { key: string; label: string; count: number }[];
 }
