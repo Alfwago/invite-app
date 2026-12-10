@@ -562,6 +562,8 @@ export interface EventManage {
   batch_invitee_ids: number[];
   invitees: InviteeEntry[];
   penalty_box: PenaltyBoxEntry[];
+  /** Locker Room Health for the players going (server 0.44.0+; missing → hidden). */
+  locker_room?: LockerRoomHealth;
   /** Show "Borrow a Goalie or Skater" (server 0.33+; missing → hide it). */
   can_borrow?: boolean;
   /** Director-reserved spots (server 0.38.0+; missing → no Reserve mode). */
@@ -965,6 +967,8 @@ export interface SkillRatings {
   /** Effort 0-5, 0 = not rated. Its own value, not part of the PPV (server
    *  0.42.0+, Beta "effort"; missing before). */
   effort?: number;
+  /** Locker Room (server 0.44.0+): "last_out" / "one_done" / "bolt", "" = Unrated. */
+  locker_room?: string;
   ppv: number;
   /** false = Not Rated (no rating for this night, or a 0.00 PPV). */
   rated: boolean;
@@ -1057,6 +1061,8 @@ export interface RatingPatch {
   goalie?: number;
   /** Server 0.42.0+ (Beta "effort"). */
   effort?: number;
+  /** Server 0.44.0+: "last_out" / "one_done" / "bolt", "" = Unrated. */
+  locker_room?: string;
 }
 
 // ---- Team Generator (director) --------------------------------------
@@ -1636,4 +1642,14 @@ export interface BenderApproveInput {
   infraction_date?: string;
   reason?: string;
   days?: number;
+}
+
+/** Locker Room Health (server 0.44.0+): Locker Room ratings of the players
+ *  going, tiers in picker order with Unrated last. */
+export interface LockerRoomHealth {
+  going: number;
+  rated: number;
+  unrated: number;
+  counts: { last_out: number; one_done: number; bolt: number };
+  tiers: { key: string; label: string; count: number }[];
 }

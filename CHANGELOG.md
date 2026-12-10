@@ -24,6 +24,9 @@ error (they need 0.43.0); everything else is app-side.
   estimate); the form is its own screen and returns there (Amy's review).
   Shipping price; collapsible Order form settings; Delete only while
   Submitted.
+- Locker Room rating on a player's profile, under Effort: Last One Out / One
+  and Done / Skate & Bolt / Unrated. Locker Room Health card on the event
+  Overview tab (server 0.44.0).
 
 - **Android push works:** the Android build had no Firebase config
   (`google-services.json`), so Android phones never got a push token and

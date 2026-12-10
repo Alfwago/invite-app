@@ -22,6 +22,7 @@ import { formatScore, obhGrade } from "@/src/ratings";
 import { useAuth } from "@/src/auth/AuthContext";
 import { EFFORT, hasBeta, isBetaTagged } from "@/src/beta";
 import { colors, font, radius, spacing } from "@/src/theme";
+import { LOCKER_ROOM, lockerRoomOption } from "@/src/lockerRoom";
 
 type RatingKey = "hockey_sense" | "skating" | "defense" | "offense" | "goalie" | "effort";
 // Effort (1.8.3, Beta "effort"): its own value, not part of the PPV — shown
@@ -71,6 +72,8 @@ export default function PlayerDetailScreen() {
     effort: "0",
   });
   const [editing, setEditing] = useState(false);
+  // Locker Room (server 0.44.0): "" = Unrated.
+  const [locker, setLocker] = useState("");
 
   useEffect(() => {
     if (baseRatings) {
@@ -83,6 +86,7 @@ export default function PlayerDetailScreen() {
         effort: baseRatings.effort ?? 0,
       };
       setDraft(next);
+      setLocker(baseRatings.locker_room ?? "");
       setTexts({
         hockey_sense: next.hockey_sense.toFixed(2),
         skating: next.skating.toFixed(2),
@@ -107,7 +111,10 @@ export default function PlayerDetailScreen() {
 
   const m = player.metrics;
   const canEdit = !!selectedNight?.can_edit;
-  const dirty = KEYS.some(({ key }) => draft[key] !== (baseRatings?.[key] ?? 0));
+  const dirty =
+    KEYS.some(({ key }) => draft[key] !== (baseRatings?.[key] ?? 0)) || locker !== (baseRatings?.locker_room ?? "");
+  // An older server sends no locker_room: hide the row.
+  const showLocker = baseRatings?.locker_room !== undefined;
   const ppv = round2(0.4 * draft.hockey_sense + 0.25 * draft.skating + 0.2 * draft.defense + 0.15 * draft.offense);
 
   function setRating(key: RatingKey, value: number, max: number) {
@@ -132,7 +139,12 @@ export default function PlayerDetailScreen() {
     if (!selectedNight) return;
     try {
       const { effort, ...skills } = draft;
-      await save.mutateAsync({ night_id: selectedNight.id, ...skills, ...(showEffort ? { effort } : {}) });
+      await save.mutateAsync({
+        night_id: selectedNight.id,
+        ...skills,
+        ...(showEffort ? { effort } : {}),
+        ...(showLocker ? { locker_room: locker } : {}),
+      });
       setEditing(false);
       Alert.alert("Ratings saved", `${selectedNight.name} ratings updated.`);
     } catch (e) {
@@ -254,6 +266,36 @@ export default function PlayerDetailScreen() {
             ),
           )}
 
+          {showLocker && selectedNight ? (
+            <View style={styles.lockerRow}>
+              <Text style={styles.ratingLabel}>
+                Locker Room<Text style={styles.effortNote}>  not in PPV</Text>
+              </Text>
+              {editing ? (
+                <>
+                  <View style={styles.lockerChips}>
+                    {LOCKER_ROOM.map((o) => (
+                      <Tap
+                        key={o.key || "unrated"}
+                        onPress={() => setLocker(o.key)}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected: locker === o.key }}
+                        style={[styles.lockerChip, !o.key && styles.lockerChipUnrated, locker === o.key && lockerOn(o.key)]}
+                      >
+                        <Text style={[styles.lockerChipText, locker === o.key && lockerTextOn(o.key)]}>{o.label}</Text>
+                      </Tap>
+                    ))}
+                  </View>
+                  <Text style={styles.lockerDesc}>{lockerRoomOption(locker).desc}</Text>
+                </>
+              ) : (
+                <View style={styles.lockerChips}>
+                  <Badge text={lockerRoomOption(locker).label.toUpperCase()} tone={lockerRoomOption(locker).tone} />
+                </View>
+              )}
+            </View>
+          ) : null}
+
           {nightId !== null && canEdit ? (
             editing ? (
               <View style={styles.actionRow}>
@@ -277,6 +319,7 @@ export default function PlayerDetailScreen() {
                         goalie: baseRatings.goalie,
                         effort: baseRatings.effort ?? 0,
                       });
+                      setLocker(baseRatings.locker_room ?? "");
                     }
                   }}
                 />
@@ -357,6 +400,17 @@ function NightChip({
       </Text>
     </Tap>
   );
+}
+
+function lockerOn(key: string) {
+  if (key === "last_out") return { borderColor: colors.green, backgroundColor: colors.greenDim };
+  if (key === "one_done") return { borderColor: colors.amber, backgroundColor: colors.amberDim };
+  return { borderColor: colors.textMuted };
+}
+function lockerTextOn(key: string) {
+  if (key === "last_out") return { color: colors.green };
+  if (key === "one_done") return { color: colors.amber };
+  return { color: colors.text };
 }
 
 function round2(n: number) {
@@ -455,6 +509,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cardRaised,
   },
   nightChipOn: { backgroundColor: colors.gold, borderColor: colors.gold },
+  lockerRow: { marginTop: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.xs },
+  lockerChips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.xs },
+  lockerChip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: spacing.md },
+  lockerChipUnrated: { borderStyle: "dashed" },
+  lockerChipText: { color: colors.textMuted, fontSize: font.sm, fontWeight: "700" },
+  lockerDesc: { color: colors.textMuted, fontSize: font.xs },
   nightChipText: { color: colors.textMuted, fontSize: font.xs, fontWeight: "700" },
   nightChipTextOn: { color: colors.goldText },
   ppvLine: { color: colors.textMuted, fontSize: font.sm, textAlign: "center" },

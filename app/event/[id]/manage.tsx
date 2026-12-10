@@ -25,8 +25,7 @@ import type {
   RosterAction,
   RosterEntry,
   RosterGuest,
-  WaitlistEntry,
-} from "@/src/api/types";
+  WaitlistEntry, LockerRoomHealth } from "@/src/api/types";
 import { ClockField, DateField, DateTimeField, NumberField } from "@/src/components/pickers";
 import { KeyboardAwareScrollView, useFocusScroll } from "@/src/components/KeyboardAwareScrollView";
 import { BorrowPicker } from "@/src/components/BorrowCard";
@@ -191,6 +190,8 @@ function OverviewPanel({ event, manage }: { event: EventDetail; manage: EventMan
         ) : null}
       </Card>
 
+      {manage.locker_room ? <LockerRoomCard health={manage.locker_room} /> : null}
+
       <Card>
         <Text style={styles.heading}>Capacity</Text>
         <View style={styles.tiles}>
@@ -256,6 +257,42 @@ function OverviewPanel({ event, manage }: { event: EventDetail; manage: EventMan
         ) : null}
       </Card>
     </>
+  );
+}
+
+// Locker Room Health (server 0.44.0, owner 2026-12-10): Locker Room ratings
+// of the players going. Layout per Art, copy per Amy.
+function LockerRoomCard({ health }: { health: LockerRoomHealth }) {
+  const lastOut = health.counts.last_out;
+  return (
+    <Card>
+      <Text style={styles.heading}>Locker Room Health</Text>
+      {health.going === 0 ? (
+        <Text style={styles.meta}>No one's going yet.</Text>
+      ) : (
+        <>
+          <View style={styles.tiles}>
+            {health.tiers.map((t) => (
+              <StatTile key={t.key || "unrated"} value={`${t.count}`} label={t.label} />
+            ))}
+          </View>
+          {health.rated > 0 ? (
+            <>
+              <FillBar pct={(lastOut / health.rated) * 100} tone="good" />
+              <Text style={styles.meta}>
+                {lastOut} of {health.rated} rated {health.rated === 1 ? "player" : "players"} going{" "}
+                {lastOut === 1 ? "is a" : "are"} Last One Out
+                {health.unrated ? ` · ${health.unrated} unrated` : ""}.
+              </Text>
+            </>
+          ) : (
+            <Text style={styles.meta}>
+              None of the {health.going} going are rated yet. Set Locker Room on their player profiles.
+            </Text>
+          )}
+        </>
+      )}
+    </Card>
   );
 }
 
