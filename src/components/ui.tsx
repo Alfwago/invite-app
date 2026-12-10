@@ -82,7 +82,7 @@ export function Button({
 // text. One rule for tone — good / caution / bad — plus gold for "locked"
 // and a solid "goalie" chip.
 
-export type BadgeTone = "neutral" | "gold" | "good" | "caution" | "bad" | "goalie" | "info" | "unsent" | "white";
+export type BadgeTone = "neutral" | "gold" | "good" | "caution" | "bad" | "goalie" | "info" | "unsent" | "white" | "unrated";
 
 const TONES: Record<BadgeTone, { bg: string; border: string; fg: string }> = {
   neutral: { bg: "#0c0c0c", border: colors.border, fg: "#cfcfcf" },
@@ -96,6 +96,8 @@ const TONES: Record<BadgeTone, { bg: string; border: string; fg: string }> = {
   unsent: { bg: "transparent", border: colors.amber, fg: colors.amber },
   // Jersey "Submitted" (owner 2026-12-10).
   white: { bg: "#0c0c0c", border: "#ffffff", fg: "#ffffff" },
+  // Locker Room "Unrated" (server 0.44.0): muted, dashed.
+  unrated: { bg: "transparent", border: colors.textMuted, fg: colors.textMuted },
 };
 
 export function Badge({ text, tone = "neutral" }: { text: string; tone?: BadgeTone }) {
@@ -105,7 +107,7 @@ export function Badge({ text, tone = "neutral" }: { text: string; tone?: BadgeTo
       style={[
         styles.badge,
         { backgroundColor: t.bg, borderColor: t.border },
-        tone === "unsent" && { borderStyle: "dashed" },
+        (tone === "unsent" || tone === "unrated") && { borderStyle: "dashed" },
       ]}
     >
       <Text style={[styles.badgeText, { color: t.fg }]}>{text}</Text>

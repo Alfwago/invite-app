@@ -2952,6 +2952,7 @@ const styles = StyleSheet.create({
   tileValue: { fontSize: font.lg, fontWeight: "800", color: colors.text },
   tileSub: { fontSize: font.sm, fontWeight: "600", color: colors.textMuted },
   tileLabel: {
+    textAlign: "center",
     marginTop: spacing.xs,
     fontSize: 10,
     fontWeight: "700",

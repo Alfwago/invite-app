@@ -8,7 +8,7 @@ export const LOCKER_ROOM: { key: LockerRoomKey; label: string; desc: string; ton
   { key: "last_out", label: "Last One Out", desc: "Stays late, good company, often brings the beer.", tone: "good" },
   { key: "one_done", label: "One and Done", desc: "Stays now and then; usually heads out before the rest.", tone: "caution" },
   { key: "bolt", label: "Skate & Bolt", desc: "Leaves right after the skate.", tone: "neutral" },
-  { key: "", label: "Unrated", desc: "Too new to say yet.", tone: "unsent" },
+  { key: "", label: "Unrated", desc: "Too new to say yet.", tone: "unrated" },
 ];
 
 export function lockerRoomOption(key: string | null | undefined) {
