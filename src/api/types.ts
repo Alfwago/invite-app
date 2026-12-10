@@ -1651,7 +1651,7 @@ export interface LockerRoomHealth {
   rated: number;
   unrated: number;
   counts: { last_out: number; one_done: number; bolt: number };
-  /** (Last One Out + One and Done x 0.75) / rated, 0-1; null = nobody rated. */
+  /** (Last One Out + Few and Screw x 0.75) / rated, 0-1; null = nobody rated. */
   score?: number | null;
   /** Where the mark sits on the green -> red scale, % from the left. */
   marker?: number | null;
