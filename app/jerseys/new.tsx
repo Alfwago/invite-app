@@ -169,7 +169,7 @@ export default function JerseyFormScreen() {
             }
             set("number", n);
           }}
-          placeholder="0–98"
+          placeholder="0–99"
           placeholderTextColor={colors.textMuted}
           keyboardType="number-pad"
           maxLength={2}
