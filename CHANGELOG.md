@@ -10,6 +10,11 @@ Pairs with invite-server 0.43.0. On an older server it still works: the
 The Bender Box stays hidden (no `shame_box` Beta) and the jersey screens show an
 error (they need 0.43.0); everything else is app-side.
 
+- **Jersey form (build 44, owner 2026-12-10; needs server 0.44.0 for the
+  last two):** Shoulder patch first; the name example says NAME (it said
+  MALONE for everyone); a **Leave blank** switch, otherwise the name is
+  required; Socks / Shells only show when the Equipment Manager offers them.
+
 - **Android push works:** the Android build had no Firebase config
   (`google-services.json`), so Android phones never got a push token and
   never registered; the error was swallowed. Now `app.json` points at it

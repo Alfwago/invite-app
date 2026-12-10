@@ -1452,6 +1452,9 @@ export interface JerseyOptions {
   captain_letters: string[];
   patches: { id: number; name: string }[];
   name_max: number;
+  /** Whether the form offers socks / shells (server 0.44.0+; missing = show). */
+  offer_socks?: boolean;
+  offer_shells?: boolean;
 }
 
 /** One request; the sheet's columns plus bookkeeping. */
@@ -1476,6 +1479,9 @@ export interface JerseyRequest {
 
 export interface JerseyForm {
   name_on_back: string;
+  /** "Leave blank": no name on the back. Off = the name is required
+   *  (server 0.44.0 checks it when this is sent). */
+  name_blank: boolean;
   number: string;
   jersey_size: string;
   socks_size: string;

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 
 import { ApiError } from "@/src/api/client";
@@ -109,16 +109,34 @@ export default function JerseysScreen() {
         <Text style={styles.title}>{editingId ? "Change your request" : "New jersey request"}</Text>
         <Text style={styles.muted}>For {player_name}. It goes to the Equipment Manager for the next order.</Text>
 
-        <Text style={styles.label}>Name on back (if you want one)</Text>
+        <Text style={styles.label}>Shoulder patch</Text>
+        <Dropdown
+          options={[{ value: "", label: "None" }, ...o.patches.map((p) => ({ value: String(p.id), label: p.name }))]}
+          value={form.shoulder_patch == null ? "" : String(form.shoulder_patch)}
+          onChange={(v) => set("shoulder_patch", v ? Number(v) : null)}
+        />
+
+        <Text style={styles.label}>Name on back</Text>
         <TextInput
-          style={styles.input}
+          style={[styles.input, form.name_blank && styles.inputOff]}
           value={form.name_on_back}
           onChangeText={(t) => set("name_on_back", t)}
-          placeholder="MALONE"
+          placeholder="NAME"
           placeholderTextColor={colors.textMuted}
           autoCapitalize="characters"
           maxLength={o.name_max}
+          editable={!form.name_blank}
         />
+        <View style={styles.blankRow}>
+          <Text style={styles.blankLabel}>Leave blank (no name on the back)</Text>
+          <Switch
+            value={form.name_blank}
+            onValueChange={(v) => setForm((f) => ({ ...f, name_blank: v, name_on_back: v ? "" : f.name_on_back }))}
+            trackColor={{ true: colors.gold, false: colors.border }}
+            thumbColor="#fff"
+            accessibilityLabel="Leave the name on the back blank"
+          />
+        </View>
 
         <Text style={styles.label}>Number</Text>
         <TextInput
@@ -134,18 +152,21 @@ export default function JerseysScreen() {
         <Text style={styles.label}>Jersey size</Text>
         {chips("jersey_size", o.jersey_sizes)}
 
-        <Text style={styles.label}>Socks size</Text>
-        {chips("socks_size", o.sock_sizes, "No socks")}
+        {/* Hidden until the Equipment Manager offers them (server 0.44.0). */}
+        {o.offer_socks !== false ? (
+          <>
+            <Text style={styles.label}>Socks size</Text>
+            {chips("socks_size", o.sock_sizes, "No socks")}
+          </>
+        ) : null}
 
-        <Text style={styles.label}>Shells size</Text>
-        {chips("shells_size", o.shell_sizes, "No shells")}
+        {o.offer_shells !== false ? (
+          <>
+            <Text style={styles.label}>Shells size</Text>
+            {chips("shells_size", o.shell_sizes, "No shells")}
+          </>
+        ) : null}
 
-        <Text style={styles.label}>Shoulder patch</Text>
-        <Dropdown
-          options={[{ value: "", label: "None" }, ...o.patches.map((p) => ({ value: String(p.id), label: p.name }))]}
-          value={form.shoulder_patch == null ? "" : String(form.shoulder_patch)}
-          onChange={(v) => set("shoulder_patch", v ? Number(v) : null)}
-        />
 
         <View style={styles.actions}>
           <Button
@@ -193,6 +214,9 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: font.base, fontWeight: "800", marginBottom: spacing.xs },
   label: { color: colors.text, fontWeight: "700", fontSize: font.sm, marginTop: spacing.md, marginBottom: spacing.xs },
   muted: { color: colors.textMuted, fontSize: font.xs },
+  inputOff: { opacity: 0.45 },
+  blankRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, marginTop: spacing.sm },
+  blankLabel: { color: colors.textMuted, fontSize: font.sm, flex: 1 },
   input: {
     backgroundColor: colors.bg,
     borderColor: colors.border,

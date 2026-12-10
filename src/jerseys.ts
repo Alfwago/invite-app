@@ -5,6 +5,7 @@ import type { JerseyForm, JerseyRequest } from "./api/types.ts";
 
 export const EMPTY_JERSEY: JerseyForm = {
   name_on_back: "",
+  name_blank: false,
   number: "",
   jersey_size: "",
   socks_size: "",
@@ -16,6 +17,7 @@ export const EMPTY_JERSEY: JerseyForm = {
 export function formFrom(r: JerseyRequest): JerseyForm {
   return {
     name_on_back: r.name_on_back,
+    name_blank: !r.name_on_back,
     number: r.number,
     jersey_size: r.jersey_size,
     socks_size: r.socks_size,
@@ -28,6 +30,7 @@ export function formFrom(r: JerseyRequest): JerseyForm {
 export function jerseyProblem(f: JerseyForm, nameMax = 20): string | null {
   if (!/^\d{1,2}$/.test(f.number.trim())) return "Enter a number from 0 to 99.";
   if (!f.jersey_size) return "Pick a jersey size.";
+  if (!f.name_blank && !f.name_on_back.trim()) return "Type the name for the back, or turn on Leave blank.";
   if (f.name_on_back.trim().length > nameMax) return `The name on the back can be ${nameMax} characters at most.`;
   return null;
 }
