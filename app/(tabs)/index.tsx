@@ -241,7 +241,7 @@ function SkateDirectorsRow() {
 const HOME_LINKS: { label: string; icon: keyof typeof Ionicons.glyphMap; url?: string; route?: string }[] = [
   { label: "OBH Website", icon: "globe-outline", url: "https://www.obhockey.org" },
   { label: "OBH Store", icon: "cart-outline", url: "https://teamlocker.squadlocker.com/#/lockers/obh-275566" },
-  { label: "Jersey order", icon: "shirt-outline", route: "/jerseys" },
+  { label: "Jerseys", icon: "shirt-outline", route: "/jerseys" },
 ];
 
 function LinksCard() {

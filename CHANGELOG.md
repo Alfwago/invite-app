@@ -19,7 +19,9 @@ error (they need 0.43.0); everything else is app-side.
   Manager, under Submit Jersey Request. Black/Gold sock colours (one or
   both); status colours Submitted white, Ordered amber, Delivered green.
   Equipment Manager prices; the form shows an estimated cost (clearly an
-  estimate: the Equipment Manager says what's owed).
+  estimate: the Equipment Manager says what's owed). Jerseys page first
+  (Request a Jersey, Equipment Manager, your requests with status and
+  estimate); the form is its own screen and returns there (Amy's review).
 
 - **Android push works:** the Android build had no Firebase config
   (`google-services.json`), so Android phones never got a push token and

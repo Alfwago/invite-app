@@ -1490,6 +1490,8 @@ export interface JerseyRequest {
   /** Handed to the player (server 0.44.0+); archived off Ordered. */
   delivered_at?: string | null;
   is_delivered?: boolean;
+  /** Estimated cost at today's prices, "85.00", or null (server 0.44.0+). */
+  estimate?: string | null;
   can_edit: boolean;
 }
 
