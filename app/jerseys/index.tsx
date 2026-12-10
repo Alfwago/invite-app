@@ -101,10 +101,6 @@ export default function JerseysScreen() {
 
   return (
     <KeyboardAwareScrollView style={styles.screen} contentContainerStyle={styles.body}>
-      {can_manage ? (
-        <Button label="Jersey Form Settings" variant="secondary" onPress={() => router.push("/jerseys/manage" as never)} />
-      ) : null}
-
       <Card>
         <Text style={styles.title}>{editingId ? "Change your request" : "New jersey request"}</Text>
         <Text style={styles.muted}>For {player_name}. It goes to the Equipment Manager for the next order.</Text>
@@ -170,13 +166,19 @@ export default function JerseysScreen() {
 
         <View style={styles.actions}>
           <Button
-            label={saving ? "Saving…" : editingId ? "Save changes" : "Send request"}
+            label={saving ? "Saving…" : editingId ? "Save changes" : "Submit Jersey Request"}
             onPress={submit}
             disabled={!!problem || saving}
           />
           {editingId ? <Button label="Cancel" variant="secondary" onPress={reset} /> : null}
         </View>
         {problem && (form.number || form.jersey_size) ? <Text style={styles.muted}>{problem}</Text> : null}
+        {/* Equipment Manager and other managers only. */}
+        {can_manage ? (
+          <View style={styles.manage}>
+            <Button label="Jersey Form Settings" variant="secondary" onPress={() => router.push("/jerseys/manage" as never)} />
+          </View>
+        ) : null}
       </Card>
 
       <Card>
@@ -215,6 +217,7 @@ const styles = StyleSheet.create({
   label: { color: colors.text, fontWeight: "700", fontSize: font.sm, marginTop: spacing.md, marginBottom: spacing.xs },
   muted: { color: colors.textMuted, fontSize: font.xs },
   inputOff: { opacity: 0.45 },
+  manage: { marginTop: spacing.md },
   blankRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, marginTop: spacing.sm },
   blankLabel: { color: colors.textMuted, fontSize: font.sm, flex: 1 },
   input: {
