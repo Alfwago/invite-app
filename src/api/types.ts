@@ -970,11 +970,11 @@ export interface SkillRatings {
   /** Locker Room (server 0.44.0+): "last_out" / "one_done" / "bolt", "" = Unrated. */
   locker_room?: string;
   ppv: number;
-  /** false = Not Rated (no rating for this night, or a 0.00 PPV). */
+  /** false = Not rated (no rating for this night, or a 0.00 PPV). */
   rated: boolean;
 }
 
-/** A Global Score (or Global Goalie Score). `score` null = Not Rated. */
+/** A Global Score (or Global Goalie Score). `score` null = Not rated. */
 export interface GlobalScore {
   score: number | null;
   /** How it was reached: "one rated night" / "average of both nights" / … */

@@ -395,7 +395,7 @@ export default function PlayerDetailScreen() {
 }
 
 /** Global Score (and Global Goalie Score for goalies): the number, its OBH
- *  grade, and which nights it came from — or Not Rated. */
+ *  grade, and which nights it came from — or Not rated. */
 function GlobalScoreBlock({ player }: { player: PlayerDetail }) {
   const rows: { label: string; score: GlobalScore; grade: boolean; fallback: string }[] = [
     { label: "Global Score", score: player.global_score, grade: true, fallback: "3.00" },

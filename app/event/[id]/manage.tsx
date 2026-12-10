@@ -319,8 +319,8 @@ function LockerRoomBar({ health }: { health: LockerRoomHealth }) {
         <View style={[styles.lockerMark, { left: `${at}%` }]} />
       </View>
       <View style={styles.lockerEnds}>
-        <Text style={styles.lockerEnd}>Stays late</Text>
-        <Text style={styles.lockerEnd}>Heads out</Text>
+        <Text style={styles.lockerEnd}>Big night</Text>
+        <Text style={styles.lockerEnd}>Quiet one</Text>
       </View>
       {health.assessment ? (
         <Text style={styles.lockerVerdict}>

@@ -18,7 +18,7 @@ function row(name: string, nightPpv: number, global: number | null): PlayerRow {
   };
 }
 
-test("0.00 and missing scores read Not Rated", () => {
+test("0.00 and missing scores read Not rated", () => {
   assert.equal(formatScore(null), NOT_RATED);
   assert.equal(formatScore(0), NOT_RATED);
   assert.equal(formatScore(3.456), "3.46");
@@ -31,7 +31,7 @@ test("list shows the night PPV with a night picked, else the Global Score", () =
   assert.equal(listScore(row("Bo", 0, null), true), null);
 });
 
-test("sort: highest first, Not Rated last by name", () => {
+test("sort: highest first, Not rated last by name", () => {
   const rows = [row("Zed", 0, null), row("Amy", 0, null), row("Cal", 0, 3.1), row("Dee", 0, 4.4)];
   assert.deepEqual(sortByScore(rows, false).map((r) => r.name), ["Dee", "Cal", "Amy", "Zed"]);
 });
@@ -76,7 +76,7 @@ test("role mark: G/S for goalie & skater (even without the Goalie box), G for go
   assert.equal(roleTag(row("Sam", 4, 4)), "");
 });
 
-test("sort: goalies first by goalie rating, then skaters by PPV, Not Rated last in each", () => {
+test("sort: goalies first by goalie rating, then skaters by PPV, Not rated last in each", () => {
   const rows = [
     row("Sid", 0, null),
     row("Sam", 0, 4.0),
