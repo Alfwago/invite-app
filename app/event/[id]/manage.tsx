@@ -283,7 +283,7 @@ function LockerRoomCard({ health }: { health: LockerRoomHealth }) {
               <LockerRoomBar health={health} />
               <Text style={styles.meta}>
                 Based on {health.rated} rated of {health.going} going
-                {health.unrated ? ` · ${health.unrated} unrated` : ""}.
+                {health.unrated ? ` · ${health.unrated} not rated` : ""}.
               </Text>
             </>
           ) : (
