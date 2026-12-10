@@ -102,7 +102,7 @@ export default function JerseysScreen() {
   return (
     <KeyboardAwareScrollView style={styles.screen} contentContainerStyle={styles.body}>
       {can_manage ? (
-        <Button label="Jersey Order" variant="secondary" onPress={() => router.push("/jerseys/manage" as never)} />
+        <Button label="Jersey Form Settings" variant="secondary" onPress={() => router.push("/jerseys/manage" as never)} />
       ) : null}
 
       <Card>
