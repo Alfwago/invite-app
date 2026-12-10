@@ -28,6 +28,7 @@ export function formFrom(r: JerseyRequest): JerseyForm {
 
 /** What's stopping the form from being sent, or null when it's ready. */
 export function jerseyProblem(f: JerseyForm, nameMax = 20): string | null {
+  if (f.shoulder_patch == null) return "Pick a shoulder patch.";
   if (!/^\d{1,2}$/.test(f.number.trim())) return "Enter a number from 0 to 99.";
   if (!f.jersey_size) return "Pick a jersey size.";
   if (!f.name_blank && !f.name_on_back.trim()) return "Type the name for the back, or turn on Leave blank.";

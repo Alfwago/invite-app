@@ -107,8 +107,9 @@ export default function JerseysScreen() {
 
         <Text style={styles.label}>Shoulder patch</Text>
         <Dropdown
-          options={[{ value: "", label: "None" }, ...o.patches.map((p) => ({ value: String(p.id), label: p.name }))]}
+          options={o.patches.map((p) => ({ value: String(p.id), label: p.name }))}
           value={form.shoulder_patch == null ? "" : String(form.shoulder_patch)}
+          placeholder="Pick a skate group…"
           onChange={(v) => set("shoulder_patch", v ? Number(v) : null)}
         />
 
@@ -172,7 +173,10 @@ export default function JerseysScreen() {
           />
           {editingId ? <Button label="Cancel" variant="secondary" onPress={reset} /> : null}
         </View>
-        {problem && (form.number || form.jersey_size) ? <Text style={styles.muted}>{problem}</Text> : null}
+        {/* Show what's missing once they've started filling it in. */}
+        {problem && (form.shoulder_patch != null || form.number || form.jersey_size || form.name_on_back) ? (
+          <Text style={styles.problem}>{problem}</Text>
+        ) : null}
         {/* Equipment Manager and other managers only. */}
         {can_manage ? (
           <View style={styles.manage}>
@@ -218,6 +222,7 @@ const styles = StyleSheet.create({
   muted: { color: colors.textMuted, fontSize: font.xs },
   inputOff: { opacity: 0.45 },
   manage: { marginTop: spacing.md },
+  problem: { color: colors.amber, fontSize: font.sm, marginTop: spacing.sm },
   blankRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, marginTop: spacing.sm },
   blankLabel: { color: colors.textMuted, fontSize: font.sm, flex: 1 },
   input: {

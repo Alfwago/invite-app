@@ -4,17 +4,18 @@ import assert from "node:assert/strict";
 import { EMPTY_JERSEY, exportFilename, jerseyExtras, jerseyProblem, jerseyTitle } from "./jerseys.ts";
 
 test("the form says what's missing", () => {
-  assert.equal(jerseyProblem(EMPTY_JERSEY), "Enter a number from 0 to 99.");
-  assert.equal(jerseyProblem({ ...EMPTY_JERSEY, number: "100" }), "Enter a number from 0 to 99.");
-  assert.equal(jerseyProblem({ ...EMPTY_JERSEY, number: "07" }), "Pick a jersey size.");
+  assert.equal(jerseyProblem(EMPTY_JERSEY), "Pick a shoulder patch.");
+  assert.equal(jerseyProblem({ ...EMPTY_JERSEY, shoulder_patch: 1 }), "Enter a number from 0 to 99.");
+  assert.equal(jerseyProblem({ ...EMPTY_JERSEY, shoulder_patch: 1, number: "100" }), "Enter a number from 0 to 99.");
+  assert.equal(jerseyProblem({ ...EMPTY_JERSEY, shoulder_patch: 1, number: "07" }), "Pick a jersey size.");
   assert.equal(
-    jerseyProblem({ ...EMPTY_JERSEY, number: "0", jersey_size: "XL" }),
+    jerseyProblem({ ...EMPTY_JERSEY, shoulder_patch: 1, number: "0", jersey_size: "XL" }),
     "Type the name for the back, or turn on Leave blank.",
   );
-  assert.equal(jerseyProblem({ ...EMPTY_JERSEY, number: "0", jersey_size: "XL", name_blank: true }), null);
-  assert.equal(jerseyProblem({ ...EMPTY_JERSEY, number: "0", jersey_size: "XL", name_on_back: "SMITH" }), null);
+  assert.equal(jerseyProblem({ ...EMPTY_JERSEY, shoulder_patch: 1, number: "0", jersey_size: "XL", name_blank: true }), null);
+  assert.equal(jerseyProblem({ ...EMPTY_JERSEY, shoulder_patch: 1, number: "0", jersey_size: "XL", name_on_back: "SMITH" }), null);
   assert.match(
-    jerseyProblem({ ...EMPTY_JERSEY, number: "9", jersey_size: "L", name_on_back: "X".repeat(21) }) ?? "",
+    jerseyProblem({ ...EMPTY_JERSEY, shoulder_patch: 1, number: "9", jersey_size: "L", name_on_back: "X".repeat(21) }) ?? "",
     /20 characters/,
   );
 });
