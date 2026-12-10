@@ -32,7 +32,7 @@ error (they need 0.43.0); everything else is app-side.
 - "Not Rated" now reads "Not rated"; Locker Room Health bar ends read Big night
   (green) and Quiet one (red).
 - Locker Room picker cleaned up (Amy + Art): even 2x2 grid with colour dots,
-  saved on tap (no Edit ratings step), "Saved" / "Couldn't save" under it;
+  changed in Edit and saved with Save ratings, like the website;
   "Unrated" is now "Not rated"; the Beta · not in PPV note no longer wraps
   (Effort too).
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
   ScrollView,
@@ -72,20 +72,12 @@ export default function PlayerDetailScreen() {
     effort: "0",
   });
   const [editing, setEditing] = useState(false);
-  // Locker Room (server 0.44.0): "" = Not rated. Saved on tap.
+  // Locker Room (server 0.44.0): "" = Not rated. Changed in Edit, saved with
+  // Save ratings, like the website (owner 2026-12-10).
   const [locker, setLocker] = useState("");
-  const [lockerState, setLockerState] = useState<"idle" | "saving" | "saved" | "error">("idle");
-  // A Locker Room save refetches the player; don't let that reset slider edits.
-  const lockerOnlyRefresh = useRef(false);
 
   useEffect(() => {
-    if (baseRatings && lockerOnlyRefresh.current) {
-      lockerOnlyRefresh.current = false;
-      setLocker(baseRatings.locker_room ?? "");
-      return;
-    }
     if (baseRatings) {
-      setLockerState("idle");
       const next = {
         hockey_sense: baseRatings.hockey_sense,
         skating: baseRatings.skating,
@@ -120,7 +112,8 @@ export default function PlayerDetailScreen() {
 
   const m = player.metrics;
   const canEdit = !!selectedNight?.can_edit;
-  const dirty = KEYS.some(({ key }) => draft[key] !== (baseRatings?.[key] ?? 0));
+  const dirty =
+    KEYS.some(({ key }) => draft[key] !== (baseRatings?.[key] ?? 0)) || locker !== (baseRatings?.locker_room ?? "");
   // Beta "locker_room" (owner 2026-12-10); an older server sends no
   // locker_room: hide the row either way.
   const showLocker = hasBeta(me, LOCKER_ROOM_BETA) && baseRatings?.locker_room !== undefined;
@@ -145,23 +138,6 @@ export default function PlayerDetailScreen() {
     setTexts((t) => ({ ...t, [key]: draft[key].toFixed(2) }));
   }
 
-  async function pickLocker(key: string) {
-    if (!selectedNight || (key === locker && lockerState !== "error")) return;
-    const before = baseRatings?.locker_room ?? "";
-    setLocker(key);
-    setLockerState("saving");
-    try {
-      lockerOnlyRefresh.current = true;
-      await save.mutateAsync({ night_id: selectedNight.id, locker_room: key });
-      setLockerState("saved");
-      setTimeout(() => setLockerState((s) => (s === "saved" ? "idle" : s)), 2000);
-    } catch {
-      lockerOnlyRefresh.current = false;
-      setLocker(before);
-      setLockerState("error");
-    }
-  }
-
   async function onSave() {
     if (!selectedNight) return;
     try {
@@ -170,6 +146,7 @@ export default function PlayerDetailScreen() {
         night_id: selectedNight.id,
         ...skills,
         ...(showEffort ? { effort } : {}),
+        ...(showLocker ? { locker_room: locker } : {}),
       });
       setEditing(false);
       Alert.alert("Ratings saved", `${selectedNight.name} ratings updated.`);
@@ -306,7 +283,7 @@ export default function PlayerDetailScreen() {
                   {lockerTagged ? "Beta · not in PPV" : "not in PPV"}
                 </Text>
               </View>
-              {canEdit ? (
+              {editing ? (
                 <>
                   <View style={styles.lockerGrid}>
                     {LOCKER_ROOM.map((o) => {
@@ -314,8 +291,7 @@ export default function PlayerDetailScreen() {
                       return (
                         <Tap
                           key={o.key || "unrated"}
-                          onPress={() => pickLocker(o.key)}
-                          disabled={lockerState === "saving"}
+                          onPress={() => setLocker(o.key)}
                           accessibilityRole="radio"
                           accessibilityState={{ selected: on }}
                           accessibilityLabel={o.label}
@@ -324,7 +300,6 @@ export default function PlayerDetailScreen() {
                             styles.lockerCell,
                             !o.key && styles.lockerCellUnrated,
                             on && lockerOn(o.key),
-                            on && lockerState === "saving" && styles.lockerSaving,
                           ]}
                         >
                           <View style={[styles.lockerDot, lockerDot(o.key)]} />
@@ -333,13 +308,7 @@ export default function PlayerDetailScreen() {
                       );
                     })}
                   </View>
-                  <Text style={[styles.lockerDesc, lockerState === "error" && styles.lockerError]}>
-                    {lockerState === "error"
-                      ? "Couldn't save. Tap to try again."
-                      : lockerState === "saved"
-                        ? "Saved"
-                        : lockerRoomOption(locker).desc}
-                  </Text>
+                  <Text style={styles.lockerDesc}>{lockerRoomOption(locker).desc}</Text>
                 </>
               ) : (
                 <View style={styles.ratingRow}>
@@ -373,6 +342,7 @@ export default function PlayerDetailScreen() {
                         goalie: baseRatings.goalie,
                         effort: baseRatings.effort ?? 0,
                       });
+                      setLocker(baseRatings.locker_room ?? "");
                     }
                   }}
                 />
@@ -588,12 +558,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cardRaised,
   },
   lockerCellUnrated: { borderStyle: "dashed" },
-  lockerSaving: { opacity: 0.6 },
   lockerDot: { width: 8, height: 8, borderRadius: 4 },
   lockerCellText: { color: colors.textMuted, fontSize: font.sm, fontWeight: "700" },
   lockerDesc: { color: colors.textMuted, fontSize: font.xs },
   lockerDescFlex: { flex: 1, color: colors.textMuted, fontSize: font.xs },
-  lockerError: { color: colors.red },
+
   nightChipText: { color: colors.textMuted, fontSize: font.xs, fontWeight: "700" },
   nightChipTextOn: { color: colors.goldText },
   ppvLine: { color: colors.textMuted, fontSize: font.sm, textAlign: "center" },
