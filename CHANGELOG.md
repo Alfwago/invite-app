@@ -18,6 +18,8 @@ error (they need 0.43.0); everything else is app-side.
   and "Mark ticked as delivered"; the managers' button says Equipment
   Manager, under Submit Jersey Request. Black/Gold sock colours (one or
   both); status colours Submitted white, Ordered amber, Delivered green.
+  Equipment Manager prices; the form shows an estimated cost (clearly an
+  estimate: the Equipment Manager says what's owed).
 
 - **Android push works:** the Android build had no Firebase config
   (`google-services.json`), so Android phones never got a push token and

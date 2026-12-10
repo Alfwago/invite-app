@@ -9,7 +9,7 @@ import { KeyboardAwareScrollView } from "@/src/components/KeyboardAwareScrollVie
 import { Tap } from "@/src/components/Tap";
 import { Badge, Button, Card, ErrorState, Loading } from "@/src/components/ui";
 import { useJerseyActions, useJerseys } from "@/src/hooks/queries";
-import { EMPTY_JERSEY, formFrom, jerseyExtras, jerseyProblem, jerseyTitle } from "@/src/jerseys";
+import { EMPTY_JERSEY, formFrom, jerseyEstimate, jerseyExtras, jerseyProblem, jerseyTitle } from "@/src/jerseys";
 import { colors, font, radius, spacing } from "@/src/theme";
 
 function errText(err: unknown): string {
@@ -30,6 +30,7 @@ export default function JerseysScreen() {
   const { options: o, requests, can_manage, player_name } = q.data;
   const colors_ = o.sock_colors ?? [];
   const problem = jerseyProblem(form, o.name_max, colors_);
+  const estimate = jerseyEstimate(form, o.prices, colors_);
   const saving = create.isPending || update.isPending;
   const set = <K extends keyof JerseyForm>(k: K, v: JerseyForm[K]) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -196,6 +197,15 @@ export default function JerseysScreen() {
         ) : null}
 
 
+        {estimate != null ? (
+          <View style={styles.estimate}>
+            <Text style={styles.estimateTotal}>Estimated cost: ${estimate.toFixed(2)}</Text>
+            <Text style={styles.muted}>
+              {o.estimate_note ?? "This is an estimate. The Equipment Manager will let you know the final amount you owe."}
+            </Text>
+          </View>
+        ) : null}
+
         <View style={styles.actions}>
           <Button
             label={saving ? "Saving…" : editingId ? "Save changes" : "Submit Jersey Request"}
@@ -256,6 +266,17 @@ const styles = StyleSheet.create({
   muted: { color: colors.textMuted, fontSize: font.xs },
   inputOff: { opacity: 0.45 },
   manage: { marginTop: spacing.md },
+  estimate: {
+    marginTop: spacing.lg,
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.gold,
+    borderRadius: radius.md,
+    gap: spacing.xs,
+  },
+  estimateTotal: { color: colors.text, fontSize: font.base, fontWeight: "700" },
   problem: { color: colors.amber, fontSize: font.sm, marginTop: spacing.sm },
   blankRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, marginTop: spacing.sm },
   blankLabel: { color: colors.textMuted, fontSize: font.sm, flex: 1 },

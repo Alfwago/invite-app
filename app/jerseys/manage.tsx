@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Alert, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { Alert, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { ApiError } from "@/src/api/client";
@@ -44,6 +44,7 @@ export default function JerseyManageScreen() {
   const captain = useSetJerseyCaptain();
   const remove = useDeleteJersey();
   const offerMut = useSetJerseyOffer();
+  const [priceDraft, setPriceDraft] = useState<Record<"jersey" | "socks" | "shells", string> | null>(null);
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [sharing, setSharing] = useState(false);
 
@@ -54,7 +55,27 @@ export default function JerseyManageScreen() {
   if (!allowed) return <ErrorState message="Only the Equipment Manager, President, Site Director and admins can see jersey orders." />;
   if (q.isLoading) return <Loading />;
   if (q.isError || !q.data) return <ErrorState message="Couldn't load jersey orders." onRetry={() => q.refetch()} />;
-  const { counts, offer } = q.data;
+  const { counts, offer, prices } = q.data;
+  const draft = priceDraft ?? {
+    jersey: prices?.jersey ?? "",
+    socks: prices?.socks ?? "",
+    shells: prices?.shells ?? "",
+  };
+  const priceChanged =
+    !!priceDraft && (["jersey", "socks", "shells"] as const).some((k) => priceDraft[k] !== (prices?.[k] ?? ""));
+
+  function savePrices() {
+    offerMut.mutate(
+      { prices: draft },
+      {
+        onSuccess: () => {
+          setPriceDraft(null);
+          q.refetch();
+        },
+        onError: (err) => Alert.alert("Couldn't save the prices", errText(err)),
+      },
+    );
+  }
   const letters = ["", "C", "A"];
 
   function confirmDelete(id: number, who: string, number: string) {
@@ -151,6 +172,36 @@ export default function JerseyManageScreen() {
               />
             </View>
           ))}
+          {prices ? (
+            <>
+              <Text style={[styles.offerTitle, styles.pricesTitle]}>Prices</Text>
+              <Text style={styles.muted}>
+                For the cost estimate players see. Leave one blank if you don't know it yet. Socks are per pair.
+              </Text>
+              {(["jersey", "socks", "shells"] as const).map((k) => (
+                <View key={k} style={styles.offerRow}>
+                  <Text style={styles.offerLabel}>{k === "jersey" ? "Jersey" : k === "socks" ? "Socks (pair)" : "Shells"}</Text>
+                  <View style={styles.priceBox}>
+                    <Text style={styles.offerLabel}>$</Text>
+                    <TextInput
+                      style={styles.priceInput}
+                      value={draft[k]}
+                      onChangeText={(t) => setPriceDraft({ ...draft, [k]: t.replace(/[^0-9.]/g, "") })}
+                      placeholder="0.00"
+                      placeholderTextColor={colors.textMuted}
+                      keyboardType="decimal-pad"
+                      accessibilityLabel={`${k} price`}
+                    />
+                  </View>
+                </View>
+              ))}
+              {priceChanged ? (
+                <View style={styles.offerRow}>
+                  <Button label={offerMut.isPending ? "Saving…" : "Save prices"} onPress={savePrices} disabled={offerMut.isPending} />
+                </View>
+              ) : null}
+            </>
+          ) : null}
         </Card>
       ) : null}
 
@@ -272,6 +323,19 @@ const styles = StyleSheet.create({
   offerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: spacing.sm },
   offerLabel: { color: colors.text, fontSize: font.base },
   offerSub: { paddingLeft: spacing.lg },
+  pricesTitle: { marginTop: spacing.lg },
+  priceBox: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
+  priceInput: {
+    minWidth: 90,
+    color: colors.text,
+    fontSize: font.base,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs + 2,
+    textAlign: "right",
+  },
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { padding: spacing.md, gap: spacing.md },
   muted: { color: colors.textMuted, fontSize: font.xs },

@@ -6,6 +6,7 @@ import type {
   JerseyForm,
   JerseyManage,
   JerseyOffer,
+  JerseyPrices,
   JerseyRequest,
   JerseyStatus,
   MyJerseys,
@@ -1052,7 +1053,9 @@ export function setJerseysDelivered(
 }
 
 /** Turn Socks / Shells on or off on the order form (server 0.44.0). */
-export function setJerseyOffer(change: Partial<JerseyOffer>): Promise<{ offer: JerseyOffer }> {
+export function setJerseyOffer(
+  change: Partial<JerseyOffer> & { prices?: Partial<Record<keyof JerseyPrices, string>> },
+): Promise<{ offer: JerseyOffer; prices?: JerseyPrices }> {
   return apiFetch("/api/jerseys/manage/offer/", { method: "POST", body: change });
 }
 

@@ -1,7 +1,7 @@
 // Jersey orders (1.9.0 / server 0.43.0, owner 2026-12-08). Pure helpers for
 // the form and lists; the server re-checks everything (jerseys.py).
 
-import type { JerseyForm, JerseyRequest } from "./api/types.ts";
+import type { JerseyForm, JerseyPrices, JerseyRequest } from "./api/types.ts";
 
 export const EMPTY_JERSEY: JerseyForm = {
   name_on_back: "",
@@ -13,6 +13,20 @@ export const EMPTY_JERSEY: JerseyForm = {
   shells_size: "",
   shoulder_patch: null,
 };
+
+/** Estimated cost of the form at the Equipment Manager's prices, or null
+ *  when there's no jersey price. Socks are per pair (Black + Gold = 2). */
+export function jerseyEstimate(f: JerseyForm, prices: JerseyPrices | undefined, sockColors: string[] = []): number | null {
+  const n = (v: string | null | undefined) => (v ? Number(v) : 0);
+  if (!prices?.jersey) return null;
+  let total = n(prices.jersey);
+  if (f.socks_size) {
+    const pairs = sockColors.length > 1 ? Math.max(1, f.socks_colors.filter((c) => sockColors.includes(c)).length) : 1;
+    total += n(prices.socks) * pairs;
+  }
+  if (f.shells_size) total += n(prices.shells);
+  return total;
+}
 
 /** A saved request back into the form, for "Change". */
 export function formFrom(r: JerseyRequest): JerseyForm {

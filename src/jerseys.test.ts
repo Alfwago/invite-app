@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { EMPTY_JERSEY, exportFilename, jerseyExtras, jerseyProblem, jerseyTitle } from "./jerseys.ts";
+import { EMPTY_JERSEY, exportFilename, jerseyEstimate, jerseyExtras, jerseyProblem, jerseyTitle } from "./jerseys.ts";
 
 test("the form says what's missing", () => {
   assert.equal(jerseyProblem(EMPTY_JERSEY), "Pick a shoulder patch.");
@@ -43,4 +43,13 @@ test("sock colour is needed only when two are on offer", () => {
     jerseyExtras({ socks_size: "XL", socks_color: "Black + Gold", shells_size: "", shoulder_patch: "" }),
     "Socks XL Black + Gold",
   );
+});
+
+test("cost estimate", () => {
+  const prices = { jersey: "85.00", socks: "12.50", shells: null };
+  const f = { ...EMPTY_JERSEY, socks_size: "XL", socks_colors: ["Black", "Gold"], shells_size: "L" };
+  assert.equal(jerseyEstimate(EMPTY_JERSEY, prices), 85);
+  assert.equal(jerseyEstimate(f, prices, ["Black", "Gold"]), 110);
+  assert.equal(jerseyEstimate(f, prices, ["Black"]), 97.5);
+  assert.equal(jerseyEstimate(f, { ...prices, jersey: null }), null);
 });

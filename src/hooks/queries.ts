@@ -1153,7 +1153,7 @@ export function useSetJerseysDelivered(status: JerseyStatus) {
 export function useSetJerseyOffer() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (change: Partial<JerseyOffer>) => api.setJerseyOffer(change),
+    mutationFn: (change: Parameters<typeof api.setJerseyOffer>[0]) => api.setJerseyOffer(change),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.jerseys }),
   });
 }

@@ -1457,6 +1457,15 @@ export interface JerseyOptions {
   offer_shells?: boolean;
   /** Sock colours players can pick, e.g. ["Black"] or ["Black", "Gold"] (0.44.0+). */
   sock_colors?: string[];
+  /** Equipment Manager's prices, "85.00" or null (server 0.44.0+). */
+  prices?: JerseyPrices;
+  estimate_note?: string;
+}
+
+export interface JerseyPrices {
+  jersey: string | null;
+  socks: string | null;
+  shells: string | null;
 }
 
 /** One request; the sheet's columns plus bookkeeping. */
@@ -1518,6 +1527,7 @@ export interface JerseyManage {
   status: JerseyStatus;
   /** Which extras the order form offers (server 0.44.0+). */
   offer?: JerseyOffer;
+  prices?: JerseyPrices;
   requests: JerseyRequest[];
   counts: { open: number; ordered: number; delivered?: number };
 }
