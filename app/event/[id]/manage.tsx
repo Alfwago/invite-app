@@ -41,6 +41,8 @@ import { EMAIL_GUESTS, isBetaTagged } from "@/src/beta";
 import { useAuth } from "@/src/auth/AuthContext";
 import { useToast } from "@/src/components/Toast";
 import { Badge, Button, Card, ErrorState, FillBar, Loading, Segmented, Tap } from "@/src/components/ui";
+import Svg, { Defs, LinearGradient as SvgLinearGradient, Rect, Stop } from "react-native-svg";
+import { LOCKER_ROOM_COLOR } from "@/src/lockerRoom";
 import { formatDateTime, formatEventDate, formatTime } from "@/src/format";
 import { fillPct, rosterHealth, spotsOpen } from "@/src/roster";
 import { roleTag } from "@/src/roleTag";
@@ -278,10 +280,9 @@ function LockerRoomCard({ health }: { health: LockerRoomHealth }) {
           </View>
           {health.rated > 0 ? (
             <>
-              <FillBar pct={(lastOut / health.rated) * 100} tone="good" />
+              <LockerRoomBar health={health} />
               <Text style={styles.meta}>
-                {lastOut} of {health.rated} rated {health.rated === 1 ? "player" : "players"} going{" "}
-                {lastOut === 1 ? "is a" : "are"} Last One Out
+                Based on {health.rated} rated of {health.going} going
                 {health.unrated ? ` · ${health.unrated} unrated` : ""}.
               </Text>
             </>
@@ -293,6 +294,28 @@ function LockerRoomCard({ health }: { health: LockerRoomHealth }) {
         </>
       )}
     </Card>
+  );
+}
+
+// Green -> amber -> red blend, each colour at the middle of its share
+// (owner 2026-12-10). The server sends the stops; older 0.44 TEST builds
+// without them fall back to the counts.
+function LockerRoomBar({ health }: { health: LockerRoomHealth }) {
+  const stops = health.gradient ?? [];
+  const label = `${health.counts.last_out} Last One Out, ${health.counts.one_done} One and Done, ${health.counts.bolt} Skate and Bolt`;
+  return (
+    <View style={styles.lockerBar} accessibilityRole="image" accessibilityLabel={label}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <SvgLinearGradient id="lr" x1="0" y1="0" x2="1" y2="0">
+            {(stops.length === 1 ? [{ key: stops[0].key, at: 0 }] : stops).map((s) => (
+              <Stop key={s.key} offset={`${s.at / 100}`} stopColor={LOCKER_ROOM_COLOR[s.key]} />
+            ))}
+          </SvgLinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" rx="6" fill="url(#lr)" />
+      </Svg>
+    </View>
   );
 }
 
@@ -2940,6 +2963,7 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
 
   tiles: { flexDirection: "row", gap: spacing.sm },
+  lockerBar: { height: 12, borderRadius: 6, overflow: "hidden" },
   tile: {
     flex: 1,
     backgroundColor: colors.cardRaised,

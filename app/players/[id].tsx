@@ -20,7 +20,7 @@ import { usePlayer, useSaveMemberTitle, useSavePrimaryNight, useSaveRatings } fr
 import { PrimaryNightMetrics } from "@/src/components/PrimaryNightMetrics";
 import { formatScore, obhGrade } from "@/src/ratings";
 import { useAuth } from "@/src/auth/AuthContext";
-import { EFFORT, hasBeta, isBetaTagged } from "@/src/beta";
+import { EFFORT, LOCKER_ROOM_BETA, hasBeta, isBetaTagged } from "@/src/beta";
 import { colors, font, radius, spacing } from "@/src/theme";
 import { LOCKER_ROOM, lockerRoomOption } from "@/src/lockerRoom";
 
@@ -113,8 +113,10 @@ export default function PlayerDetailScreen() {
   const canEdit = !!selectedNight?.can_edit;
   const dirty =
     KEYS.some(({ key }) => draft[key] !== (baseRatings?.[key] ?? 0)) || locker !== (baseRatings?.locker_room ?? "");
-  // An older server sends no locker_room: hide the row.
-  const showLocker = baseRatings?.locker_room !== undefined;
+  // Beta "locker_room" (owner 2026-12-10); an older server sends no
+  // locker_room: hide the row either way.
+  const showLocker = hasBeta(me, LOCKER_ROOM_BETA) && baseRatings?.locker_room !== undefined;
+  const lockerTagged = isBetaTagged(me, LOCKER_ROOM_BETA);
   const ppv = round2(0.4 * draft.hockey_sense + 0.25 * draft.skating + 0.2 * draft.defense + 0.15 * draft.offense);
 
   function setRating(key: RatingKey, value: number, max: number) {
@@ -269,7 +271,7 @@ export default function PlayerDetailScreen() {
           {showLocker && selectedNight ? (
             <View style={styles.lockerRow}>
               <Text style={styles.ratingLabel}>
-                Locker Room<Text style={styles.effortNote}>  not in PPV</Text>
+                Locker Room<Text style={styles.effortNote}>{lockerTagged ? "  Beta · not in PPV" : "  not in PPV"}</Text>
               </Text>
               {editing ? (
                 <>
@@ -405,11 +407,13 @@ function NightChip({
 function lockerOn(key: string) {
   if (key === "last_out") return { borderColor: colors.green, backgroundColor: colors.greenDim };
   if (key === "one_done") return { borderColor: colors.amber, backgroundColor: colors.amberDim };
+  if (key === "bolt") return { borderColor: colors.red, backgroundColor: colors.redDim };
   return { borderColor: colors.textMuted };
 }
 function lockerTextOn(key: string) {
   if (key === "last_out") return { color: colors.green };
   if (key === "one_done") return { color: colors.amber };
+  if (key === "bolt") return { color: colors.red };
   return { color: colors.text };
 }
 

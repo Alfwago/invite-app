@@ -26,7 +26,8 @@ error (they need 0.43.0); everything else is app-side.
   Submitted.
 - Locker Room rating on a player's profile, under Effort: Last One Out / One
   and Done / Skate & Bolt / Unrated. Locker Room Health card on the event
-  Overview tab (server 0.44.0).
+  Overview tab (server 0.44.0). Behind the Beta "locker_room"; Skate & Bolt
+  is red; the Health bar blends green, amber and red by share.
 
 - **Android push works:** the Android build had no Firebase config
   (`google-services.json`), so Android phones never got a push token and

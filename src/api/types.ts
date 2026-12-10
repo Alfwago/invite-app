@@ -1651,5 +1651,7 @@ export interface LockerRoomHealth {
   rated: number;
   unrated: number;
   counts: { last_out: number; one_done: number; bolt: number };
+  /** Bar colour stops: each rating at the middle of its share, in % (server 0.44.0). */
+  gradient?: { key: string; at: number }[];
   tiers: { key: string; label: string; count: number }[];
 }
