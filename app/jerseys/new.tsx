@@ -159,8 +159,17 @@ export default function JerseyFormScreen() {
         <TextInput
           style={[styles.input, styles.number]}
           value={form.number}
-          onChangeText={(t) => set("number", t.replace(/\D/g, "").slice(0, 2))}
-          placeholder="0–99"
+          onChangeText={(t) => {
+            const n = t.replace(/\D/g, "").slice(0, 2);
+            if (n === "99") {
+              // Nobody wears 99 (owner 2026-12-10).
+              set("number", "");
+              Alert.alert("99?", "You think you can wear 99? No chance. Pick another number.");
+              return;
+            }
+            set("number", n);
+          }}
+          placeholder="0–98"
           placeholderTextColor={colors.textMuted}
           keyboardType="number-pad"
           maxLength={2}

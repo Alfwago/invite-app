@@ -1,12 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { EMPTY_JERSEY, exportFilename, jerseyEstimate, jerseyExtras, jerseyProblem, jerseyTitle } from "./jerseys.ts";
+import { EMPTY_JERSEY, NO_99, exportFilename, jerseyEstimate, jerseyExtras, jerseyProblem, jerseyTitle } from "./jerseys.ts";
 
 test("the form says what's missing", () => {
   assert.equal(jerseyProblem(EMPTY_JERSEY), "Pick a shoulder patch.");
-  assert.equal(jerseyProblem({ ...EMPTY_JERSEY, shoulder_patch: 1 }), "Enter a number from 0 to 99.");
-  assert.equal(jerseyProblem({ ...EMPTY_JERSEY, shoulder_patch: 1, number: "100" }), "Enter a number from 0 to 99.");
+  assert.equal(jerseyProblem({ ...EMPTY_JERSEY, shoulder_patch: 1 }), "Enter a number from 0 to 98.");
+  assert.equal(jerseyProblem({ ...EMPTY_JERSEY, shoulder_patch: 1, number: "100" }), "Enter a number from 0 to 98.");
+  assert.equal(jerseyProblem({ ...EMPTY_JERSEY, shoulder_patch: 1, number: "99" }), NO_99);
   assert.equal(jerseyProblem({ ...EMPTY_JERSEY, shoulder_patch: 1, number: "07" }), "Pick a jersey size.");
   assert.equal(
     jerseyProblem({ ...EMPTY_JERSEY, shoulder_patch: 1, number: "0", jersey_size: "XL" }),

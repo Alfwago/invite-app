@@ -26,6 +26,9 @@ error (they need 0.43.0); everything else is app-side.
   estimate); the form is its own screen and returns there (Amy's review).
   Shipping price; collapsible Order form settings; Delete only while
   Submitted.
+- **No 99** on a jersey (owner 2026-12-10): typing 99 pops up "99? You
+  think you can wear 99? No chance. Pick another number." and clears it
+  (server 0.44.1 refuses it too).
 - Locker Room rating on a player's profile, under Effort: Last One Out / Few
   and Screw / Skate & Bolt / Not rated. Locker Room Health card on the event
   Overview tab (server 0.44.0). Behind the Beta "locker_room"; Skate & Bolt

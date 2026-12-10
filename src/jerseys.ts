@@ -44,9 +44,13 @@ export function formFrom(r: JerseyRequest): JerseyForm {
 }
 
 /** What's stopping the form from being sent, or null when it's ready. */
+/** Nobody wears 99 (owner 2026-12-10); the server says the same. */
+export const NO_99 = "99? You think you can wear 99? No chance. Pick another number.";
+
 export function jerseyProblem(f: JerseyForm, nameMax = 20, sockColors: string[] = []): string | null {
   if (f.shoulder_patch == null) return "Pick a shoulder patch.";
-  if (!/^\d{1,2}$/.test(f.number.trim())) return "Enter a number from 0 to 99.";
+  if (!/^\d{1,2}$/.test(f.number.trim())) return "Enter a number from 0 to 98.";
+  if (f.number.trim() === "99") return NO_99;
   if (!f.jersey_size) return "Pick a jersey size.";
   if (!f.name_blank && !f.name_on_back.trim()) return "Type the name for the back, or turn on Leave blank.";
   if (f.socks_size && sockColors.length > 1 && !f.socks_colors.some((c) => sockColors.includes(c)))
