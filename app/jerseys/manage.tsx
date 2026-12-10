@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { ApiError } from "@/src/api/client";
@@ -7,7 +7,13 @@ import type { JerseyStatus } from "@/src/api/types";
 import { useAuth } from "@/src/auth/AuthContext";
 import { Tap } from "@/src/components/Tap";
 import { Badge, Button, Card, ErrorState, Loading } from "@/src/components/ui";
-import { useDeleteJersey, useJerseyManage, useSetJerseyCaptain, useSetJerseysOrdered } from "@/src/hooks/queries";
+import {
+  useDeleteJersey,
+  useJerseyManage,
+  useSetJerseyCaptain,
+  useSetJerseyOffer,
+  useSetJerseysOrdered,
+} from "@/src/hooks/queries";
 import { shareJerseySheet } from "@/src/jerseyExport";
 import { jerseyExtras, jerseyTitle } from "@/src/jerseys";
 import { colors, font, radius, spacing } from "@/src/theme";
@@ -32,6 +38,7 @@ export default function JerseyManageScreen() {
   const mark = useSetJerseysOrdered(status);
   const captain = useSetJerseyCaptain();
   const remove = useDeleteJersey();
+  const offerMut = useSetJerseyOffer();
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [sharing, setSharing] = useState(false);
 
@@ -42,7 +49,7 @@ export default function JerseyManageScreen() {
   if (!allowed) return <ErrorState message="Only the Equipment Manager, President, Site Director and admins can see jersey orders." />;
   if (q.isLoading) return <Loading />;
   if (q.isError || !q.data) return <ErrorState message="Couldn't load jersey orders." onRetry={() => q.refetch()} />;
-  const { counts } = q.data;
+  const { counts, offer } = q.data;
   const letters = ["", "C", "A"];
 
   function confirmDelete(id: number, who: string, number: string) {
@@ -103,6 +110,28 @@ export default function JerseyManageScreen() {
       contentContainerStyle={styles.body}
       refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} tintColor={colors.gold} />}
     >
+      {offer ? (
+        <Card>
+          <Text style={styles.offerTitle}>On the order form</Text>
+          <Text style={styles.muted}>Jersey, number, name and shoulder patch are always on it. Turn the extras on when you're ordering them.</Text>
+          {(["socks", "shells"] as const).map((k) => (
+            <View key={k} style={styles.offerRow}>
+              <Text style={styles.offerLabel}>{k === "socks" ? "Socks" : "Shells"}</Text>
+              <Switch
+                value={offer[k]}
+                disabled={offerMut.isPending}
+                onValueChange={(v) =>
+                  offerMut.mutate({ [k]: v }, { onError: (err) => Alert.alert("Couldn't save", errText(err)) })
+                }
+                trackColor={{ true: colors.gold, false: colors.border }}
+                thumbColor="#fff"
+                accessibilityLabel={`Offer ${k} on the order form`}
+              />
+            </View>
+          ))}
+        </Card>
+      ) : null}
+
       <View style={styles.chips}>
         {TABS.map((t) => {
           const on = status === t.key;
@@ -189,6 +218,9 @@ export default function JerseyManageScreen() {
 }
 
 const styles = StyleSheet.create({
+  offerTitle: { color: colors.text, fontSize: font.md, fontWeight: "700", marginBottom: spacing.xs },
+  offerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: spacing.sm },
+  offerLabel: { color: colors.text, fontSize: font.base },
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { padding: spacing.md, gap: spacing.md },
   muted: { color: colors.textMuted, fontSize: font.xs },

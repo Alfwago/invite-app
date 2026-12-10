@@ -1498,8 +1498,15 @@ export interface MyJerseys {
 
 export type JerseyStatus = "open" | "ordered" | "all";
 
+export interface JerseyOffer {
+  socks: boolean;
+  shells: boolean;
+}
+
 export interface JerseyManage {
   status: JerseyStatus;
+  /** Which extras the order form offers (server 0.44.0+). */
+  offer?: JerseyOffer;
   requests: JerseyRequest[];
   counts: { open: number; ordered: number };
 }

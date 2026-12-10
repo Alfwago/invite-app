@@ -5,6 +5,7 @@ import type { SiteInvitePayload } from "../siteInvites";
 import type {
   JerseyForm,
   JerseyManage,
+  JerseyOffer,
   JerseyRequest,
   JerseyStatus,
   MyJerseys,
@@ -1039,6 +1040,11 @@ export function setJerseysOrdered(
 /** Managers assign C, A or "" (none). */
 export function setJerseyCaptain(id: number, letter: string): Promise<JerseyRequest> {
   return apiFetch(`/api/jerseys/manage/${id}/captain/`, { method: "POST", body: { letter } });
+}
+
+/** Turn Socks / Shells on or off on the order form (server 0.44.0). */
+export function setJerseyOffer(change: Partial<JerseyOffer>): Promise<{ offer: JerseyOffer }> {
+  return apiFetch("/api/jerseys/manage/offer/", { method: "POST", body: change });
 }
 
 /** Path of the vendor order sheet; src/jerseyExport.ts downloads it. */

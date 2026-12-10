@@ -1136,6 +1136,15 @@ export function useSetJerseyCaptain() {
   });
 }
 
+/** Socks / Shells on the order form (server 0.44.0). Refreshes the form too. */
+export function useSetJerseyOffer() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (change: { socks?: boolean; shells?: boolean }) => api.setJerseyOffer(change),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.jerseys }),
+  });
+}
+
 /** Staff delete any order (the owner deletes theirs from useJerseyActions). */
 export function useDeleteJersey() {
   const qc = useQueryClient();
