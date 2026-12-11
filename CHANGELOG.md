@@ -4,11 +4,14 @@ Dates are when the work was done, not released. iOS ships through the App
 Store (1.8.2 live 2026-11-18); Android ships as a direct-download APK from the
 site's Get the App page.
 
-## 2026-12-10 — 1.9.0 (iOS build 44; Android versionCode set by EAS)
+## 2026-12-11 — 1.9.0 (iOS build 44; Android versionCode set by EAS)
 
 Build 43 was uploaded to App Store Connect but not sent for review; build 44
-replaces it, still 1.9.0 (owner 2026-12-10). Pairs with invite-server 0.44.0
-(0.43.0 works too, minus the new jersey form fields and Locker Room). On an older server it still works: the
+replaces it, still 1.9.0 (owner 2026-12-10). 2026-12-11: the jersey picker,
+socks colour first and the numbers that aren't allowed went into the same
+build 44 (not archived yet). Pairs with invite-server 0.44.1 (0.44.0 works
+too: no picker, 99 the only blocked number; 0.43.0 minus the new jersey form
+fields and Locker Room). On an older server it still works: the
 The Bender Box stays hidden (no `shame_box` Beta) and the jersey screens show an
 error (they need 0.43.0); everything else is app-side.
 
