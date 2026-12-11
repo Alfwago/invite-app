@@ -29,7 +29,7 @@ error (they need 0.43.0); everything else is app-side.
 - **What are you ordering?** (owner + Amy 2026-12-11): New Request starts
   with Jersey / Socks / Shells chips (Jersey on for a new one; only offered
   ones; none when only jerseys are offered) and shows just the ticked
-  items' sections. No more "No socks" / "No shells" chips; size chips are
+  items' sections; socks ask colour, then size. No more "No socks" / "No shells" chips; size chips are
   radios for screen readers. Nothing ticked: "Pick at least one: Jersey,
   Socks or Shells." Unticking keeps what was filled in until it's sent.
   Socks / shells no longer offered stay on a request and the form says so.

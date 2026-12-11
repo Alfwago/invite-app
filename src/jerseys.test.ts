@@ -62,6 +62,8 @@ test("what are you ordering: Jersey / Socks / Shells", () => {
   assert.equal(jerseyProblem(none, 20, [], true), null); // kept socks / shells
   assert.equal(jerseyProblem({ ...none, order_socks: true }), "Pick a socks size.");
   assert.equal(jerseyProblem({ ...none, order_shells: true }), "Pick a shells size.");
+  // Colour is asked before size (owner 2026-12-11).
+  assert.equal(jerseyProblem({ ...none, order_socks: true }, 20, ["Black", "Gold"]), "Pick a sock colour: Black, Gold or both.");
   assert.equal(jerseyProblem({ ...none, order_socks: true, socks_size: "L" }, 20, ["Black", "Gold"]), "Pick a sock colour: Black, Gold or both.");
   assert.equal(jerseyProblem({ ...none, order_shells: true, shells_size: "L" }), null);
   // An unticked item's leftovers don't count, in the checks or the cost.

@@ -79,9 +79,10 @@ export function jerseyProblem(f: JerseyForm, nameMax = 20, sockColors: string[] 
     if (f.name_on_back.trim().length > nameMax) return `The name on the back can be ${nameMax} characters at most.`;
   }
   if (f.order_socks) {
-    if (!f.socks_size) return "Pick a socks size.";
+    // Colour first, then size, as the form asks them.
     if (sockColors.length > 1 && !f.socks_colors.some((c) => sockColors.includes(c)))
       return `Pick a sock colour: ${sockColors.join(", ")} or both.`;
+    if (!f.socks_size) return "Pick a socks size.";
   }
   if (f.order_shells && !f.shells_size) return "Pick a shells size.";
   return null;

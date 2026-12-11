@@ -223,9 +223,8 @@ export default function JerseyFormScreen() {
         {/* Only when offered and ticked. */}
         {offerSocks && form.order_socks ? (
           <>
-            <Text style={styles.label}>Socks size</Text>
-            {chips("socks_size", o.sock_sizes)}
-            {form.socks_size && colors_.length > 1 ? (
+            {/* Colour first, then size (owner 2026-12-11). */}
+            {colors_.length > 1 ? (
               <>
                 <Text style={styles.label}>Sock colour (one or both)</Text>
                 <View style={styles.chips}>
@@ -247,9 +246,11 @@ export default function JerseyFormScreen() {
                   })}
                 </View>
               </>
-            ) : form.socks_size && colors_.length === 1 ? (
+            ) : colors_.length === 1 ? (
               <Text style={styles.muted}>Socks come in {colors_[0]}.</Text>
             ) : null}
+            <Text style={styles.label}>Socks size</Text>
+            {chips("socks_size", o.sock_sizes)}
           </>
         ) : null}
 
