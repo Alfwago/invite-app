@@ -26,6 +26,10 @@ error (they need 0.43.0); everything else is app-side.
   estimate); the form is its own screen and returns there (Amy's review).
   Shipping price; collapsible Order form settings; Delete only while
   Submitted.
+- **Numbers that aren't allowed** (owner 2026-12-11): the Equipment
+  Manager screen has a list (number + pop-up message; add, change, remove).
+  The request form pops up that number's message and clears it. Older
+  servers: 99 only. Needs server 0.44.1.
 - **What are you ordering?** (owner + Amy 2026-12-11): New Request starts
   with Jersey / Socks / Shells chips (Jersey on for a new one; only offered
   ones; none when only jerseys are offered) and shows just the ticked

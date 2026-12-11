@@ -9,7 +9,7 @@ import { KeyboardAwareScrollView } from "@/src/components/KeyboardAwareScrollVie
 import { Tap } from "@/src/components/Tap";
 import { Button, Card, ErrorState, Loading } from "@/src/components/ui";
 import { useJerseyActions, useJerseys } from "@/src/hooks/queries";
-import { EMPTY_JERSEY, NOTHING_PICKED, formFrom, jerseyBody, jerseyEstimate, jerseyProblem } from "@/src/jerseys";
+import { EMPTY_JERSEY, NOTHING_PICKED, blockedMessage, formFrom, jerseyBody, jerseyEstimate, jerseyProblem } from "@/src/jerseys";
 import { colors, font, radius, spacing } from "@/src/theme";
 
 function errText(err: unknown): string {
@@ -71,7 +71,7 @@ export default function JerseyFormScreen() {
   // Socks / shells no longer offered stay on a request (Amy 2026-12-11).
   const keptSocks = !offerSocks && existing?.socks_size ? [existing.socks_size, existing.socks_color].filter(Boolean).join(", ") : "";
   const keptShells = !offerShells && existing?.shells_size ? existing.shells_size : "";
-  const problem = jerseyProblem(form, o.name_max, colors_, !!(keptSocks || keptShells));
+  const problem = jerseyProblem(form, o.name_max, colors_, !!(keptSocks || keptShells), o.blocked_numbers);
   const estimate = jerseyEstimate(form, o.prices, colors_);
   const saving = create.isPending || update.isPending;
   const set = <K extends keyof JerseyForm>(k: K, v: JerseyForm[K]) => {
@@ -201,10 +201,11 @@ export default function JerseyFormScreen() {
           value={form.number}
           onChangeText={(t) => {
             const n = t.replace(/\D/g, "").slice(0, 2);
-            if (n === "99") {
-              // Nobody wears 99 (owner 2026-12-10).
+            // The Equipment Manager's numbers that aren't allowed (99 to start).
+            const no = blockedMessage(n, o.blocked_numbers);
+            if (no) {
               set("number", "");
-              Alert.alert("99?", "You think you can wear 99? No chance. Pick another number.");
+              Alert.alert(no);
               return;
             }
             set("number", n);

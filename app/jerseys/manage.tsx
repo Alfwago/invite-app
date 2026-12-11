@@ -10,6 +10,7 @@ import { Badge, Button, Card, ErrorState, Loading } from "@/src/components/ui";
 import {
   useDeleteJersey,
   useJerseyManage,
+  useSetJerseyBlocked,
   useSetJerseyCaptain,
   useSetJerseyOffer,
   useSetJerseysDelivered,
@@ -46,6 +47,10 @@ export default function JerseyManageScreen() {
   const remove = useDeleteJersey();
   const offerMut = useSetJerseyOffer();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const blockMut = useSetJerseyBlocked();
+  const [blockedOpen, setBlockedOpen] = useState(false);
+  const [newNumber, setNewNumber] = useState("");
+  const [newMessage, setNewMessage] = useState("");
   const [priceDraft, setPriceDraft] = useState<Record<"jersey" | "socks" | "shells" | "shipping", string> | null>(null);
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [sharing, setSharing] = useState(false);
@@ -57,7 +62,32 @@ export default function JerseyManageScreen() {
   if (!allowed) return <ErrorState message="Only the Equipment Manager, President, Site Director and admins can see jersey orders." />;
   if (q.isLoading) return <Loading />;
   if (q.isError || !q.data) return <ErrorState message="Couldn't load jersey orders." onRetry={() => q.refetch()} />;
-  const { counts, offer, prices } = q.data;
+  const { counts, offer, prices, blocked_numbers: blocked } = q.data;
+
+  function addBlocked() {
+    blockMut.mutate(
+      { number: newNumber, message: newMessage },
+      {
+        onSuccess: () => {
+          setNewNumber("");
+          setNewMessage("");
+        },
+        onError: (err) => Alert.alert("Couldn't add it", errText(err)),
+      },
+    );
+  }
+
+  function removeBlocked(number: string) {
+    Alert.alert(`Allow #${number} again?`, undefined, [
+      { text: "Keep it", style: "cancel" },
+      {
+        text: "Allow",
+        style: "destructive",
+        onPress: () =>
+          blockMut.mutate({ number, remove: true }, { onError: (err) => Alert.alert("Couldn't remove it", errText(err)) }),
+      },
+    ]);
+  }
   const draft = priceDraft ?? {
     jersey: prices?.jersey ?? "",
     socks: prices?.socks ?? "",
@@ -224,6 +254,70 @@ export default function JerseyManageScreen() {
         </Card>
       ) : null}
 
+      {blocked ? (
+        // Numbers that aren't allowed, with their pop-up (owner 2026-12-11).
+        <Card>
+          <Tap
+            style={styles.settingsHead}
+            onPress={() => setBlockedOpen((o) => !o)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: blockedOpen }}
+            accessibilityLabel="Numbers that aren't allowed"
+          >
+            <View style={styles.flex}>
+              <Text style={styles.offerTitle}>Numbers that aren't allowed</Text>
+              {!blockedOpen ? (
+                <Text style={styles.muted}>{blocked.length ? blocked.map((b) => `#${b.number}`).join(", ") : "None"}</Text>
+              ) : null}
+            </View>
+            <Ionicons name={blockedOpen ? "chevron-up" : "chevron-down"} size={20} color={colors.gold} />
+          </Tap>
+          {blockedOpen ? (
+            <>
+              <Text style={styles.muted}>Players who type one of these get its pop-up and pick another number.</Text>
+              {blocked.map((b) => (
+                <View key={b.number} style={styles.blockedRow}>
+                  <Text style={styles.blockedNumber}>#{b.number}</Text>
+                  <Text style={[styles.flex, styles.blockedMessage]}>{b.message}</Text>
+                  <Tap onPress={() => removeBlocked(b.number)} accessibilityRole="button" accessibilityLabel={`Remove #${b.number}`}>
+                    <Text style={styles.blockedRemove}>Remove</Text>
+                  </Tap>
+                </View>
+              ))}
+              <View style={styles.blockedAdd}>
+                <TextInput
+                  style={[styles.priceInput, styles.blockedNumberInput]}
+                  value={newNumber}
+                  onChangeText={(t) => setNewNumber(t.replace(/\D/g, "").slice(0, 2))}
+                  placeholder="0–99"
+                  placeholderTextColor={colors.textMuted}
+                  keyboardType="number-pad"
+                  maxLength={2}
+                  accessibilityLabel="Number that isn't allowed"
+                />
+                <TextInput
+                  style={[styles.priceInput, styles.blockedMessageInput]}
+                  value={newMessage}
+                  onChangeText={setNewMessage}
+                  placeholder="Pop-up message"
+                  placeholderTextColor={colors.textMuted}
+                  maxLength={200}
+                  accessibilityLabel="Pop-up message"
+                />
+              </View>
+              <Text style={styles.muted}>Leave the message blank for "That number isn't available. Pick another number." Adding a number that's already here changes its message.</Text>
+              <View style={styles.offerRow}>
+                <Button
+                  label={blockMut.isPending ? "Saving…" : "Add"}
+                  onPress={addBlocked}
+                  disabled={!newNumber || blockMut.isPending}
+                />
+              </View>
+            </>
+          ) : null}
+        </Card>
+      ) : null}
+
       <View style={styles.chips}>
         {TABS.map((t) => {
           const on = status === t.key;
@@ -346,6 +440,20 @@ const styles = StyleSheet.create({
   offerLabel: { color: colors.text, fontSize: font.base },
   offerSub: { paddingLeft: spacing.lg },
   settingsHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  blockedRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  blockedNumber: { color: colors.text, fontSize: font.base, fontWeight: "800", minWidth: 36 },
+  blockedMessage: { color: colors.textMuted, fontSize: font.sm },
+  blockedRemove: { color: colors.gold, fontSize: font.sm, fontWeight: "700", paddingVertical: spacing.xs },
+  blockedAdd: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.md, marginBottom: spacing.xs },
+  blockedNumberInput: { minWidth: 64, textAlign: "center" },
+  blockedMessageInput: { flex: 1, textAlign: "left" },
   pricesTitle: { marginTop: spacing.lg },
   priceBox: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   priceInput: {

@@ -1466,6 +1466,14 @@ export interface JerseyOptions {
   /** Equipment Manager's prices, "85.00" or null (server 0.44.0+). */
   prices?: JerseyPrices;
   estimate_note?: string;
+  /** Numbers that aren't allowed (server 0.44.1+; older: 99 only). */
+  blocked_numbers?: BlockedJerseyNumber[];
+}
+
+/** A number players can't pick, with its pop-up (server 0.44.1+). */
+export interface BlockedJerseyNumber {
+  number: string;
+  message: string;
 }
 
 export interface JerseyPrices {
@@ -1544,6 +1552,8 @@ export interface JerseyManage {
   /** Which extras the order form offers (server 0.44.0+). */
   offer?: JerseyOffer;
   prices?: JerseyPrices;
+  /** The Equipment Manager's numbers that aren't allowed (server 0.44.1+). */
+  blocked_numbers?: BlockedJerseyNumber[];
   requests: JerseyRequest[];
   counts: { open: number; ordered: number; delivered?: number };
 }

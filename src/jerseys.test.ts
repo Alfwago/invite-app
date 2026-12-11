@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { EMPTY_JERSEY, NO_99, NOTHING_PICKED, jerseyBody, exportFilename, jerseyEstimate, jerseyExtras, jerseyProblem, jerseyTitle } from "./jerseys.ts";
+import { EMPTY_JERSEY, NO_99, NOTHING_PICKED, blockedMessage, jerseyBody, exportFilename, jerseyEstimate, jerseyExtras, jerseyProblem, jerseyTitle } from "./jerseys.ts";
 
 test("the form says what's missing", () => {
   assert.equal(jerseyProblem(EMPTY_JERSEY), "Pick a shoulder patch.");
@@ -74,4 +74,15 @@ test("what are you ordering: Jersey / Socks / Shells", () => {
     [["L", "", ["Black"]]],
   );
   assert.equal(jerseyTitle({ number: "", name_on_back: "", jersey_size: "", captain_letter: "" }), "No jersey");
+});
+
+test("numbers that aren't allowed come from the Equipment Manager's list", () => {
+  assert.equal(blockedMessage("99"), NO_99); // older server: 99 only
+  const list = [{ number: "13", message: "Unlucky." }];
+  assert.equal(blockedMessage("13", list), "Unlucky.");
+  assert.equal(blockedMessage("99", list), null);
+  assert.equal(blockedMessage("013".slice(1), list), "Unlucky.");
+  const f = { ...EMPTY_JERSEY, shoulder_patch: 1, number: "13", jersey_size: "L", name_blank: true };
+  assert.equal(jerseyProblem(f, 20, [], false, list), "Unlucky.");
+  assert.equal(jerseyProblem({ ...f, number: "99" }, 20, [], false, list), null);
 });

@@ -1158,6 +1158,15 @@ export function useSetJerseyOffer() {
   });
 }
 
+/** Numbers that aren't allowed (server 0.44.1). Refreshes the form too. */
+export function useSetJerseyBlocked() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (change: Parameters<typeof api.setJerseyBlocked>[0]) => api.setJerseyBlocked(change),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.jerseys }),
+  });
+}
+
 /** Staff delete any order (the owner deletes theirs from useJerseyActions). */
 export function useDeleteJersey() {
   const qc = useQueryClient();

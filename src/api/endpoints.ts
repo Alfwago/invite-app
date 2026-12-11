@@ -3,6 +3,7 @@ import { imageMimeType } from "../imageUpload";
 import type { BorrowPanel } from "../borrow";
 import type { SiteInvitePayload } from "../siteInvites";
 import type {
+  BlockedJerseyNumber,
   JerseyForm,
   JerseyManage,
   JerseyOffer,
@@ -1057,6 +1058,13 @@ export function setJerseyOffer(
   change: Partial<JerseyOffer> & { prices?: Partial<Record<keyof JerseyPrices, string>> },
 ): Promise<{ offer: JerseyOffer; prices?: JerseyPrices }> {
   return apiFetch("/api/jerseys/manage/offer/", { method: "POST", body: change });
+}
+
+/** Add / change a number that isn't allowed, or `remove` it (server 0.44.1). */
+export function setJerseyBlocked(
+  change: { number: string; message?: string; remove?: boolean },
+): Promise<{ blocked_numbers: BlockedJerseyNumber[] }> {
+  return apiFetch("/api/jerseys/manage/blocked/", { method: "POST", body: change });
 }
 
 /** Path of the vendor order sheet; src/jerseyExport.ts downloads it. */

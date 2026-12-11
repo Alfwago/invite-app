@@ -1,7 +1,7 @@
 // Jersey orders (1.9.0 / server 0.43.0, owner 2026-12-08). Pure helpers for
 // the form and lists; the server re-checks everything (jerseys.py).
 
-import type { JerseyForm, JerseyPrices, JerseyRequest } from "./api/types.ts";
+import type { BlockedJerseyNumber, JerseyForm, JerseyPrices, JerseyRequest } from "./api/types.ts";
 
 export const EMPTY_JERSEY: JerseyForm = {
   name_on_back: "",
@@ -67,13 +67,27 @@ export function formFrom(r: JerseyRequest): JerseyForm {
 /** Nobody wears 99 (owner 2026-12-10); the server says the same. */
 export const NO_99 = "99? You think you can wear 99? No chance. Pick another number.";
 
+/** The pop-up for a number that isn't allowed, or null. `blocked` is the
+ *  Equipment Manager's list (server 0.44.1); an older server: just 99. */
+export function blockedMessage(number: string, blocked?: BlockedJerseyNumber[]): string | null {
+  const list = blocked ?? [{ number: "99", message: NO_99 }];
+  return list.find((b) => b.number === number.trim())?.message ?? null;
+}
+
 /** `kept`: socks / shells no longer offered stay on the request, so it isn't empty. */
-export function jerseyProblem(f: JerseyForm, nameMax = 20, sockColors: string[] = [], kept = false): string | null {
+export function jerseyProblem(
+  f: JerseyForm,
+  nameMax = 20,
+  sockColors: string[] = [],
+  kept = false,
+  blocked?: BlockedJerseyNumber[],
+): string | null {
   if (!f.order_jersey && !f.order_socks && !f.order_shells && !kept) return NOTHING_PICKED;
   if (f.order_jersey) {
     if (f.shoulder_patch == null) return "Pick a shoulder patch.";
     if (!/^\d{1,2}$/.test(f.number.trim())) return "Enter a number from 0 to 99.";
-    if (f.number.trim() === "99") return NO_99;
+    const no = blockedMessage(f.number, blocked);
+    if (no) return no;
     if (!f.jersey_size) return "Pick a jersey size.";
     if (!f.name_blank && !f.name_on_back.trim()) return "Type the name for the back, or turn on Leave blank.";
     if (f.name_on_back.trim().length > nameMax) return `The name on the back can be ${nameMax} characters at most.`;
