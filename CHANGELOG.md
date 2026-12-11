@@ -26,10 +26,15 @@ error (they need 0.43.0); everything else is app-side.
   estimate); the form is its own screen and returns there (Amy's review).
   Shipping price; collapsible Order form settings; Delete only while
   Submitted.
-- **No jersey** (owner 2026-12-11): a "No jersey (socks and shells only)"
-  switch at the top of Request a Jersey hides the patch, name, number and
-  size; lists say "No jersey". Needs server 0.44.1 (the switch only shows
-  when the server offers it).
+- **What are you ordering?** (owner + Amy 2026-12-11): New Request starts
+  with Jersey / Socks / Shells chips (Jersey on for a new one; only offered
+  ones; none when only jerseys are offered) and shows just the ticked
+  items' sections. No more "No socks" / "No shells" chips; size chips are
+  radios for screen readers. Nothing ticked: "Pick at least one: Jersey,
+  Socks or Shells." Unticking keeps what was filled in until it's sent.
+  Socks / shells no longer offered stay on a request and the form says so.
+  Lists say "No jersey" for socks / shells only. Title "New Request",
+  button "Submit Request". Needs server 0.44.1.
 - **No 99** on a jersey (owner 2026-12-10): typing 99 pops up "99? You
   think you can wear 99? No chance. Pick another number." and clears it
   (server 0.44.1 refuses it too). The hint still says 0–99.

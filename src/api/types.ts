@@ -1463,8 +1463,6 @@ export interface JerseyOptions {
   offer_shells?: boolean;
   /** Sock colours players can pick, e.g. ["Black"] or ["Black", "Gold"] (0.44.0+). */
   sock_colors?: string[];
-  /** "No jersey (socks and shells only)" can be picked (server 0.44.1+). */
-  offer_no_jersey?: boolean;
   /** Equipment Manager's prices, "85.00" or null (server 0.44.0+). */
   prices?: JerseyPrices;
   estimate_note?: string;
@@ -1519,8 +1517,10 @@ export interface JerseyForm {
   socks_size: string;
   shells_size: string;
   shoulder_patch: number | null;
-  /** Socks and/or shells only: the jersey fields aren't sent (server 0.44.1+). */
-  no_jersey?: boolean;
+  /** What are you ordering (server 0.44.1+): unticked items are cleared. */
+  order_jersey: boolean;
+  order_socks: boolean;
+  order_shells: boolean;
 }
 
 export interface MyJerseys {

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { EMPTY_JERSEY, NO_99, NO_JERSEY_LABEL, exportFilename, jerseyEstimate, jerseyExtras, jerseyProblem, jerseyTitle } from "./jerseys.ts";
+import { EMPTY_JERSEY, NO_99, NOTHING_PICKED, jerseyBody, exportFilename, jerseyEstimate, jerseyExtras, jerseyProblem, jerseyTitle } from "./jerseys.ts";
 
 test("the form says what's missing", () => {
   assert.equal(jerseyProblem(EMPTY_JERSEY), "Pick a shoulder patch.");
@@ -36,7 +36,7 @@ test("export file name", () => {
 });
 
 test("sock colour is needed only when two are on offer", () => {
-  const f = { ...EMPTY_JERSEY, shoulder_patch: 1, number: "7", jersey_size: "L", name_blank: true, socks_size: "XL" };
+  const f = { ...EMPTY_JERSEY, shoulder_patch: 1, number: "7", jersey_size: "L", name_blank: true, order_socks: true, socks_size: "XL" };
   assert.equal(jerseyProblem(f, 20, ["Black"]), null);
   assert.equal(jerseyProblem(f, 20, ["Black", "Gold"]), "Pick a sock colour: Black, Gold or both.");
   assert.equal(jerseyProblem({ ...f, socks_colors: ["Gold"] }, 20, ["Black", "Gold"]), null);
@@ -48,7 +48,7 @@ test("sock colour is needed only when two are on offer", () => {
 
 test("cost estimate", () => {
   const prices = { jersey: "85.00", socks: "12.50", shells: null };
-  const f = { ...EMPTY_JERSEY, socks_size: "XL", socks_colors: ["Black", "Gold"], shells_size: "L" };
+  const f = { ...EMPTY_JERSEY, order_socks: true, order_shells: true, socks_size: "XL", socks_colors: ["Black", "Gold"], shells_size: "L" };
   assert.equal(jerseyEstimate(EMPTY_JERSEY, prices), 85);
   assert.equal(jerseyEstimate(f, prices, ["Black", "Gold"]), 110);
   assert.equal(jerseyEstimate(f, prices, ["Black"]), 97.5);
@@ -56,13 +56,20 @@ test("cost estimate", () => {
   assert.equal(jerseyEstimate(EMPTY_JERSEY, { ...prices, shipping: "9.50" }), 94.5);
 });
 
-test("no jersey: socks and/or shells only", () => {
-  const f = { ...EMPTY_JERSEY, no_jersey: true };
-  assert.equal(jerseyProblem(f), "With no jersey, pick socks or shells.");
-  assert.equal(jerseyProblem({ ...f, shells_size: "L" }), null);
-  assert.equal(jerseyProblem({ ...f, socks_size: "L" }, 20, ["Black", "Gold"]), "Pick a sock colour: Black, Gold or both.");
+test("what are you ordering: Jersey / Socks / Shells", () => {
+  const none = { ...EMPTY_JERSEY, order_jersey: false };
+  assert.equal(jerseyProblem(none), NOTHING_PICKED);
+  assert.equal(jerseyProblem(none, 20, [], true), null); // kept socks / shells
+  assert.equal(jerseyProblem({ ...none, order_socks: true }), "Pick a socks size.");
+  assert.equal(jerseyProblem({ ...none, order_shells: true }), "Pick a shells size.");
+  assert.equal(jerseyProblem({ ...none, order_socks: true, socks_size: "L" }, 20, ["Black", "Gold"]), "Pick a sock colour: Black, Gold or both.");
+  assert.equal(jerseyProblem({ ...none, order_shells: true, shells_size: "L" }), null);
+  // An unticked item's leftovers don't count, in the checks or the cost.
   const prices = { jersey: "85", socks: "12", shells: "40", shipping: "5" };
-  assert.equal(jerseyEstimate({ ...f, socks_size: "L" }, prices), 17);
+  assert.equal(jerseyEstimate({ ...none, order_socks: true, socks_size: "L", shells_size: "L" }, prices), 17);
+  assert.deepEqual(
+    [jerseyBody({ ...none, order_socks: true, socks_size: "L", shells_size: "L" }, ["Black"])].map((b) => [b.socks_size, b.shells_size, b.socks_colors]),
+    [["L", "", ["Black"]]],
+  );
   assert.equal(jerseyTitle({ number: "", name_on_back: "", jersey_size: "", captain_letter: "" }), "No jersey");
-  assert.equal(NO_JERSEY_LABEL, "No jersey (socks and shells only)");
 });

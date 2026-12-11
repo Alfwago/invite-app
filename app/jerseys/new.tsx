@@ -9,7 +9,7 @@ import { KeyboardAwareScrollView } from "@/src/components/KeyboardAwareScrollVie
 import { Tap } from "@/src/components/Tap";
 import { Button, Card, ErrorState, Loading } from "@/src/components/ui";
 import { useJerseyActions, useJerseys } from "@/src/hooks/queries";
-import { EMPTY_JERSEY, NO_JERSEY_LABEL, formFrom, jerseyEstimate, jerseyProblem } from "@/src/jerseys";
+import { EMPTY_JERSEY, NOTHING_PICKED, formFrom, jerseyBody, jerseyEstimate, jerseyProblem } from "@/src/jerseys";
 import { colors, font, radius, spacing } from "@/src/theme";
 
 function errText(err: unknown): string {
@@ -65,7 +65,13 @@ export default function JerseyFormScreen() {
   const { options: o, player_name } = q.data;
   if (editingId && !existing) return <ErrorState message="That request isn't there any more." />;
   const colors_ = o.sock_colors ?? [];
-  const problem = jerseyProblem(form, o.name_max, colors_);
+  // Missing (older server) = offered.
+  const offerSocks = o.offer_socks !== false;
+  const offerShells = o.offer_shells !== false;
+  // Socks / shells no longer offered stay on a request (Amy 2026-12-11).
+  const keptSocks = !offerSocks && existing?.socks_size ? [existing.socks_size, existing.socks_color].filter(Boolean).join(", ") : "";
+  const keptShells = !offerShells && existing?.shells_size ? existing.shells_size : "";
+  const problem = jerseyProblem(form, o.name_max, colors_, !!(keptSocks || keptShells));
   const estimate = jerseyEstimate(form, o.prices, colors_);
   const saving = create.isPending || update.isPending;
   const set = <K extends keyof JerseyForm>(k: K, v: JerseyForm[K]) => {
@@ -83,11 +89,8 @@ export default function JerseyFormScreen() {
   function submit() {
     if (problem) return;
     const onError = (err: unknown) => Alert.alert("Couldn't save", errText(err));
-    // One colour on offer: it's that one. No socks: no colour.
-    const body: JerseyForm = {
-      ...form,
-      socks_colors: !form.socks_size ? [] : colors_.length === 1 ? colors_ : form.socks_colors.filter((c) => colors_.includes(c)),
-    };
+    // Unticked items blanked; one colour on offer is that one.
+    const body = jerseyBody(form, colors_);
     if (editingId) {
       update.mutate(
         { id: editingId, form: body },
@@ -101,42 +104,63 @@ export default function JerseyFormScreen() {
     });
   }
 
-  const chips = (key: "jersey_size" | "socks_size" | "shells_size", values: string[], none?: string) => (
+  const chips = (key: "jersey_size" | "socks_size" | "shells_size", values: string[]) => (
     <View style={styles.chips}>
-      {none ? (
-        <Tap style={[styles.chip, !form[key] && styles.chipOn]} onPress={() => set(key, "")}>
-          <Text style={[styles.chipText, !form[key] && styles.chipTextOn]}>{none}</Text>
-        </Tap>
-      ) : null}
       {values.map((v) => (
-        <Tap key={v} style={[styles.chip, form[key] === v && styles.chipOn]} onPress={() => set(key, v)}>
+        <Tap
+          key={v}
+          style={[styles.chip, form[key] === v && styles.chipOn]}
+          onPress={() => set(key, v)}
+          accessibilityRole="radio"
+          accessibilityState={{ checked: form[key] === v }}
+        >
           <Text style={[styles.chipText, form[key] === v && styles.chipTextOn]}>{v}</Text>
         </Tap>
       ))}
     </View>
   );
 
+  // What are you ordering (owner + Amy 2026-12-11): tick one or more.
+  const picks = (
+    [
+      ["order_jersey", "Jersey", true],
+      ["order_socks", "Socks", offerSocks],
+      ["order_shells", "Shells", offerShells],
+    ] as const
+  ).filter(([, , offered]) => offered);
+
   return (
     <KeyboardAwareScrollView style={styles.screen} contentContainerStyle={styles.body}>
-      <Stack.Screen options={{ title: editingId ? "Change your request" : "Request a Jersey" }} />
+      <Stack.Screen options={{ title: editingId ? "Change your request" : "New Request" }} />
       <Card>
         <Text style={styles.muted}>For {player_name}. It goes to the Equipment Manager for the next order.</Text>
 
-        {o.offer_no_jersey ? (
-          // Socks and/or shells only (owner 2026-12-11): the jersey fields go away.
-          <View style={styles.blankRow}>
-            <Text style={styles.noJerseyLabel}>{NO_JERSEY_LABEL}</Text>
-            <Switch
-              value={!!form.no_jersey}
-              onValueChange={(v) => set("no_jersey", v)}
-              trackColor={{ true: colors.gold, false: colors.border }}
-              thumbColor="#fff"
-              accessibilityLabel={NO_JERSEY_LABEL}
-            />
-          </View>
+        {picks.length > 1 ? (
+          <>
+            <Text style={styles.label}>What are you ordering?</Text>
+            <Text style={styles.muted}>Pick one or more.</Text>
+            <View style={[styles.chips, styles.picks]}>
+              {picks.map(([key, label]) => {
+                const on = form[key];
+                return (
+                  <Tap
+                    key={key}
+                    style={[styles.chip, on && styles.chipOn]}
+                    onPress={() => set(key, !on)}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: on }}
+                  >
+                    <Text style={[styles.chipText, on && styles.chipTextOn]}>{label}</Text>
+                  </Tap>
+                );
+              })}
+            </View>
+          </>
         ) : null}
+        {keptSocks ? <Text style={styles.muted}>Your socks ({keptSocks}) stay on this request.</Text> : null}
+        {keptShells ? <Text style={styles.muted}>Your shells ({keptShells}) stay on this request.</Text> : null}
 
-        {!form.no_jersey ? (
+        {form.order_jersey ? (
         <>
         <Text style={styles.label}>Shoulder patch</Text>
         <Dropdown
@@ -196,11 +220,11 @@ export default function JerseyFormScreen() {
         </>
         ) : null}
 
-        {/* Hidden until the Equipment Manager offers them (server 0.44.0). */}
-        {o.offer_socks !== false ? (
+        {/* Only when offered and ticked. */}
+        {offerSocks && form.order_socks ? (
           <>
             <Text style={styles.label}>Socks size</Text>
-            {chips("socks_size", o.sock_sizes, "No socks")}
+            {chips("socks_size", o.sock_sizes)}
             {form.socks_size && colors_.length > 1 ? (
               <>
                 <Text style={styles.label}>Sock colour (one or both)</Text>
@@ -229,10 +253,10 @@ export default function JerseyFormScreen() {
           </>
         ) : null}
 
-        {o.offer_shells !== false ? (
+        {offerShells && form.order_shells ? (
           <>
             <Text style={styles.label}>Shells size</Text>
-            {chips("shells_size", o.shell_sizes, "No shells")}
+            {chips("shells_size", o.shell_sizes)}
           </>
         ) : null}
 
@@ -249,14 +273,15 @@ export default function JerseyFormScreen() {
 
         <View style={styles.actions}>
           <Button
-            label={saving ? "Saving…" : editingId ? "Save changes" : "Submit Jersey Request"}
+            label={saving ? "Saving…" : editingId ? "Save changes" : "Submit Request"}
             onPress={submit}
             disabled={!!problem || saving}
           />
           <Button label="Cancel" variant="secondary" onPress={() => router.back()} />
         </View>
         {/* Show what's missing once they've started filling it in. */}
-        {problem && (form.no_jersey || form.shoulder_patch != null || form.number || form.jersey_size || form.name_on_back) ? (
+        {problem &&
+        (problem === NOTHING_PICKED || form.order_socks || form.order_shells || form.shoulder_patch != null || form.number || form.jersey_size || form.name_on_back) ? (
           <Text style={styles.problem}>{problem}</Text>
         ) : null}
       </Card>
@@ -286,7 +311,7 @@ const styles = StyleSheet.create({
   problem: { color: colors.amber, fontSize: font.sm, marginTop: spacing.sm },
   blankRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, marginTop: spacing.sm },
   blankLabel: { color: colors.textMuted, fontSize: font.sm, flex: 1 },
-  noJerseyLabel: { color: colors.text, fontWeight: "700", fontSize: font.sm, flex: 1 },
+  picks: { marginTop: spacing.xs },
   input: {
     backgroundColor: colors.bg,
     borderColor: colors.border,
