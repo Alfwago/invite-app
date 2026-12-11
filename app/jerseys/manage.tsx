@@ -368,8 +368,9 @@ export default function JerseyManageScreen() {
                     <Text style={styles.title}>{jerseyTitle(r)}</Text>
                     {jerseyExtras(r) ? <Text style={styles.muted}>{jerseyExtras(r)}</Text> : null}
                     <View style={styles.captainRow}>
-                      <Text style={styles.muted}>Captain</Text>
-                      {letters.map((l) => {
+                      {/* No jersey, no captain letter (server 0.44.1). */}
+                      {r.jersey_size ? <Text style={styles.muted}>Captain</Text> : null}
+                      {(r.jersey_size ? letters : []).map((l) => {
                         const sel = r.captain_letter === l;
                         return (
                           <Tap
