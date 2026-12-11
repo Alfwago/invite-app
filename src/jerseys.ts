@@ -12,14 +12,17 @@ export const EMPTY_JERSEY: JerseyForm = {
   socks_size: "",
   shells_size: "",
   shoulder_patch: null,
+  no_jersey: false,
 };
+
+export const NO_JERSEY_LABEL = "No jersey (socks and shells only)";
 
 /** Estimated cost of the form at the Equipment Manager's prices, or null
  *  when there's no jersey price. Socks are per pair (Black + Gold = 2). */
 export function jerseyEstimate(f: JerseyForm, prices: JerseyPrices | undefined, sockColors: string[] = []): number | null {
   const n = (v: string | null | undefined) => (v ? Number(v) : 0);
   if (!prices?.jersey) return null;
-  let total = n(prices.jersey);
+  let total = f.no_jersey ? 0 : n(prices.jersey);
   if (f.socks_size) {
     const pairs = sockColors.length > 1 ? Math.max(1, f.socks_colors.filter((c) => sockColors.includes(c)).length) : 1;
     total += n(prices.socks) * pairs;
@@ -40,6 +43,7 @@ export function formFrom(r: JerseyRequest): JerseyForm {
     socks_size: r.socks_size,
     shells_size: r.shells_size,
     shoulder_patch: r.shoulder_patch_id,
+    no_jersey: !!r.no_jersey || !r.jersey_size,
   };
 }
 
@@ -48,6 +52,12 @@ export function formFrom(r: JerseyRequest): JerseyForm {
 export const NO_99 = "99? You think you can wear 99? No chance. Pick another number.";
 
 export function jerseyProblem(f: JerseyForm, nameMax = 20, sockColors: string[] = []): string | null {
+  if (f.no_jersey) {
+    if (!f.socks_size && !f.shells_size) return "With no jersey, pick socks or shells.";
+    if (f.socks_size && sockColors.length > 1 && !f.socks_colors.some((c) => sockColors.includes(c)))
+      return `Pick a sock colour: ${sockColors.join(", ")} or both.`;
+    return null;
+  }
   if (f.shoulder_patch == null) return "Pick a shoulder patch.";
   if (!/^\d{1,2}$/.test(f.number.trim())) return "Enter a number from 0 to 99.";
   if (f.number.trim() === "99") return NO_99;
@@ -61,6 +71,7 @@ export function jerseyProblem(f: JerseyForm, nameMax = 20, sockColors: string[] 
 
 /** "#07 MALONE · XL · C" */
 export function jerseyTitle(r: Pick<JerseyRequest, "number" | "name_on_back" | "jersey_size" | "captain_letter">): string {
+  if (!r.jersey_size) return "No jersey";
   const head = `#${r.number}${r.name_on_back ? ` ${r.name_on_back}` : ""}`;
   return [head, r.jersey_size, r.captain_letter].filter(Boolean).join(" · ");
 }

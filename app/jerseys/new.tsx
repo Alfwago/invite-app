@@ -9,7 +9,7 @@ import { KeyboardAwareScrollView } from "@/src/components/KeyboardAwareScrollVie
 import { Tap } from "@/src/components/Tap";
 import { Button, Card, ErrorState, Loading } from "@/src/components/ui";
 import { useJerseyActions, useJerseys } from "@/src/hooks/queries";
-import { EMPTY_JERSEY, formFrom, jerseyEstimate, jerseyProblem } from "@/src/jerseys";
+import { EMPTY_JERSEY, NO_JERSEY_LABEL, formFrom, jerseyEstimate, jerseyProblem } from "@/src/jerseys";
 import { colors, font, radius, spacing } from "@/src/theme";
 
 function errText(err: unknown): string {
@@ -122,6 +122,22 @@ export default function JerseyFormScreen() {
       <Card>
         <Text style={styles.muted}>For {player_name}. It goes to the Equipment Manager for the next order.</Text>
 
+        {o.offer_no_jersey ? (
+          // Socks and/or shells only (owner 2026-12-11): the jersey fields go away.
+          <View style={styles.blankRow}>
+            <Text style={styles.noJerseyLabel}>{NO_JERSEY_LABEL}</Text>
+            <Switch
+              value={!!form.no_jersey}
+              onValueChange={(v) => set("no_jersey", v)}
+              trackColor={{ true: colors.gold, false: colors.border }}
+              thumbColor="#fff"
+              accessibilityLabel={NO_JERSEY_LABEL}
+            />
+          </View>
+        ) : null}
+
+        {!form.no_jersey ? (
+        <>
         <Text style={styles.label}>Shoulder patch</Text>
         <Dropdown
           options={o.patches.map((p) => ({ value: String(p.id), label: p.name }))}
@@ -177,6 +193,8 @@ export default function JerseyFormScreen() {
 
         <Text style={styles.label}>Jersey size</Text>
         {chips("jersey_size", o.jersey_sizes)}
+        </>
+        ) : null}
 
         {/* Hidden until the Equipment Manager offers them (server 0.44.0). */}
         {o.offer_socks !== false ? (
@@ -238,7 +256,7 @@ export default function JerseyFormScreen() {
           <Button label="Cancel" variant="secondary" onPress={() => router.back()} />
         </View>
         {/* Show what's missing once they've started filling it in. */}
-        {problem && (form.shoulder_patch != null || form.number || form.jersey_size || form.name_on_back) ? (
+        {problem && (form.no_jersey || form.shoulder_patch != null || form.number || form.jersey_size || form.name_on_back) ? (
           <Text style={styles.problem}>{problem}</Text>
         ) : null}
       </Card>
@@ -268,6 +286,7 @@ const styles = StyleSheet.create({
   problem: { color: colors.amber, fontSize: font.sm, marginTop: spacing.sm },
   blankRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, marginTop: spacing.sm },
   blankLabel: { color: colors.textMuted, fontSize: font.sm, flex: 1 },
+  noJerseyLabel: { color: colors.text, fontWeight: "700", fontSize: font.sm, flex: 1 },
   input: {
     backgroundColor: colors.bg,
     borderColor: colors.border,

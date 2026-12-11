@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { EMPTY_JERSEY, NO_99, exportFilename, jerseyEstimate, jerseyExtras, jerseyProblem, jerseyTitle } from "./jerseys.ts";
+import { EMPTY_JERSEY, NO_99, NO_JERSEY_LABEL, exportFilename, jerseyEstimate, jerseyExtras, jerseyProblem, jerseyTitle } from "./jerseys.ts";
 
 test("the form says what's missing", () => {
   assert.equal(jerseyProblem(EMPTY_JERSEY), "Pick a shoulder patch.");
@@ -54,4 +54,15 @@ test("cost estimate", () => {
   assert.equal(jerseyEstimate(f, prices, ["Black"]), 97.5);
   assert.equal(jerseyEstimate(f, { ...prices, jersey: null }), null);
   assert.equal(jerseyEstimate(EMPTY_JERSEY, { ...prices, shipping: "9.50" }), 94.5);
+});
+
+test("no jersey: socks and/or shells only", () => {
+  const f = { ...EMPTY_JERSEY, no_jersey: true };
+  assert.equal(jerseyProblem(f), "With no jersey, pick socks or shells.");
+  assert.equal(jerseyProblem({ ...f, shells_size: "L" }), null);
+  assert.equal(jerseyProblem({ ...f, socks_size: "L" }, 20, ["Black", "Gold"]), "Pick a sock colour: Black, Gold or both.");
+  const prices = { jersey: "85", socks: "12", shells: "40", shipping: "5" };
+  assert.equal(jerseyEstimate({ ...f, socks_size: "L" }, prices), 17);
+  assert.equal(jerseyTitle({ number: "", name_on_back: "", jersey_size: "", captain_letter: "" }), "No jersey");
+  assert.equal(NO_JERSEY_LABEL, "No jersey (socks and shells only)");
 });

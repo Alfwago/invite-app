@@ -26,6 +26,10 @@ error (they need 0.43.0); everything else is app-side.
   estimate); the form is its own screen and returns there (Amy's review).
   Shipping price; collapsible Order form settings; Delete only while
   Submitted.
+- **No jersey** (owner 2026-12-11): a "No jersey (socks and shells only)"
+  switch at the top of Request a Jersey hides the patch, name, number and
+  size; lists say "No jersey". Needs server 0.44.1 (the switch only shows
+  when the server offers it).
 - **No 99** on a jersey (owner 2026-12-10): typing 99 pops up "99? You
   think you can wear 99? No chance. Pick another number." and clears it
   (server 0.44.1 refuses it too). The hint still says 0–99.
