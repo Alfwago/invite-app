@@ -4,6 +4,15 @@ Dates are when the work was done, not released. iOS ships through the App
 Store (1.8.2 live 2026-11-18); Android ships as a direct-download APK from the
 site's Get the App page.
 
+## Unreleased — next app version (after 1.9.0)
+
+- **Who reacted** (owner 2026-12-12). Touch and hold a reaction pill on a
+  message board, an event's messages or a DM: a sheet lists every reaction
+  on that message with who made it ("You" first), the held one on top. A
+  tap still toggles your reaction. Needs server 0.44.3 for names on board
+  and event messages (DMs already had them); an older server shows "2
+  people" instead of names. `src/whoReacted.ts` + `WhoReacted` sheet.
+
 ## 2026-12-11 — 1.9.0 (iOS build 45; Android versionCode 19)
 
 Build 43 was uploaded to App Store Connect but not sent for review; build 44

@@ -807,6 +807,9 @@ export interface MessageReaction {
   emoji: string;
   count: number;
   mine: boolean;
+  /** Who reacted, "You" first (server 0.44.3; DMs had it already). Older
+   *  servers leave it out of board and event messages. */
+  names?: string[];
 }
 
 /** Shape shared by the message boards and per-event threads. */

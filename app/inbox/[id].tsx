@@ -19,6 +19,7 @@ import { ApiError } from "@/src/api/client";
 import type { DMMessage } from "@/src/api/types";
 import { LinkText } from "@/src/components/LinkText";
 import { Tap } from "@/src/components/Tap";
+import { WhoReacted, type WhoReactedFor } from "@/src/components/chat/WhoReacted";
 import { ErrorState, Loading } from "@/src/components/ui";
 import { formatDateTime } from "@/src/format";
 import { useDeleteDmThread, useDmMessageActions, useDmThread, useSendDm } from "@/src/hooks/queries";
@@ -40,6 +41,8 @@ export default function DmThreadScreen() {
   const actions = useDmMessageActions(who);
   const clear = useDeleteDmThread();
   const [draft, setDraft] = useState("");
+  // Who reacted (owner 2026-12-12): a held reaction pill.
+  const [whoFor, setWhoFor] = useState<WhoReactedFor>(null);
   const [editing, setEditing] = useState<{ id: number; original: string } | null>(null);
   const listRef = useRef<FlatList<DMMessage>>(null);
   const headerHeight = useHeaderHeight();
@@ -189,6 +192,7 @@ export default function DmThreadScreen() {
               onLongPress={() => longPress(item)}
               onClear={() => clearOne(item)}
               onToggleReaction={(e) => actions.react.mutate({ messageId: item.id, emoji: e })}
+              onWhoReacted={(e) => setWhoFor({ reactions: item.reactions, emoji: e })}
             />
           )}
           ListEmptyComponent={<Text style={styles.empty}>No messages yet.</Text>}
@@ -239,6 +243,7 @@ export default function DmThreadScreen() {
           <Text style={styles.readonly}>You can&apos;t reply to this player.</Text>
         ) : null}
       </KeyboardAvoidingView>
+      <WhoReacted value={whoFor} onClose={() => setWhoFor(null)} />
     </>
   );
 }
@@ -249,12 +254,14 @@ function Bubble({
   onLongPress,
   onClear,
   onToggleReaction,
+  onWhoReacted,
 }: {
   msg: DMMessage;
   onEvent: (eventId: number) => void;
   onLongPress: () => void;
   onClear: () => void;
   onToggleReaction: (emoji: string) => void;
+  onWhoReacted: (emoji: string) => void;
 }) {
   if (msg.is_system) {
     return (
@@ -302,6 +309,10 @@ function Bubble({
             <Tap
               key={r.emoji}
               onPress={() => onToggleReaction(r.emoji)}
+              onLongPress={() => onWhoReacted(r.emoji)}
+              delayLongPress={300}
+              accessibilityLabel={`${r.emoji} ${r.count}`}
+              accessibilityHint="Tap to react. Touch and hold to see who reacted."
               style={[styles.pill, r.mine && styles.pillMine]}
             >
               <Text style={styles.pillText}>

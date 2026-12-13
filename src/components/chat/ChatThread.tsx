@@ -27,6 +27,7 @@ import { Tap } from "@/src/components/Tap";
 import { ErrorState, Loading } from "@/src/components/ui";
 import { LinkText } from "@/src/components/LinkText";
 import { ImageViewer } from "@/src/components/chat/ImageViewer";
+import { WhoReacted, type WhoReactedFor } from "@/src/components/chat/WhoReacted";
 import { colors, font, radius, spacing } from "@/src/theme";
 
 const MENTION_TRIGGER = /(?:^|\s)@([\p{L}\p{N}'’.\- ]{0,40})$/u;
@@ -122,6 +123,8 @@ export function ChatThread({
   // on tap (in the row, or here) never appeared.
   const [viewing, setViewing] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  // Who reacted (owner 2026-12-12): a held reaction pill.
+  const [whoFor, setWhoFor] = useState<WhoReactedFor>(null);
   const [picks, setPicks] = useState<{ id: number; name: string }[]>([]);
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const headerHeight = useHeaderHeight();
@@ -288,6 +291,7 @@ export function ChatThread({
                   onLongPress={() => setSheetFor(item)}
                   onOpenImage={setViewing}
                   onToggleReaction={(emoji) => onReact(item.id, emoji)}
+                  onWhoReacted={(emoji) => setWhoFor({ reactions: item.reactions, emoji })}
                   onQuotePress={jumpTo}
                   flash={flashId === item.id}
                 />
@@ -458,6 +462,7 @@ export function ChatThread({
         </Tap>
       </Modal>
       <ImageViewer uri={viewing} onClose={() => setViewing(null)} />
+      <WhoReacted value={whoFor} onClose={() => setWhoFor(null)} />
     </KeyboardAvoidingView>
   );
 }
@@ -468,6 +473,7 @@ function MessageRow({
   onLongPress,
   onOpenImage,
   onToggleReaction,
+  onWhoReacted,
   onQuotePress,
   flash,
 }: {
@@ -476,6 +482,7 @@ function MessageRow({
   onLongPress: () => void;
   onOpenImage: (uri: string) => void;
   onToggleReaction: (emoji: string) => void;
+  onWhoReacted: (emoji: string) => void;
   onQuotePress: (id: number) => void;
   flash: boolean;
 }) {
@@ -542,6 +549,10 @@ function MessageRow({
               <Tap
                 key={r.emoji}
                 onPress={() => onToggleReaction(r.emoji)}
+                onLongPress={() => onWhoReacted(r.emoji)}
+                delayLongPress={300}
+                accessibilityLabel={`${r.emoji} ${r.count}`}
+                accessibilityHint="Tap to react. Touch and hold to see who reacted."
                 style={[styles.reactPill, r.mine && styles.reactPillOn]}
               >
                 <Text style={styles.reactPillText}>
