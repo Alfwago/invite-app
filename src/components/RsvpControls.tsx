@@ -10,6 +10,7 @@ import { Button } from "@/src/components/ui";
 import { useRsvp } from "@/src/hooks/queries";
 import { isUnanswered } from "@/src/inviteBadge";
 import { lateChangeWarning, lateDropOwedNote } from "@/src/lateChange";
+import { switchWarning } from "@/src/rsvpSwitch";
 import { colors, radius, spacing } from "@/src/theme";
 import { Alert } from "react-native";
 import { useMutation } from "@tanstack/react-query";
@@ -82,6 +83,26 @@ export function RsvpControls({ event }: { event: EventDetail }) {
   // A borrowed player dropping out of a locked roster can't get back in on
   // their own — say so first.
   function confirmThenSubmit() {
+    // Switching sides to a full one (owner 2026-12-13): the server puts them
+    // on that side's waitlist, so say so first.
+    const switchNote = switchWarning({
+      answeredStatus: answered?.status,
+      answeredGoalie: answered?.is_goalie,
+      choice,
+      asGoalie,
+      rsvpSwitch: event.rsvp_switch,
+    });
+    if (switchNote) {
+      Alert.alert("Switch anyway?", switchNote, [
+        { text: "Keep my spot", style: "cancel" },
+        { text: "Switch", style: "destructive", onPress: confirmBorrowThenSubmit },
+      ]);
+      return;
+    }
+    confirmBorrowThenSubmit();
+  }
+
+  function confirmBorrowThenSubmit() {
     const wasYes = current?.status === "YES";
     const lockedForThem = current?.is_goalie ? event.goalie_rsvp_locked : event.rsvp_locked;
     if (event.my_borrow && wasYes && choice !== "YES" && lockedForThem) {
@@ -201,6 +222,13 @@ export function RsvpControls({ event }: { event: EventDetail }) {
 
       {showGoalieToggle ? (
         <ToggleRow label="Playing goalie" value={asGoalie} onChange={setAsGoalie} />
+      ) : null}
+      {showGoalieToggle && answered?.status === "YES" && asGoalie !== answered.is_goalie ? (
+        <Text style={styles.switchNote}>
+          {event.rsvp_switch?.waitlist
+            ? `${asGoalie ? "Goalie" : "Skater"} spots are full: saving puts you on the waitlist.`
+            : `Save to switch to ${asGoalie ? "goalie" : "skater"}.`}
+        </Text>
       ) : null}
       {showBeer ? <ToggleRow label="I can be Beer Guy" value={beerGuy} onChange={setBeerGuy} /> : null}
       {showWhiskey ? (
@@ -404,6 +432,7 @@ const styles = StyleSheet.create({
   counterValue: { color: colors.text, fontSize: 17, fontWeight: "700", minWidth: 22, textAlign: "center" },
   error: { color: colors.red, fontWeight: "600" },
   notice: { color: colors.amber },
+  switchNote: { color: colors.textMuted, fontSize: 13, marginTop: -4 },
   currentLine: { color: colors.textMuted, fontSize: 13, textAlign: "center" },
 
   guests: {

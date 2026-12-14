@@ -614,6 +614,9 @@ export interface EventDetail extends EventSummary {
   /** Server 0.36.0+: the skate's header art (event upload → night upload →
    *  night logo → default), same as the invite email. */
   header_image_url?: string | null;
+  /** Goalie & Skater on a Yes (server 0.44.3): the side they can switch
+   *  to and whether it's full (switching then means its waitlist). */
+  rsvp_switch?: { to: "goalie" | "skater"; waitlist: boolean } | null;
   /** Present on a `borrow` roster action's response. */
   borrow_result?: { name: string; role: "goalie" | "skater"; pushed: boolean };
   /** Present on a `make_permanent` response: false = already a member. */

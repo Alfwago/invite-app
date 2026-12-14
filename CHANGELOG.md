@@ -6,6 +6,13 @@ site's Get the App page.
 
 ## Unreleased — next app version (after 1.9.0)
 
+- **Goalie & Skater switching sides** (owner 2026-12-13). Change RSVP's
+  "Playing goalie" switch on a Yes now says what saving does ("Save to
+  switch to goalie." or "Goalie spots are full: saving puts you on the
+  waitlist.") and asks before switching to a full side ("Keep my spot" /
+  "Switch"). Needs server 0.44.3 for the warning (`rsvp_switch`); the
+  switch itself already works from 1.9.0 and the server applies the
+  waitlist rule. `src/rsvpSwitch.ts`.
 - **Who reacted** (owner 2026-12-12). Touch and hold a reaction pill on a
   message board, an event's messages or a DM: a sheet lists every reaction
   on that message with who made it ("You" first), the held one on top. A
