@@ -9,6 +9,10 @@ site's Get the App page.
 - **Jerseys wording** (owner 2026-12-14). "Request a Jersey" is now "Order
   Request"; New Request's pick says "Jerseys" and the jersey section notes
   "Jerseys come as a set: one Black and one Gold (2 jerseys)."
+- **Jersey status pushes** (owner 2026-12-14, server 0.44.3). Tapping
+  "Your Request has been moved to Ordered/Delivered by the Equipment
+  Manager." opens Jerseys (refreshed). Equipment Manager's price line reads
+  "Jersey set".
 - **My Polls on Home** (owner 2026-12-14). Home's Links card has "My Polls",
   like the website's Quick links.
 - **Bender Rankings** (owner 2026-12-14, server 0.44.3, Bender Box Beta).

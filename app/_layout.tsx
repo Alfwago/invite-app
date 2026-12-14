@@ -94,6 +94,8 @@ function pushRoute(data: unknown): string | null {
   // Bender Reports (server 0.43.0): a new one for the director, or a
   // rejected one back to the reporter.
   if (d?.type === "bender_report") return d.to === "reporter" ? "/shame-box/report" : "/shame-box/approvals";
+  // A jersey request moved to Ordered / Delivered (server 0.44.3).
+  if (d?.type === "jersey") return "/jerseys";
   if (d?.kind === "board") return boardPushRoute(d.board);
   if (d?.kind === "dm") return d.from != null ? `/inbox/${d.from}` : "/inbox";
   if (d?.eventId != null) return `/event/${d.eventId}`;
@@ -155,6 +157,7 @@ function useNotificationHandling() {
       }
       if (d?.type === "shame_box") qc.invalidateQueries({ queryKey: keys.shameBox });
       if (d?.type === "bender_report") qc.invalidateQueries({ queryKey: ["shame-box", "reports"] });
+      if (d?.type === "jersey") qc.invalidateQueries({ queryKey: keys.jerseys });
       if (d?.eventId != null) {
         qc.invalidateQueries({ queryKey: keys.event(d.eventId) });
         qc.invalidateQueries({ queryKey: ["events"] });

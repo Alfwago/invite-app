@@ -27,7 +27,7 @@ const TABS: { key: JerseyStatus; label: string }[] = [
   { key: "all", label: "All" },
 ];
 
-const PRICE_LABELS = { jersey: "Jersey", socks: "Socks (pair)", shells: "Shells", shipping: "Shipping (per request)" } as const;
+const PRICE_LABELS = { jersey: "Jersey set", socks: "Socks (pair)", shells: "Shells", shipping: "Shipping (per request)" } as const;
 const OFFER_LABELS = { socks: "Socks", socks_black: "Black socks", socks_gold: "Gold socks", shells: "Shells" } as const;
 
 function errText(err: unknown): string {
