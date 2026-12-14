@@ -24,3 +24,30 @@ export function switchWarning({
   const Side = side[0].toUpperCase() + side.slice(1);
   return `${Side} spots are full. Switching puts you on the ${side} waitlist and gives up your ${was} spot.`;
 }
+
+/** Is this side full for a switch (the side they're not on now)? Only an
+ *  existing Yes gets `rsvp_switch`, so a first RSVP never shows "Full". */
+export function sideFull(rsvpSwitch: RsvpSwitch, side: "goalie" | "skater"): boolean {
+  return !!rsvpSwitch && rsvpSwitch.waitlist && rsvpSwitch.to === side;
+}
+
+/** The line under "Playing as" while a Yes is switching sides (Amy
+ *  2026-12-13): names the button, and says what a full side costs. */
+export function switchNote(args: {
+  answeredStatus?: string;
+  answeredGoalie?: boolean;
+  choice: string;
+  asGoalie: boolean;
+  rsvpSwitch: RsvpSwitch;
+}): string | null {
+  const { answeredStatus, answeredGoalie, choice, asGoalie, rsvpSwitch } = args;
+  if (answeredStatus !== "YES" || choice !== "YES") return null;
+  if (asGoalie === !!answeredGoalie) return null;
+  const side = asGoalie ? "goalie" : "skater";
+  const was = asGoalie ? "skater" : "goalie";
+  if (sideFull(rsvpSwitch, side)) {
+    const Side = side[0].toUpperCase() + side.slice(1);
+    return `${Side} spots are full. Saving puts you on the ${side} waitlist and gives up your ${was} spot.`;
+  }
+  return `Tap Save changes to switch to ${side}.`;
+}

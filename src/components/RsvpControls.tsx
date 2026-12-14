@@ -10,7 +10,7 @@ import { Button } from "@/src/components/ui";
 import { useRsvp } from "@/src/hooks/queries";
 import { isUnanswered } from "@/src/inviteBadge";
 import { lateChangeWarning, lateDropOwedNote } from "@/src/lateChange";
-import { switchWarning } from "@/src/rsvpSwitch";
+import { sideFull, switchNote, switchWarning } from "@/src/rsvpSwitch";
 import { colors, radius, spacing } from "@/src/theme";
 import { Alert } from "react-native";
 import { useMutation } from "@tanstack/react-query";
@@ -195,7 +195,13 @@ export function RsvpControls({ event }: { event: EventDetail }) {
       {locked ? (
         <Text style={styles.currentLine}>
           You&apos;re in as {answered!.status.replace("_", " ")}
-          {answered!.is_goalie && skating ? " (goalie)" : ""}
+          {skating && me?.is_goalie_skater && answered!.status === "YES"
+            ? answered!.is_goalie
+              ? " · Goalie"
+              : " · Skater"
+            : answered!.is_goalie && skating
+              ? " (goalie)"
+              : ""}
           {answered!.guest_count > 0 ? ` · ${answered!.guest_count} +1${answered!.guest_count === 1 ? "" : "s"}` : ""}
           {(answered!.family_count ?? 0) > 0 ? ` · ${answered!.family_count} family` : ""}
         </Text>
@@ -221,13 +227,52 @@ export function RsvpControls({ event }: { event: EventDetail }) {
       </View>
 
       {showGoalieToggle ? (
-        <ToggleRow label="Playing goalie" value={asGoalie} onChange={setAsGoalie} />
+        // Goalie & Skaters (Amy 2026-12-13): both sides named, the chosen
+        // one in gold — not an on/off switch where "off" meant skater.
+        <View style={styles.roleWrap}>
+          <Text style={styles.roleLabel}>Playing as</Text>
+          <View
+            style={styles.segment}
+            accessibilityRole="radiogroup"
+            accessibilityLabel="Playing as"
+            accessibilityState={locked ? { disabled: true } : undefined}
+          >
+            {(["skater", "goalie"] as const).map((side) => {
+              const on = asGoalie === (side === "goalie");
+              const full = sideFull(event.rsvp_switch, side);
+              const name = side === "goalie" ? "Goalie" : "Skater";
+              return (
+                <Tap
+                  key={side}
+                  onPress={() => setAsGoalie(side === "goalie")}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: on }}
+                  accessibilityLabel={full ? `${name}, full, saving puts you on the waitlist` : name}
+                  style={[styles.roleItem, on && styles.roleItemOn]}
+                >
+                  <Text style={[styles.roleText, on && styles.roleTextOn]}>{name}</Text>
+                  {full ? <Text style={[styles.roleFull, on && styles.roleTextOn]}>Full</Text> : null}
+                </Tap>
+              );
+            })}
+          </View>
+        </View>
       ) : null}
-      {showGoalieToggle && answered?.status === "YES" && asGoalie !== answered.is_goalie ? (
+      {showGoalieToggle && switchNote({
+        answeredStatus: answered?.status,
+        answeredGoalie: answered?.is_goalie,
+        choice,
+        asGoalie,
+        rsvpSwitch: event.rsvp_switch,
+      }) ? (
         <Text style={styles.switchNote}>
-          {event.rsvp_switch?.waitlist
-            ? `${asGoalie ? "Goalie" : "Skater"} spots are full: saving puts you on the waitlist.`
-            : `Save to switch to ${asGoalie ? "goalie" : "skater"}.`}
+          {switchNote({
+            answeredStatus: answered?.status,
+            answeredGoalie: answered?.is_goalie,
+            choice,
+            asGoalie,
+            rsvpSwitch: event.rsvp_switch,
+          })}
         </Text>
       ) : null}
       {showBeer ? <ToggleRow label="I can be Beer Guy" value={beerGuy} onChange={setBeerGuy} /> : null}
@@ -410,6 +455,22 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   segmentText: { color: colors.text, fontWeight: "700" },
+  roleWrap: { gap: spacing.xs },
+  roleLabel: { color: colors.textMuted, fontSize: 13, fontWeight: "600" },
+  roleItem: {
+    flex: 1,
+    minHeight: 44,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingVertical: spacing.sm,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  roleItemOn: { borderColor: colors.gold, backgroundColor: colors.goldDim },
+  roleText: { color: colors.textMuted, fontWeight: "700" },
+  roleTextOn: { color: colors.gold },
+  roleFull: { color: colors.amber, fontSize: 12, fontWeight: "600", marginTop: 2 },
   toggleRow: {
     flexDirection: "row",
     justifyContent: "space-between",

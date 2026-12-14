@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { switchWarning } from "./rsvpSwitch.ts";
+import { sideFull, switchNote, switchWarning } from "./rsvpSwitch.ts";
 
 const base = { answeredStatus: "YES", answeredGoalie: false, choice: "YES", asGoalie: true };
 
@@ -22,4 +22,25 @@ test("no warning with room, without a switch, or on an older server", () => {
   assert.equal(switchWarning({ ...base, choice: "NO", rsvpSwitch: { to: "goalie", waitlist: true } }), null);
   assert.equal(switchWarning({ ...base, answeredStatus: "MAYBE", rsvpSwitch: { to: "goalie", waitlist: true } }), null);
   assert.equal(switchWarning({ ...base, rsvpSwitch: undefined }), null);
+});
+
+test("the note under Playing as", () => {
+  assert.equal(
+    switchNote({ ...base, rsvpSwitch: { to: "goalie", waitlist: false } }),
+    "Tap Save changes to switch to goalie.",
+  );
+  assert.equal(
+    switchNote({ ...base, rsvpSwitch: { to: "goalie", waitlist: true } }),
+    "Goalie spots are full. Saving puts you on the goalie waitlist and gives up your skater spot.",
+  );
+  assert.equal(switchNote({ ...base, asGoalie: false, rsvpSwitch: { to: "goalie", waitlist: true } }), null);
+  assert.equal(switchNote({ ...base, answeredStatus: undefined, rsvpSwitch: null }), null);
+});
+
+test("Full only on the side they'd switch to", () => {
+  const full = { to: "goalie" as const, waitlist: true };
+  assert.equal(sideFull(full, "goalie"), true);
+  assert.equal(sideFull(full, "skater"), false);
+  assert.equal(sideFull({ to: "goalie", waitlist: false }, "goalie"), false);
+  assert.equal(sideFull(null, "goalie"), false);
 });
