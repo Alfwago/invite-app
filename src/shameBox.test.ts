@@ -10,8 +10,7 @@ import {
   shameBoxCardVisible,
   shameHeadline,
   shameRowMeta,
-  shortDate,
-} from "./shameBox.ts";
+  shortDate, rankingMeta } from "./shameBox.ts";
 
 function box(over: Partial<ShameBox>): ShameBox {
   return { title: "The Bender Box", entries: [], can_send: false, durations: [], reason_max: 140, ...over };
@@ -73,4 +72,9 @@ test("card shows for a Bender of the Week even when the box is empty", () => {
 test("queued headline", () => {
   assert.equal(shameHeadline({ is_me: false, name: "Pat", is_queued: true }), "Pat is up next in the Bender Box");
   assert.equal(shameHeadline({ is_me: true, name: "Pat", is_queued: true }), "You're up next in the Bender Box");
+});
+
+test("Bender Rankings row line", () => {
+  assert.equal(rankingMeta({ trips: 1, chirps: 0, weeks_won: 0 }), "1 trip · 0 chirps");
+  assert.equal(rankingMeta({ trips: 3, chirps: 1, weeks_won: 2 }), "3 trips · 1 chirp · 2× Bender of the Week");
 });

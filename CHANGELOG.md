@@ -6,6 +6,12 @@ site's Get the App page.
 
 ## Unreleased — next app version (after 1.9.0)
 
+- **My Polls on Home** (owner 2026-12-14). Home's Links card has "My Polls",
+  like the website's Quick links.
+- **Bender Rankings** (owner 2026-12-14, server 0.44.3, Bender Box Beta).
+  "Bender Rankings" in Home's Links opens an all-time board: most trips to
+  the Bender Box first, ties by chirps taken, with chirps and Bender of the
+  Week wins on each row, your own row highlighted.
 - **Directors: Move to goalie / Move to skater** (owner 2026-12-13, server
   0.44.3). On Manage's roster, a Goalie & Skater row has a "Move to goalie"
   (or "Move to skater") link. If that side is full the app asks first; the

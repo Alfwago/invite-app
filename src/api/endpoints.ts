@@ -3,6 +3,7 @@ import { imageMimeType } from "../imageUpload";
 import type { BorrowPanel } from "../borrow";
 import type { SiteInvitePayload } from "../siteInvites";
 import type {
+  BenderRankingRow,
   BlockedJerseyNumber,
   JerseyForm,
   JerseyManage,
@@ -546,6 +547,11 @@ export function fetchShameBoxPlayers(
   signal?: AbortSignal,
 ): Promise<{ players: { id: number; name: string; busy?: string }[] }> {
   return apiFetch("/api/shame-box/players/", { signal });
+}
+
+/** All-time Bender Rankings (server 0.44.3). */
+export function fetchBenderRankings(signal?: AbortSignal): Promise<{ rows: BenderRankingRow[] }> {
+  return apiFetch("/api/shame-box/rankings/", { signal });
 }
 
 export function fetchShameChirpOptions(signal?: AbortSignal): Promise<{ presets: string[]; options: string[] }> {

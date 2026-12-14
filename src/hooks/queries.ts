@@ -72,6 +72,7 @@ export const keys = {
   events: (past: boolean) => ["events", { past }] as const,
   event: (id: number | string) => ["event", String(id)] as const,
   shameBox: ["shame-box"] as const,
+  benderRankings: ["shame-box", "rankings"] as const,
   jerseys: ["jerseys"] as const,
   jerseyManage: (status: string) => ["jerseys", "manage", status] as const,
   shameBoxEntry: (id: number) => ["shame-box", "entry", id] as const,
@@ -987,6 +988,15 @@ export function useBranding() {
 
 /** Who's in the box. `enabled` = the Beta is on for this user; the server
  *  answers 403 otherwise. */
+export function useBenderRankings(enabled: boolean) {
+  return useQuery({
+    queryKey: keys.benderRankings,
+    queryFn: ({ signal }) => api.fetchBenderRankings(signal),
+    enabled,
+    staleTime: 60_000,
+  });
+}
+
 export function useShameBox(enabled: boolean) {
   return useQuery({
     queryKey: keys.shameBox,

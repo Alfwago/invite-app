@@ -75,3 +75,10 @@ export function shortDate(iso: string): string {
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   return y && m && d ? `${months[m - 1]} ${d}` : iso;
 }
+
+/** "3 trips · 12 chirps · 1× Bender of the Week" — a Bender Rankings row. */
+export function rankingMeta(r: { trips: number; chirps: number; weeks_won: number }): string {
+  const parts = [`${r.trips} trip${r.trips === 1 ? "" : "s"}`, `${r.chirps} chirp${r.chirps === 1 ? "" : "s"}`];
+  if (r.weeks_won > 0) parts.push(`${r.weeks_won}× Bender of the Week`);
+  return parts.join(" · ");
+}

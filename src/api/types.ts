@@ -1686,3 +1686,16 @@ export interface LockerRoomHealth {
   assessment?: { title: string; text: string } | null;
   tiers: { key: string; label: string; count: number }[];
 }
+
+/** One row of the all-time Bender Rankings (server 0.44.3): most trips
+ *  first, ties by chirps; tied on both = same rank. */
+export interface BenderRankingRow {
+  rank: number;
+  player_id: number;
+  name: string;
+  is_me: boolean;
+  trips: number;
+  chirps: number;
+  weeks_won: number;
+  badge: CareerBadge | null;
+}

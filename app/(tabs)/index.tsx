@@ -242,6 +242,8 @@ const HOME_LINKS: { label: string; icon: keyof typeof Ionicons.glyphMap; url?: s
   { label: "OBH Website", icon: "globe-outline", url: "https://www.obhockey.org" },
   { label: "OBH Store", icon: "cart-outline", url: "https://teamlocker.squadlocker.com/#/lockers/obh-275566" },
   { label: "Jerseys", icon: "shirt-outline", route: "/jerseys" },
+  // Owner 2026-12-14: same as the website's Home Quick links.
+  { label: "My Polls", icon: "stats-chart-outline", route: "/polls" },
 ];
 
 function LinksCard() {
@@ -249,7 +251,12 @@ function LinksCard() {
   const { me } = useAuth();
   // Bender Report (server 0.43.0) with the Bender Box Beta on.
   const links = hasBeta(me, SHAME_BOX)
-    ? [...HOME_LINKS, { label: "Bender Report", icon: "alert-circle-outline" as const, route: "/shame-box/report" }]
+    ? [
+        ...HOME_LINKS,
+        { label: "Bender Report", icon: "alert-circle-outline" as const, route: "/shame-box/report" },
+        // Owner 2026-12-14 (server 0.44.3).
+        { label: "Bender Rankings", icon: "trophy-outline" as const, route: "/shame-box/rankings" },
+      ]
     : HOME_LINKS;
   return (
     <Card>

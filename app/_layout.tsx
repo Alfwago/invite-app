@@ -269,6 +269,7 @@ function RootNavigator() {
       <Stack.Screen name="shame-box/[id]" options={{ title: "The Bender Box" }} />
       <Stack.Screen name="shame-box/send" options={{ title: "Send to the Bender Box", presentation: "modal" }} />
       <Stack.Screen name="shame-box/report" options={{ title: "Bender Report" }} />
+      <Stack.Screen name="shame-box/rankings" options={{ title: "Bender Rankings" }} />
       <Stack.Screen name="shame-box/approvals" options={{ title: "Bender Reports" }} />
       <Stack.Screen name="polls/index" options={{ title: "Polls" }} />
       <Stack.Screen name="polls/[id]" options={{ title: "Poll" }} />
