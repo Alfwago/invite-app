@@ -40,10 +40,10 @@ export default function JerseysScreen() {
   return (
     <KeyboardAwareScrollView style={styles.screen} contentContainerStyle={styles.body}>
       <Text style={styles.intro}>
-        Request a jersey and it goes to the Equipment Manager for the next order. Your requests and where they're at
+        Send an Order Request and it goes to the Equipment Manager for the next order. Your requests and where they're at
         are below.
       </Text>
-      <Button label="Request a Jersey" onPress={() => router.push("/jerseys/new" as never)} />
+      <Button label="Order Request" onPress={() => router.push("/jerseys/new" as never)} />
       {can_manage ? (
         <Button label="Equipment Manager" variant="secondary" onPress={() => router.push("/jerseys/manage" as never)} />
       ) : null}
@@ -52,7 +52,7 @@ export default function JerseysScreen() {
         <Text style={styles.title}>Your requests</Text>
         {requests.length === 0 ? (
           <Text style={styles.muted}>
-            You haven't requested a jersey yet. Tap Request a Jersey to pick your size, number and name. You can change
+            You haven't requested a jersey yet. Tap Order Request to pick your size, number and name. You can change
             it until it's ordered.
           </Text>
         ) : null}

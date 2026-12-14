@@ -18,7 +18,7 @@ export const EMPTY_JERSEY: JerseyForm = {
   order_shells: false,
 };
 
-export const NOTHING_PICKED = "Pick at least one: Jersey, Socks or Shells.";
+export const NOTHING_PICKED = "Pick at least one: Jerseys, Socks or Shells.";
 
 /** What goes to the server: unticked items blanked (older servers go by
  *  the sizes alone). */

@@ -123,7 +123,7 @@ export default function JerseyFormScreen() {
   // What are you ordering (owner + Amy 2026-12-11): tick one or more.
   const picks = (
     [
-      ["order_jersey", "Jersey", true],
+      ["order_jersey", "Jerseys", true],
       ["order_socks", "Socks", offerSocks],
       ["order_shells", "Shells", offerShells],
     ] as const
@@ -162,6 +162,8 @@ export default function JerseyFormScreen() {
 
         {form.order_jersey ? (
         <>
+        {/* Owner 2026-12-14: a jersey order is the pair. */}
+        <Text style={styles.setNote}>Jerseys come as a set: one Black and one Gold (2 jerseys).</Text>
         <Text style={styles.label}>Shoulder patch</Text>
         <Dropdown
           options={o.patches.map((p) => ({ value: String(p.id), label: p.name }))}
@@ -292,6 +294,7 @@ export default function JerseyFormScreen() {
 }
 
 const styles = StyleSheet.create({
+  setNote: { color: colors.text, fontSize: font.sm, fontWeight: "700", marginTop: spacing.sm },
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { padding: spacing.md, gap: spacing.md },
   title: { color: colors.text, fontSize: font.base, fontWeight: "800", marginBottom: spacing.xs },
