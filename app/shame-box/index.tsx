@@ -40,6 +40,11 @@ export default function ShameBoxScreen() {
       </Text>
 
       <Button label="File a Bender Report" onPress={() => router.push("/shame-box/report" as never)} />
+      <Button
+        label="🏆 Bender Rankings"
+        variant="secondary"
+        onPress={() => router.push("/shame-box/rankings" as never)}
+      />
       {can_send ? (
         <Button
           label="Send someone in directly"

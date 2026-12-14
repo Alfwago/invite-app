@@ -11,7 +11,8 @@ site's Get the App page.
 - **Bender Rankings** (owner 2026-12-14, server 0.44.3, Bender Box Beta).
   "Bender Rankings" in Home's Links opens an all-time board: most trips to
   the Bender Box first, ties by chirps taken, with chirps and Bender of the
-  Week wins on each row, your own row highlighted.
+  Week wins on each row, your own row highlighted. Also a button on the
+  Bender Box screen.
 - **Directors: Move to goalie / Move to skater** (owner 2026-12-13, server
   0.44.3). On Manage's roster, a Goalie & Skater row has a "Move to goalie"
   (or "Move to skater") link. If that side is full the app asks first; the
