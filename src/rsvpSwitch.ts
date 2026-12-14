@@ -51,3 +51,21 @@ export function switchNote(args: {
   }
   return `Tap Save changes to switch to ${side}.`;
 }
+
+/** Director roster: the link on a Goalie & Skater row and, when the side
+ *  they'd move to is full, the "anyway?" prompt (owner 2026-12-13). The
+ *  director keeps them in either way — it's the director's call. */
+export function directorSwitchCopy(name: string, isGoalie: boolean, sideFull: boolean) {
+  const to = isGoalie ? "skater" : "goalie";
+  const label = `Move to ${to}`;
+  if (!sideFull) return { to, label, confirm: null as null | { title: string; body: string } };
+  const Side = to[0].toUpperCase() + to.slice(1);
+  return {
+    to,
+    label,
+    confirm: {
+      title: `${Side} spots are full`,
+      body: `Move ${name} to ${to} anyway? They keep their spot, so ${to}s will be over the limit.`,
+    },
+  };
+}

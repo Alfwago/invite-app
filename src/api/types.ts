@@ -362,6 +362,10 @@ export interface RosterEntry {
   /** The late drop is on the public Late Scratches board (server 0.36.0
    *  build 97+, directors only). Missing on older servers → no Post control. */
   late_drop_posted?: boolean;
+  /** Directors: a Goalie & Skater they can move to the other side, and
+   *  whether that side is at capacity (server 0.44.3+). */
+  can_switch_side?: boolean;
+  side_full?: boolean;
 }
 
 export type PayOverride = "" | "comp" | "charge";
@@ -695,6 +699,7 @@ export type RosterAction =
   | { action: "remove_day_player"; day_player_id: number }
   | { action: "set_beer_guy"; player_id: number | null }
   | { action: "set_whiskey_guy"; player_id: number | null }
+  | { action: "switch_side"; player_id: number; to: "goalie" | "skater" }
   | { action: "guest_present"; player_id: number; guest_index: number; present: boolean }
   | { action: "guest_paid"; player_id: number; guest_index: number; paid: boolean }
   | { action: "remove_guest"; player_id: number; guest_index: number }

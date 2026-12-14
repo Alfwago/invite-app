@@ -6,6 +6,10 @@ site's Get the App page.
 
 ## Unreleased — next app version (after 1.9.0)
 
+- **Directors: Move to goalie / Move to skater** (owner 2026-12-13, server
+  0.44.3). On Manage's roster, a Goalie & Skater row has a "Move to goalie"
+  (or "Move to skater") link. If that side is full the app asks first; the
+  player keeps their spot either way.
 - **Goalie & Skater switching sides** (owner 2026-12-13; control by Amy).
   The "Playing goalie" on/off switch is now **Playing as: Skater | Goalie**,
   both sides named, the chosen one in gold, a side that's full for a switch

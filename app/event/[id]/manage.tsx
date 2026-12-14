@@ -46,6 +46,7 @@ import { LOCKER_ROOM_COLOR } from "@/src/lockerRoom";
 import { formatDateTime, formatEventDate, formatTime } from "@/src/format";
 import { fillPct, rosterHealth, spotsOpen } from "@/src/roster";
 import { roleTag } from "@/src/roleTag";
+import { directorSwitchCopy } from "@/src/rsvpSwitch";
 import {
   useCandidates,
   useDeleteEvent,
@@ -1560,6 +1561,17 @@ function RosterCard({
     ]);
   }
 
+  // Goalie & Skater: the director moves them to the other side (0.44.3).
+  function switchSide(entry: RosterEntry) {
+    const copy = directorSwitchCopy(entry.name, entry.is_goalie, !!entry.side_full);
+    const go = () => act({ action: "switch_side", player_id: entry.player_id, to: copy.to as "goalie" | "skater" });
+    if (!copy.confirm) return go();
+    Alert.alert(copy.confirm.title, copy.confirm.body, [
+      { text: "Cancel", style: "cancel" },
+      { text: copy.label, onPress: go },
+    ]);
+  }
+
   function confirmRemove(entry: RosterEntry) {
     const told = entry.is_borrowed ? " They'll be told they've been taken off this skate." : "";
     Alert.alert("Remove from roster?", `${entry.name} will be set to Not going.${told}`, [
@@ -1680,6 +1692,8 @@ function RosterCard({
               onPresent={(v) => act({ action: "set_present", player_id: p.player_id, present: v })}
               onPaid={(v) => act({ action: "set_paid", player_id: p.player_id, paid: v })}
               onRemove={() => confirmRemove(p)}
+              switchLabel={p.can_switch_side ? directorSwitchCopy(p.name, p.is_goalie, !!p.side_full).label : undefined}
+              onSwitchSide={p.can_switch_side ? () => switchSide(p) : undefined}
             />
           ))
         )}
@@ -2184,6 +2198,8 @@ function RosterAdminRow({
   onPresent,
   onPaid,
   onRemove,
+  switchLabel,
+  onSwitchSide,
 }: {
   name: string;
   isGoalie: boolean;
@@ -2233,6 +2249,9 @@ function RosterAdminRow({
   onPresent: (v: boolean) => void;
   onPaid: (v: boolean) => void;
   onRemove: () => void;
+  /** Goalie & Skater: "Move to goalie" / "Move to skater" (server 0.44.3+). */
+  switchLabel?: string;
+  onSwitchSide?: () => void;
 }) {
   // A director playing goalie keeps "ND" and gets "G" too (1.8.1).
   const goldTag = roleTag({
@@ -2330,6 +2349,20 @@ function RosterAdminRow({
           accessibilityLabel={`${makePermanentLabel}: ${name}`}
         >
           <Text style={styles.linkText}>{makePermanentLabel}</Text>
+        </Tap>
+      ) : null}
+
+      {onSwitchSide && switchLabel ? (
+        <Tap
+          feedback="icon"
+          onPress={onSwitchSide}
+          disabled={disabled}
+          hitSlop={6}
+          style={styles.makePermanent}
+          accessibilityRole="button"
+          accessibilityLabel={`${switchLabel}: ${name}`}
+        >
+          <Text style={styles.linkText}>{switchLabel}</Text>
         </Tap>
       ) : null}
 
