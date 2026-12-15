@@ -73,6 +73,7 @@ export const keys = {
   event: (id: number | string) => ["event", String(id)] as const,
   shameBox: ["shame-box"] as const,
   benderRankings: ["shame-box", "rankings"] as const,
+  badges: ["badges"] as const,
   jerseys: ["jerseys"] as const,
   jerseyManage: (status: string) => ["jerseys", "manage", status] as const,
   shameBoxEntry: (id: number) => ["shame-box", "entry", id] as const,
@@ -632,6 +633,19 @@ export function usePlayer(id: number | undefined) {
   });
 }
 
+/** The Site Director sets (badge) or removes (null) a player's badge (server 0.44.3+). */
+export function useSavePlayerBadge(playerId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (badge: { text: string; border: string; color: string } | null): Promise<unknown> =>
+      badge ? api.savePlayerBadge(playerId, badge) : api.clearPlayerBadge(playerId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: keys.badges });
+      qc.invalidateQueries({ queryKey: keys.player(playerId) });
+    },
+  });
+}
+
 export function useSaveMemberTitle(playerId: number) {
   const qc = useQueryClient();
   return useMutation({
@@ -988,6 +1002,16 @@ export function useBranding() {
 
 /** Who's in the box. `enabled` = the Beta is on for this user; the server
  *  answers 403 otherwise. */
+/** Every custom badge (server 0.44.3+). Small and shared by every name on
+ *  screen, so one cached query; refreshed every 5 minutes. */
+export function useBadges() {
+  return useQuery({
+    queryKey: keys.badges,
+    queryFn: ({ signal }) => api.fetchBadges(signal),
+    staleTime: 5 * 60_000,
+  });
+}
+
 export function useBenderRankings(enabled: boolean) {
   return useQuery({
     queryKey: keys.benderRankings,

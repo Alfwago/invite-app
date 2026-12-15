@@ -29,6 +29,7 @@ import { useEvent } from "@/src/hooks/queries";
 import { goingSections } from "@/src/rosterGroups";
 import { colors, font, radius, spacing } from "@/src/theme";
 import { usePullToRefresh } from "@/src/hooks/usePullToRefresh";
+import { NameBadge } from "@/src/components/NameBadge";
 
 const TABS: { key: RsvpStatus; label: string }[] = [
   { key: "YES", label: "Yes" },
@@ -414,6 +415,7 @@ function PlayerLine({ entry, skating }: { entry: RosterEntry; skating: boolean }
             {entry.name}
             {entry.guest_count > 0 ? ` +${entry.guest_count}` : ""}
           </Text>
+          <NameBadge userId={entry.player_id} />
           <BenderMark color={entry.bender_color} />
           <RoleTag entry={entry} />
           {entry.is_new ? <Badge text="NEW" tone="good" /> : null}

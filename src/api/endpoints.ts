@@ -3,7 +3,9 @@ import { imageMimeType } from "../imageUpload";
 import type { BorrowPanel } from "../borrow";
 import type { SiteInvitePayload } from "../siteInvites";
 import type {
+  BadgesResponse,
   BenderRankingRow,
+  CustomBadge,
   BlockedJerseyNumber,
   JerseyForm,
   JerseyManage,
@@ -694,6 +696,28 @@ export function fetchPlayers(
 
 export function fetchPlayer(id: number, signal?: AbortSignal): Promise<PlayerDetail> {
   return apiFetch(`/api/players/${id}/`, { signal });
+}
+
+/** Every custom badge, by user id (server 0.44.3+; older servers 404 → none). */
+export async function fetchBadges(signal?: AbortSignal): Promise<BadgesResponse> {
+  try {
+    return await apiFetch("/api/badges/", { signal });
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return { badges: {}, colors: [] };
+    throw e;
+  }
+}
+
+/** The Site Director sets a player's badge (server 0.44.3+). */
+export function savePlayerBadge(
+  id: number,
+  badge: { text: string; border: string; color: string },
+): Promise<{ badge: CustomBadge }> {
+  return apiFetch(`/api/players/${id}/badge/`, { method: "PUT", body: badge });
+}
+
+export function clearPlayerBadge(id: number): Promise<{ badge: null }> {
+  return apiFetch(`/api/players/${id}/badge/`, { method: "DELETE" });
 }
 
 /** A non-playing member's title (server 0.39.3); "" = the default. */

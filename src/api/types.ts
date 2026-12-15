@@ -87,6 +87,8 @@ export interface Me {
   /** Server 0.42.0+: the ones still in Beta (on for chosen people) — show a
    *  BETA tag. On for everyone = released, no tag. */
   beta_tagged?: string[];
+  /** Server 0.44.3+: the Site Director may set custom badges. */
+  can_assign_badges?: boolean;
   pending_name_change: PendingNameChange | null;
   pending_username_change: PendingUsernameChange | null;
   /** Only present on GET /api/me/, not on the PATCH response. */
@@ -1042,7 +1044,25 @@ export interface PlayerNightRow {
   can_edit: boolean;
 }
 
+/** A custom badge beside a name (server 0.44.3+, owner 2026-12-15). */
+export interface CustomBadge {
+  text: string;
+  kind: "letter" | "word" | "emoji";
+  /** "" = none; "circle" only for a single letter. */
+  border: "" | "circle" | "pill";
+  /** #RRGGBB: text and border (an emoji keeps its own colours). */
+  color: string;
+}
+
+export interface BadgesResponse {
+  /** Keyed by user id (as a string). */
+  badges: Record<string, CustomBadge>;
+  colors: string[];
+}
+
 export interface PlayerDetail {
+  /** Server 0.44.3+: their custom badge, or null. */
+  badge?: CustomBadge | null;
   id: number;
   name: string;
   profile_id: string;

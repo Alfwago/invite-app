@@ -6,6 +6,7 @@ import { Card, ErrorState, Loading } from "@/src/components/ui";
 import { useBenderRankings } from "@/src/hooks/queries";
 import { rankingMeta } from "@/src/shameBox";
 import { colors, font, spacing } from "@/src/theme";
+import { NameBadge } from "@/src/components/NameBadge";
 
 /** All-time Bender Rankings (owner 2026-12-14, server 0.44.3): most trips to
  *  the Bender Box first, a tie going to whoever took more chirps. */
@@ -50,6 +51,7 @@ export default function BenderRankingsScreen() {
                   <Text style={styles.name} numberOfLines={1}>
                     {r.is_me ? "You" : r.name}
                   </Text>
+                  <NameBadge userId={r.player_id} small />
                   {r.badge ? <Text style={[styles.badge, { color: r.badge.color }]}>Bender</Text> : null}
                 </View>
                 <Text style={styles.meta}>{rankingMeta(r)}</Text>

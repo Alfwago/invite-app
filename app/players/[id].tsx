@@ -11,12 +11,21 @@ import { Stack, useLocalSearchParams } from "expo-router";
 import Slider from "@react-native-community/slider";
 
 import { ApiError } from "@/src/api/client";
-import type { GlobalScore, PlayerDetail, PlayerNightRow } from "@/src/api/types";
+import type { CustomBadge, GlobalScore, PlayerDetail, PlayerNightRow } from "@/src/api/types";
+import { BORDERS, DEFAULT_BADGE_COLOR, badgeKind, badgeProblem, fitBorder, type BadgeBorder } from "@/src/badges";
+import { BadgeView, NameBadge } from "@/src/components/NameBadge";
 import { BenderTiles } from "@/src/components/Bender";
 import { RatingRadar } from "@/src/components/RatingRadar";
 import { Tap } from "@/src/components/Tap";
 import { Badge, Button, Card, ErrorState, Loading } from "@/src/components/ui";
-import { usePlayer, useSaveMemberTitle, useSavePrimaryNight, useSaveRatings } from "@/src/hooks/queries";
+import {
+  useBadges,
+  usePlayer,
+  useSaveMemberTitle,
+  useSavePlayerBadge,
+  useSavePrimaryNight,
+  useSaveRatings,
+} from "@/src/hooks/queries";
 import { PrimaryNightMetrics } from "@/src/components/PrimaryNightMetrics";
 import { formatScore, obhGrade } from "@/src/ratings";
 import { useAuth } from "@/src/auth/AuthContext";
@@ -162,6 +171,7 @@ export default function PlayerDetailScreen() {
         <Card>
           <View style={styles.headerRow}>
             <Text style={styles.name}>{player.name}</Text>
+            <NameBadge userId={player.id} />
             {player.player_type === "non_playing" ? (
               <Badge text="NON-PLAYER" tone="neutral" />
             ) : player.is_goalie ? (
@@ -195,6 +205,11 @@ export default function PlayerDetailScreen() {
           <Tile value={m.present_count} label="Skated" />
         </View>
         {player.bender ? <BenderTiles career={player.bender} Tile={Tile} tileRow={styles.tiles} /> : null}
+
+        {me?.can_assign_badges ? (
+          // Custom badge (server 0.44.3, owner 2026-12-15): Site Director only.
+          <BadgeEditorCard key={`${player.id}-${player.badge?.text ?? ""}`} playerId={player.id} name={player.name} badge={player.badge ?? null} />
+        ) : null}
 
         {player.member_title != null ? (
           // Non-playing member (server 0.39.3): a title instead of ratings.
@@ -453,6 +468,104 @@ function clamp(n: number, lo: number, hi: number) {
 
 /** A non-playing member's title (server 0.39.3, owner 2026-10-26): shown in
  *  Player Profiles instead of a PPV. Blank goes back to "🏒 Front Office". */
+const BORDER_LABEL: Record<BadgeBorder, string> = { "": "None", circle: "Circle", pill: "Pill" };
+
+function BadgeEditorCard({ playerId, name, badge }: { playerId: number; name: string; badge: CustomBadge | null }) {
+  const save = useSavePlayerBadge(playerId);
+  const swatches = useBadges().data?.colors ?? [];
+  const [text, setText] = useState(badge?.text ?? "");
+  const [border, setBorder] = useState<BadgeBorder>(badge?.border ?? "");
+  const [color, setColor] = useState(badge?.color ?? DEFAULT_BADGE_COLOR);
+  const kind = badgeKind(text);
+  const problem = text.trim() ? badgeProblem(text, border, color) : null;
+  const allowed = kind ? BORDERS[kind] : BORDERS.letter;
+  const preview: CustomBadge | null = kind && !problem ? { text: text.trim(), kind, border, color } : null;
+  const onError = (e: unknown) => Alert.alert("Couldn't save", e instanceof ApiError ? e.detail : "Try again.");
+  return (
+    <Card>
+      <Text style={styles.cardLabel}>Custom badge</Text>
+      <Text style={styles.sub}>Shows beside their name everywhere. Only the Site Director can set it.</Text>
+      <TextInput
+        style={styles.titleInput}
+        value={text}
+        onChangeText={(t) => {
+          setText(t);
+          setBorder((b) => fitBorder(t, b));
+        }}
+        placeholder="A letter, a word or an emoji"
+        placeholderTextColor={colors.textMuted}
+        maxLength={24}
+        autoCorrect={false}
+        accessibilityLabel="Badge text"
+      />
+      {kind ? (
+        <Text style={styles.sub}>
+          {kind === "letter" ? "Single letter: None, Circle or Pill" : kind === "word" ? "Word: None or Pill" : "Emoji: None or Pill"}
+        </Text>
+      ) : null}
+      <View style={styles.badgeChips}>
+        {(["", "circle", "pill"] as BadgeBorder[]).map((b) => {
+          const ok = allowed.includes(b);
+          const on = border === b;
+          return (
+            <Tap
+              key={b || "none"}
+              onPress={() => ok && setBorder(b)}
+              disabled={!ok}
+              style={[styles.badgeChip, on && styles.badgeChipOn, !ok && styles.badgeChipOff]}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on, disabled: !ok }}
+            >
+              <Text style={[styles.badgeChipText, on && styles.badgeChipTextOn]}>{BORDER_LABEL[b]}</Text>
+            </Tap>
+          );
+        })}
+      </View>
+      <View style={styles.badgeChips}>
+        {swatches.map((c) => (
+          <Tap
+            key={c}
+            onPress={() => setColor(c)}
+            style={[styles.swatch, { backgroundColor: c }, color.toLowerCase() === c && styles.swatchOn]}
+            accessibilityRole="radio"
+            accessibilityLabel={`Colour ${c}`}
+            accessibilityState={{ selected: color.toLowerCase() === c }}
+          />
+        ))}
+        <TextInput
+          style={[styles.titleInput, styles.hexInput]}
+          value={color}
+          onChangeText={(t) => setColor(t.startsWith("#") ? t : `#${t}`)}
+          autoCapitalize="none"
+          autoCorrect={false}
+          maxLength={7}
+          accessibilityLabel="Colour hex code"
+        />
+      </View>
+      <View style={styles.headerRow}>
+        <Text style={styles.sub}>Preview:</Text>
+        <Text style={styles.previewName}>{name}</Text>
+        {preview ? <BadgeView badge={preview} /> : null}
+      </View>
+      {problem ? <Text style={styles.badgeProblem}>{problem}</Text> : null}
+      <Button
+        label="Save badge"
+        onPress={() => save.mutate({ text: text.trim(), border, color }, { onError })}
+        disabled={!preview}
+        loading={save.isPending && save.variables != null}
+      />
+      {badge ? (
+        <Button
+          label="Remove badge"
+          variant="secondary"
+          onPress={() => save.mutate(null, { onError })}
+          loading={save.isPending && save.variables == null}
+        />
+      ) : null}
+    </Card>
+  );
+}
+
 function MemberTitleCard({ playerId, title, raw }: { playerId: number; title: string; raw: string }) {
   const save = useSaveMemberTitle(playerId);
   const [text, setText] = useState(raw);
@@ -487,6 +600,24 @@ function MemberTitleCard({ playerId, title, raw }: { playerId: number; title: st
 }
 
 const styles = StyleSheet.create({
+  badgeChips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, alignItems: "center" },
+  badgeChip: {
+    paddingVertical: 6,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.cardRaised,
+  },
+  badgeChipOn: { backgroundColor: colors.gold, borderColor: colors.gold },
+  badgeChipOff: { opacity: 0.35 },
+  badgeChipText: { color: colors.textMuted, fontSize: font.sm, fontWeight: "700" },
+  badgeChipTextOn: { color: colors.goldText },
+  swatch: { width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: colors.border },
+  swatchOn: { borderColor: "#fff" },
+  hexInput: { minWidth: 96, paddingVertical: 6 },
+  previewName: { color: colors.text, fontSize: font.base, fontWeight: "700" },
+  badgeProblem: { color: colors.red, fontSize: font.sm },
   memberTitle: { color: colors.gold, fontSize: font.lg, fontWeight: "800" },
   titleInput: {
     borderWidth: 1,

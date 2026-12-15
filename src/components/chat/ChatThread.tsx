@@ -29,6 +29,7 @@ import { LinkText } from "@/src/components/LinkText";
 import { ImageViewer } from "@/src/components/chat/ImageViewer";
 import { WhoReacted, type WhoReactedFor } from "@/src/components/chat/WhoReacted";
 import { colors, font, radius, spacing } from "@/src/theme";
+import { NameBadge } from "@/src/components/NameBadge";
 
 const MENTION_TRIGGER = /(?:^|\s)@([\p{L}\p{N}'’.\- ]{0,40})$/u;
 
@@ -493,6 +494,7 @@ function MessageRow({
         {showAuthor ? (
           <View style={styles.authorLine}>
             <Text style={styles.author}>{msg.author_name}</Text>
+            <NameBadge userId={msg.author_id} small />
             <BenderMark color={msg.author_bender_color} small />
             {msg.author_is_director ? (
               <Ionicons name="star" size={11} color={colors.gold} />
