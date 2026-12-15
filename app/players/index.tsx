@@ -17,7 +17,6 @@ import { usePlayers } from "@/src/hooks/queries";
 import { PLAYER_SORTS, sortDetail, sortPlayers, type PlayerSortKey } from "@/src/playerSort";
 import { listText, NOT_RATED, ratingDots, roleTag, type DotTone } from "@/src/ratings";
 import { colors, font, radius, spacing } from "@/src/theme";
-import { NameBadge } from "@/src/components/NameBadge";
 
 export default function PlayersScreen() {
   const router = useRouter();
@@ -165,10 +164,7 @@ function PlayerListRow({
     <Tap feedback="row" style={styles.row} onPress={onPress}>
       <View style={styles.rowMain}>
         <View style={styles.nameCol}>
-          <View style={styles.nameLine}>
-            <Text style={styles.name}>{row.name}</Text>
-            <NameBadge userId={row.id} />
-          </View>
+          <Text style={styles.name}>{row.name}</Text>
           {detail ? <Text style={styles.detail}>{detail}</Text> : null}
         </View>
         {tag ? <Badge text={tag} tone={tag === "Non-Player" ? "neutral" : "goalie"} /> : null}
@@ -233,7 +229,6 @@ const styles = StyleSheet.create({
   sortLabel: { color: colors.textMuted, fontSize: font.xs, fontWeight: "700", alignSelf: "center", marginRight: 4 },
   sortChip: { paddingHorizontal: 10 },
   nameCol: { flexShrink: 1, gap: 1 },
-  nameLine: { flexDirection: "row", alignItems: "center" },
   detail: { color: colors.textMuted, fontSize: font.xs },
   screen: { flex: 1, backgroundColor: colors.bg },
   controls: {

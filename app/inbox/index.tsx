@@ -21,7 +21,6 @@ import { ErrorState, Loading } from "@/src/components/ui";
 import { formatDateTime } from "@/src/format";
 import { useDeleteDmThread, useHome, useInbox } from "@/src/hooks/queries";
 import { colors, font, radius, spacing } from "@/src/theme";
-import { NameBadge } from "@/src/components/NameBadge";
 
 export default function InboxScreen() {
   const router = useRouter();
@@ -137,12 +136,9 @@ export default function InboxScreen() {
                   />
                 </View>
                 <View style={styles.rowMain}>
-                  <View style={styles.nameLine}>
-                    <Text style={styles.name} numberOfLines={1}>
-                      {item.name}
-                    </Text>
-                    <NameBadge userId={item.user_id} small />
-                  </View>
+                  <Text style={styles.name} numberOfLines={1}>
+                    {item.name}
+                  </Text>
                   <Text style={styles.preview} numberOfLines={1}>
                     {item.last_body}
                   </Text>
@@ -243,7 +239,6 @@ function ComposeModal({
 }
 
 const styles = StyleSheet.create({
-  nameLine: { flexDirection: "row", alignItems: "center", flexShrink: 1 },
   screen: { flex: 1, backgroundColor: colors.bg },
   empty: { color: colors.textMuted, textAlign: "center", padding: spacing.xl },
   list: { padding: spacing.md },

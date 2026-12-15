@@ -7,7 +7,6 @@ import { Tap } from "@/src/components/Tap";
 import { Button, Card, ErrorState, Loading } from "@/src/components/ui";
 import { useNightMemberMutations, useNightMembers } from "@/src/hooks/queries";
 import { colors, font, radius, spacing } from "@/src/theme";
-import { NameBadge } from "@/src/components/NameBadge";
 
 export default function NightMembersScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -68,7 +67,6 @@ export default function NightMembersScreen() {
                     <Text style={styles.name} numberOfLines={1}>
                       {m.name}
                     </Text>
-                    <NameBadge userId={m.id} small />
                     {m.is_goalie_skater ? (
                       <Text style={styles.goldTag}>G/S</Text>
                     ) : m.is_goalie ? (

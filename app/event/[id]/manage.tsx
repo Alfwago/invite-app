@@ -64,7 +64,6 @@ import {
 } from "@/src/hooks/queries";
 import { colors, font, radius, spacing } from "@/src/theme";
 import { usePullToRefresh } from "@/src/hooks/usePullToRefresh";
-import { NameBadge } from "@/src/components/NameBadge";
 
 const TABS = [
   { key: "overview", label: "Overview" },
@@ -2416,7 +2415,6 @@ function LateDropRow({
         <Text style={styles.playerName} numberOfLines={1}>
           {entry.name}
         </Text>
-        <NameBadge userId={entry.player_id} small />
         {entry.is_goalie ? <Text style={styles.goldTag}>G</Text> : null}
         {badge ? (
           <View style={styles.tinyBtns}>

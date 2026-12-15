@@ -10,7 +10,6 @@ import { Card } from "@/src/components/ui";
 import { useShameBox } from "@/src/hooks/queries";
 import { SHAME_BOX_TITLE, shameBoxCardVisible, shameRowMeta } from "@/src/shameBox";
 import { colors, font, spacing } from "@/src/theme";
-import { NameBadge } from "@/src/components/NameBadge";
 
 /** Home card for the Bender Box (server 0.43.0, Beta shame_box): who's in
  *  it, the reason, time left and chirp count; tap a row to chirp. Empty, it
@@ -48,7 +47,6 @@ export function ShameBoxCard() {
             <View style={styles.rowText}>
               <View style={styles.nameRow}>
                 <Text style={styles.name}>{e.is_me ? "You" : e.name}</Text>
-                <NameBadge userId={e.player_id} small />
                 <CareerBadge career={e.career} />
               </View>
               <Text style={styles.reason} numberOfLines={2}>
