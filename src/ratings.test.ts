@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { PlayerRow } from "./api/types.ts";
-import { formatScore, listScore, listText, NOT_RATED, obhGrade, roleTag, sortByScore } from "./ratings.ts";
+import { formatScore, listScore, listText, NOT_RATED, obhGrade, ratingDots, roleTag, sortByScore } from "./ratings.ts";
 
 function row(name: string, nightPpv: number, global: number | null): PlayerRow {
   return {
@@ -99,4 +99,12 @@ test("a non-playing member's title replaces the score", () => {
 test("non-playing members are tagged Non-Player, never skater", () => {
   assert.equal(roleTag({ is_goalie: false, player_type: "non_playing" }), "Non-Player");
   assert.equal(roleTag({ is_goalie: false, player_type: "skater" }), "");
+});
+
+test("ratingDots: PPV gold, Effort blue, Locker Room by tier, gray when not rated", () => {
+  assert.deepEqual(ratingDots({ ppv: true }).map((d) => d.tone), ["gold"]);
+  assert.deepEqual(ratingDots({ ppv: false, effort: false, locker_room: "" }).map((d) => d.tone), ["gray", "gray", "gray"]);
+  assert.deepEqual(ratingDots({ ppv: true, effort: true, locker_room: "last_out" }).map((d) => d.tone), ["gold", "blue", "green"]);
+  assert.equal(ratingDots({ ppv: true, locker_room: "one_done" })[1].tone, "amber");
+  assert.equal(ratingDots({ ppv: true, locker_room: "bolt" })[1].tone, "red");
 });

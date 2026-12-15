@@ -1018,6 +1018,17 @@ export interface PlayerRow {
   last_skated?: string | null;
   /** Position of the player's first skate group in the usual order (999 = none). */
   group_rank?: number;
+  /** Server 0.44.3+: the list's dots — rated or not, never the value.
+   *  effort / locker_room only when the viewer has that Beta; null for
+   *  non-playing members (they show member_title). */
+  dots?: RatingDots | null;
+}
+
+export interface RatingDots {
+  ppv: boolean;
+  effort?: boolean;
+  /** "last_out" / "one_done" / "bolt", "" = Not rated. */
+  locker_room?: string;
 }
 
 export interface PlayersResponse {

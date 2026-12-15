@@ -4,7 +4,7 @@
 // and lowest) and is null when none are rated. No React Native imports, so
 // it runs under `npm test`.
 
-import type { PlayerRow } from "./api/types.ts";
+import type { PlayerRow, RatingDots } from "./api/types.ts";
 
 export const NOT_RATED = "Not rated";
 
@@ -82,4 +82,24 @@ export function obhGrade(ppv: number | null | undefined): string {
   if (ppv >= 3.5) return "OBH B";
   if (ppv >= 2.5) return "OBH C";
   return "OBH D";
+}
+
+export type DotTone = "gold" | "blue" | "green" | "amber" | "red" | "gray";
+
+/** The Player profiles list's dots (server 0.44.3, owner 2026-12-15): PPV
+ *  gold, Effort blue, Locker Room green / amber / red; gray = Not rated.
+ *  Effort and Locker Room only when the server sent them (the viewer's Beta). */
+export function ratingDots(dots: RatingDots): { key: string; label: string; tone: DotTone }[] {
+  const out: { key: string; label: string; tone: DotTone }[] = [
+    { key: "ppv", label: dots.ppv ? "PPV rated" : "PPV not rated", tone: dots.ppv ? "gold" : "gray" },
+  ];
+  if (dots.effort !== undefined) {
+    out.push({ key: "effort", label: dots.effort ? "Effort rated" : "Effort not rated", tone: dots.effort ? "blue" : "gray" });
+  }
+  if (dots.locker_room !== undefined) {
+    const tone: DotTone =
+      dots.locker_room === "last_out" ? "green" : dots.locker_room === "one_done" ? "amber" : dots.locker_room === "bolt" ? "red" : "gray";
+    out.push({ key: "locker_room", label: tone === "gray" ? "Locker Room not rated" : "Locker Room rated", tone });
+  }
+  return out;
 }

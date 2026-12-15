@@ -15,7 +15,7 @@ import { Tap } from "@/src/components/Tap";
 import { Badge, ErrorState, Loading } from "@/src/components/ui";
 import { usePlayers } from "@/src/hooks/queries";
 import { PLAYER_SORTS, sortDetail, sortPlayers, type PlayerSortKey } from "@/src/playerSort";
-import { listText, NOT_RATED, roleTag } from "@/src/ratings";
+import { listText, NOT_RATED, ratingDots, roleTag, type DotTone } from "@/src/ratings";
 import { colors, font, radius, spacing } from "@/src/theme";
 
 export default function PlayersScreen() {
@@ -106,9 +106,10 @@ export default function PlayersScreen() {
             />
             <Text style={styles.toggleText}>Goalies only</Text>
             <Text style={styles.sourceNote}>
-              · {night != null ? `${nights.find((n) => n.id === night)?.name} PPV` : "Global Score"} · G = goalie
+              · {night != null ? `${nights.find((n) => n.id === night)?.name}` : "Global"}
             </Text>
           </Tap>
+          {players.some((p) => p.dots) ? <DotsKey sample={players.find((p) => p.dots)?.dots ?? null} /> : null}
         </View>
 
         {query.isLoading ? (
@@ -156,6 +157,9 @@ function PlayerListRow({
 }) {
   const text = listText(row, nightSelected);
   const tag = roleTag(row);
+  // Server 0.44.3+: dots, not numbers (open the profile for the values).
+  // Older servers send no dots: show the number as before.
+  const dots = row.dots ? ratingDots(row.dots) : null;
   return (
     <Tap feedback="row" style={styles.row} onPress={onPress}>
       <View style={styles.rowMain}>
@@ -167,14 +171,61 @@ function PlayerListRow({
         {row.is_new ? <Badge text="NEW" tone="good" /> : null}
       </View>
       <View style={styles.rowRight}>
-        <Text style={[styles.ppv, text === NOT_RATED && styles.notRated]}>{text}</Text>
+        {dots ? (
+          <View
+            style={styles.dots}
+            accessible
+            accessibilityLabel={dots.map((d) => d.label).join(", ")}
+          >
+            {dots.map((d) => (
+              <View key={d.key} style={[styles.dot, { backgroundColor: DOT_COLOR[d.tone] }]} />
+            ))}
+          </View>
+        ) : (
+          <Text style={[styles.ppv, text === NOT_RATED && styles.notRated]}>{text}</Text>
+        )}
         <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
       </View>
     </Tap>
   );
 }
 
+const DOT_COLOR: Record<DotTone, string> = {
+  gold: colors.gold,
+  blue: colors.blue,
+  green: colors.green,
+  amber: colors.amber,
+  red: colors.red,
+  gray: "#4a4f55",
+};
+
+/** What the dots mean; Effort / Locker Room only when the server sends them. */
+function DotsKey({ sample }: { sample: PlayerRow["dots"] }) {
+  const item = (colorList: string[], label: string) => (
+    <View style={styles.keyItem} key={label}>
+      {colorList.map((c, i) => (
+        <View key={i} style={[styles.keyDot, { backgroundColor: c }]} />
+      ))}
+      <Text style={styles.keyText}>{label}</Text>
+    </View>
+  );
+  return (
+    <View style={styles.keyRow}>
+      {item([colors.gold], "PPV")}
+      {sample?.effort !== undefined ? item([colors.blue], "Effort") : null}
+      {sample?.locker_room !== undefined ? item([colors.green, colors.amber, colors.red], "Locker Room") : null}
+      {item([DOT_COLOR.gray], "Not rated")}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  dots: { flexDirection: "row", alignItems: "center", gap: 6 },
+  dot: { width: 12, height: 12, borderRadius: 6 },
+  keyRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: spacing.md, rowGap: 4 },
+  keyItem: { flexDirection: "row", alignItems: "center", gap: 3 },
+  keyDot: { width: 8, height: 8, borderRadius: 4 },
+  keyText: { color: colors.textMuted, fontSize: font.xs },
   sortLabel: { color: colors.textMuted, fontSize: font.xs, fontWeight: "700", alignSelf: "center", marginRight: 4 },
   sortChip: { paddingHorizontal: 10 },
   nameCol: { flexShrink: 1, gap: 1 },

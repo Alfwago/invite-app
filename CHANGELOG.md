@@ -6,6 +6,10 @@ site's Get the App page.
 
 ## Unreleased — next app version (after 1.9.0)
 
+- **Player profiles: rating dots** (owner 2026-12-15, server 0.44.3). The
+  list shows dots, not numbers: PPV gold, Effort blue, Locker Room
+  green / amber / red, gray = Not rated, with a key above the list. Tap a
+  player for the values. Older servers send no dots: the number shows.
 - **Jerseys wording** (owner 2026-12-14). "Request a Jersey" is now "Order
   Request"; New Request's pick says "Jerseys" and the jersey section notes
   "Jerseys come as a set: one Black and one Gold (2 jerseys)."
