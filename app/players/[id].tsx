@@ -484,7 +484,7 @@ function BadgeEditorCard({ playerId, name, badge }: { playerId: number; name: st
   return (
     <Card>
       <Text style={styles.cardLabel}>Custom badge</Text>
-      <Text style={styles.sub}>Shows beside their name everywhere. Only the Site Director can set it.</Text>
+      <Text style={styles.sub}>Shows beside their name on message boards, skate rosters and their profile. Only the Site Director can set it.</Text>
       <TextInput
         style={styles.titleInput}
         value={text}
