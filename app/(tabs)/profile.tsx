@@ -129,11 +129,6 @@ export default function ProfileScreen() {
           <ReadRow k="Email" v={me.email} />
           <ReadRow k="OBH starting year" v={me.join_year != null ? String(me.join_year) : "—"} />
           <ReadRow k="Phone" v={me.phone_number || "—"} />
-          <ReadRow k="Text alerts" v={me.sms_opt_in ? "On" : "Off"} />
-          <ReadRow
-            k="Provider"
-            v={choiceLabel(me.profile_choices?.sms_provider, me.sms_provider)}
-          />
           <ReadRow
             k="Self skill"
             v={choiceLabel(me.profile_choices?.skill_assessment, me.skill_assessment)}
@@ -358,13 +353,10 @@ function EditProfileCard({
   const [email, setEmail] = useState(me.email);
   const [year, setYear] = useState(me.join_year != null ? String(me.join_year) : "");
   const [phone, setPhone] = useState(me.phone_number);
-  const [smsOptIn, setSmsOptIn] = useState(me.sms_opt_in);
-  const [provider, setProvider] = useState(me.sms_provider);
   const [skill, setSkill] = useState(me.skill_assessment);
   const [ptype, setPtype] = useState<PlayerType>(me.player_type);
   const [error, setError] = useState<string | null>(null);
 
-  const providerChoices = me.profile_choices?.sms_provider ?? [];
   const skillChoices = me.profile_choices?.skill_assessment ?? [];
   const typeChoices = me.profile_choices?.player_type ?? [];
 
@@ -392,8 +384,6 @@ function EditProfileCard({
       email: email.trim(),
       join_year: year.trim() ? Number(year) : null,
       phone_number: phone.trim(),
-      sms_opt_in: smsOptIn,
-      sms_provider: provider,
       skill_assessment: skill,
       player_type: ptype,
     });
@@ -432,24 +422,6 @@ function EditProfileCard({
         />
       </Field>
 
-      <View style={styles.toggleRow}>
-        <Text style={styles.toggleLabel}>Receive SMS messages</Text>
-        <Switch
-          value={smsOptIn}
-          onValueChange={setSmsOptIn}
-          trackColor={{ true: colors.gold, false: colors.border }}
-          thumbColor="#fff"
-        />
-      </View>
-
-      <Field label="Provider">
-        <ChoiceChips
-          choices={providerChoices}
-          value={provider}
-          onChange={setProvider}
-          allowClear
-        />
-      </Field>
       <Field label="Self skill assessment">
         <ChoiceChips choices={skillChoices} value={skill} onChange={setSkill} allowClear />
       </Field>

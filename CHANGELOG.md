@@ -6,6 +6,10 @@ site's Get the App page.
 
 ## Unreleased — next app version (after 1.9.0)
 
+- **SMS removed** (owner 2026-12-15, server 0.44.3). Profile no longer
+  shows Text alerts / Provider, and Edit profile drops "Receive SMS
+  messages" and Provider. Phone number stays. (Directors' "Text" button
+  just opens Messages on the phone and stays.)
 - **Player profiles: rating dots** (owner 2026-12-15, server 0.44.3). The
   list shows dots, not numbers: PPV gold, Effort blue, Locker Room
   green / amber / red, gray = Not rated, with a key above the list. Tap a

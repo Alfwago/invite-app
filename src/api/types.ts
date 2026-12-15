@@ -72,10 +72,8 @@ export interface Me {
   director_approved: boolean;
   email_verified: boolean;
   phone_number: string;
-  sms_opt_in: boolean;
   /** Absent on servers that predate notification settings — hide the card. */
   notification_prefs?: NotificationPrefs;
-  sms_provider: string;
   skill_assessment: string;
   join_year: number | null;
   metrics: MeMetrics;
@@ -95,7 +93,6 @@ export interface Me {
   profile_choices?: {
     player_type: ProfileChoice[];
     skill_assessment: ProfileChoice[];
-    sms_provider: ProfileChoice[];
   };
   /** Only present on the PATCH /api/me/ response. */
   email_reverification_sent?: boolean;
@@ -178,8 +175,6 @@ export interface ProfilePatch {
   primary_night_id?: number | null;
   join_year?: number | null;
   phone_number?: string;
-  sms_opt_in?: boolean;
-  sms_provider?: string;
   skill_assessment?: string;
   player_type?: PlayerType;
   notification_prefs?: NotificationPrefsPatch;
