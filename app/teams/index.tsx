@@ -65,6 +65,7 @@ import { useAuth } from "@/src/auth/AuthContext";
 import { EFFORT, TEAM_BREAKDOWN, hasBeta, isBetaTagged } from "@/src/beta";
 import { EFFORT_BAR_COLOR, effortEdge, effortPct, effortText, teamEffort } from "@/src/teams/effort";
 import { colors, font, radius, spacing } from "@/src/theme";
+import { NameBadge } from "@/src/components/NameBadge";
 
 // The Team Generator shows the event's ONE lineup, which lives on the server
 // (0.34+) and is the same one the website shows: every edit is sent there
@@ -913,10 +914,17 @@ function TeamCol({
         <View style={styles.pRow}>
           <View style={styles.pTapArea}>
             {showEffort ? <EffortBar effort={goalie.effort} /> : null}
-            <Text style={[styles.pName, styles.overBar]} numberOfLines={1}>
-              {goalie.name} <Text style={styles.gBadge}>G</Text>
-              {goalie.pending ? <Text style={styles.pendingTag}> ?</Text> : null}
-            </Text>
+            <View style={styles.nameLine}>
+              <Text style={[styles.pName, styles.overBar, styles.nameShrink]} numberOfLines={1}>
+                {goalie.name}
+              </Text>
+              <NameBadge userId={goalie.user_id} small />
+              <Text style={[styles.pName, styles.overBar]}>
+                {" "}
+                <Text style={styles.gBadge}>G</Text>
+                {goalie.pending ? <Text style={styles.pendingTag}> ?</Text> : null}
+              </Text>
+            </View>
           </View>
           <Text style={styles.pRate}>{Number(goalie.rating || 0).toFixed(2)}</Text>
         </View>
@@ -939,8 +947,12 @@ function TeamCol({
               accessibilityHint={showEffort && p.effort != null ? `Effort ${p.effort.toFixed(2)} of 5` : undefined}
             >
               {showEffort ? <EffortBar effort={p.effort} /> : null}
-              <Text style={[styles.pName, styles.overBar]} numberOfLines={1}>
+              <View style={styles.nameLine}>
+              <Text style={[styles.pName, styles.overBar, styles.nameShrink]} numberOfLines={1}>
                 {p.name}
+              </Text>
+              <NameBadge userId={p.user_id} small />
+              <Text style={[styles.pName, styles.overBar]} numberOfLines={1}>
                 {p.is_goalie ? <Text style={styles.gBadge}> G</Text> : null}
                 {paired ? " 🔗" : ""}
                 {split ? " ✂️" : ""}
@@ -948,6 +960,7 @@ function TeamCol({
                 {p.pending ? <Text style={styles.pendingTag} accessibilityLabel="not confirmed yet"> ?</Text> : null}
                 {p.is_new ? <Text style={styles.newTag}> new</Text> : null}
               </Text>
+              </View>
             </Tap>
             <Text style={styles.pRate}>{p.rating.toFixed(2)}</Text>
             <Tap
@@ -1141,6 +1154,8 @@ const styles = StyleSheet.create({
   // Just moved (Auto-balance / tap-to-move) — brighter than the pick highlight.
   pRowFlash: { backgroundColor: "rgba(212, 175, 55, 0.28)" },
   pTapArea: { flex: 1, justifyContent: "center", minHeight: 22 },
+  nameLine: { flexDirection: "row", alignItems: "center" },
+  nameShrink: { flexShrink: 1 },
   // The rating bar sits behind the name (owner 2026-11-19): length = rating
   // out of 5, split by each skill's weighted share (src/teams/ratingBar).
   barBack: {
