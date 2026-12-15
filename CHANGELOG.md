@@ -9,8 +9,7 @@ site's Get the App page.
 - **Custom badges** (owner 2026-12-15, server 0.44.3). The Site Director's
   badge shows beside names: board and skate chat, skate roster, Manage
   roster, Player profiles, a player's profile, Bender Box, Bender
-  Rankings, skate group members, the Inbox list and Teams (goalies and
-  players). One cached
+  Rankings, skate group members and the Inbox list. One cached
   `GET /api/badges/` map (`NameBadge userId=…`). The Site Director sets it
   on a player's profile (Custom badge card: text, None / Circle / Pill,
   colour swatches or a hex code, live preview).

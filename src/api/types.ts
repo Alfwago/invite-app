@@ -1149,8 +1149,6 @@ export interface TeamLineupPlayer {
   /** "123" (profile id), "guest_<inv>_<n>" or "day_<id>" — always a string. */
   id: string;
   name: string;
-  /** Server 0.44.3+: the player's user id, for the custom badge (null for guests). */
-  user_id?: number | null;
   is_goalie: boolean;
   present: boolean;
   ppv: number;
@@ -1177,8 +1175,6 @@ export interface TeamLineupPlayer {
 export interface TeamLineupGoalie {
   id: string;
   name: string;
-  /** Server 0.44.3+: for the custom badge (null for guests). */
-  user_id?: number | null;
   rating: number;
   pending?: boolean;
   /** Effort 0-5, null = not rated (server 0.42.0+, Beta "effort"). */
