@@ -6,6 +6,11 @@ site's Get the App page.
 
 ## Unreleased — next app version (after 1.9.0)
 
+- **Player profiles skate groups** (owner 2026-12-16). All + short night
+  buttons ("Sunday AM", "Monday"…, server 0.44.3 `short_name`, else the
+  name) in a wrapping grid, no sideways scroll. The pick is remembered on
+  the device (src/playersNight*.ts) across Back, leaving and restarting,
+  until All is tapped.
 - **Custom badges** (owner 2026-12-15, server 0.44.3). The Site Director's
   badge shows beside names only on player-facing lists (owner): board and
   skate chat, the skate roster and a player's profile. One cached

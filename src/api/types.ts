@@ -1032,7 +1032,8 @@ export interface PlayersResponse {
   /** Server 0.38.0+: the sort options, default first. */
   sorts?: { key: string; label: string }[];
   night: { id: number; name: string } | null;
-  nights: { id: number; name: string }[];
+  /** short_name (server 0.44.3+): "Sunday AM", "Monday"… for the buttons. */
+  nights: { id: number; name: string; short_name?: string }[];
   players: PlayerRow[];
 }
 

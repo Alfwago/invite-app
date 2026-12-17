@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   FlatList,
   StyleSheet,
@@ -15,19 +15,38 @@ import { Tap } from "@/src/components/Tap";
 import { Badge, ErrorState, Loading } from "@/src/components/ui";
 import { usePlayers } from "@/src/hooks/queries";
 import { PLAYER_SORTS, sortDetail, sortPlayers, type PlayerSortKey } from "@/src/playerSort";
+import { nightButtonLabel, validNight } from "@/src/playersNight";
+import { loadPlayersNight, rememberedPlayersNight, savePlayersNight } from "@/src/playersNightStore";
 import { listText, NOT_RATED, ratingDots, roleTag, type DotTone } from "@/src/ratings";
 import { colors, font, radius, spacing } from "@/src/theme";
 
 export default function PlayersScreen() {
   const router = useRouter();
   const [q, setQ] = useState("");
-  const [night, setNight] = useState<number | null>(null);
+  // The picked skate group stays picked until All (owner 2026-12-16).
+  const [pickedNight, setPickedNight] = useState<number | null>(rememberedPlayersNight() ?? null);
+  useEffect(() => {
+    if (rememberedPlayersNight() !== undefined) return;
+    let live = true;
+    loadPlayersNight().then((n) => {
+      if (live) setPickedNight(n);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  const setNight = (id: number | null) => {
+    setPickedNight(id);
+    void savePlayersNight(id);
+  };
   const [goaliesOnly, setGoaliesOnly] = useState(false);
   // 0.38.0 #6/#7: by name ("Lastname, Firstname") unless picked otherwise.
   const [sort, setSort] = useState<PlayerSortKey>("name");
 
-  const query = usePlayers({ night, goalies: goaliesOnly, q });
+  const query = usePlayers({ night: pickedNight, goalies: goaliesOnly, q });
   const nights = query.data?.nights ?? [];
+  // A remembered night the director no longer runs reads as All.
+  const night = validNight(pickedNight, query.data?.nights);
   const players = query.data?.players ?? [];
 
   const sorted = useMemo(() => sortPlayers(players, sort, night != null), [players, sort, night]);
@@ -50,26 +69,26 @@ export default function PlayersScreen() {
             />
           </View>
 
-          <FlatList
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.chipRow}
-            data={[{ id: null, name: "Global" }, ...nights]}
-            keyExtractor={(n) => String(n.id ?? "global")}
-            renderItem={({ item }) => {
+          {/* Skate groups: a grid that wraps, never a sideways scroll. */}
+          <View style={styles.nightGrid} accessibilityRole="radiogroup">
+            {[{ id: null as number | null, name: "All", short_name: "All" }, ...nights].map((item) => {
               const active = night === item.id;
               return (
                 <Tap
+                  key={String(item.id ?? "all")}
                   onPress={() => setNight(item.id)}
-                  style={[styles.chip, active && styles.chipOn]}
+                  style={[styles.chip, styles.nightButton, active && styles.chipOn]}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={item.name}
                 >
-                  <Text style={[styles.chipText, active && styles.chipTextOn]}>
-                    {item.name}
+                  <Text style={[styles.chipText, styles.nightText, active && styles.chipTextOn]} numberOfLines={1}>
+                    {nightButtonLabel(item)}
                   </Text>
                 </Tap>
               );
-            }}
-          />
+            })}
+          </View>
 
           <FlatList
             horizontal
@@ -106,7 +125,7 @@ export default function PlayersScreen() {
             />
             <Text style={styles.toggleText}>Goalies only</Text>
             <Text style={styles.sourceNote}>
-              · {night != null ? `${nights.find((n) => n.id === night)?.name}` : "Global"}
+              · {night != null ? `${nights.find((n) => n.id === night)?.name}` : "All nights"}
             </Text>
           </Tap>
           {players.some((p) => p.dots) ? <DotsKey sample={players.find((p) => p.dots)?.dots ?? null} /> : null}
@@ -249,6 +268,10 @@ const styles = StyleSheet.create({
   },
   search: { flex: 1, color: colors.text, fontSize: 15, paddingVertical: spacing.sm },
   chipRow: { gap: spacing.xs, paddingVertical: 2 },
+  nightGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
+  // Four to a row on a phone: All + seven nights = two rows.
+  nightButton: { flexBasis: "23%", flexGrow: 1, alignItems: "center", paddingHorizontal: 4 },
+  nightText: { fontSize: font.xs },
   chip: {
     paddingVertical: 5,
     paddingHorizontal: spacing.sm,
