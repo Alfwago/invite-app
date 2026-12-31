@@ -4,7 +4,11 @@ Dates are when the work was done, not released. iOS ships through the App
 Store (1.8.2 live 2026-11-18); Android ships as a direct-download APK from the
 site's Get the App page.
 
-## Unreleased — next app version (after 1.9.0)
+## Unreleased — 1.9.1 (iOS build 46; Android versionCode 20)
+
+Needs invite-server 0.44.3 live first. The live 1.9.0 app keeps working on
+0.44.3: its text-message settings just stop doing anything.
+
 
 - **Player profiles skate groups** (owner 2026-12-16). All + short night
   buttons ("Sunday AM", "Monday"…, server 0.44.3 `short_name`, else the
